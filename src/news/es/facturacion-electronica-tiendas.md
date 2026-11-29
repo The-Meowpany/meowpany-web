@@ -3,6 +3,7 @@ title: "Facturación electrónica para tiendas en línea, explicada"
 date: 2026-11-28
 summary: "Quién está obligado, qué comprobante emitir en cada venta y cómo conectar la tienda para que se facture sola."
 topic: "guide"
+icon: "file-text"
 tag: "Guía"
 ---
 

@@ -42,7 +42,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
       {lead && (
         <a class="featured reveal" href={newsPath(lang, lead.slug)} data-item={lead.topic}>
-          <NewsCover topic={lead.topic} size="lg" label={lead.tag} />
+          <NewsCover topic={lead.topic} size="lg" label={lead.tag} icon={lead.icon} />
           <div>
             <p class="meta">{lead.pinned && <span class="pin"><Icon name="pin" />{copy.pinned}</span>}<span class="tag">{lead.tag}</span><time datetime={iso(lead.date)}>{formatDate(lead.date, lang)}</time><span>{copy.minutes(lead.minutes)}</span></p>
             <h2>{lead.title}</h2>
@@ -57,8 +57,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           {rest.map((post) => (
             <li class="reveal" data-item={post.topic}>
               <a class="story" href={newsPath(lang, post.slug)}>
-                <NewsCover topic={post.topic} label={post.tag} />
-                <p class="meta"><span class="tag">{post.tag}</span><time datetime={iso(post.date)}>{formatDate(post.date, lang)}</time><span>{copy.minutes(post.minutes)}</span></p>
+                <NewsCover topic={post.topic} label={post.tag} icon={post.icon} />
+                <p class="meta"><span class="tag">{post.tag}</span><time datetime={iso(post.date)}>{formatDate(post.date, lang, "short")}</time><span>{copy.minutes(post.minutes)}</span></p>
                 <h3>{post.title}</h3>
                 <p class="summary">{post.summary}</p>
               </a>

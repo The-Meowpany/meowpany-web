@@ -3,6 +3,7 @@ title: "Cuánto cuesta de verdad una tienda en línea"
 date: 2026-11-29
 summary: "El desarrollo es solo una parte. Los costos que conviene sumar antes de comparar presupuestos, y las preguntas que separan un presupuesto serio de uno que crece después."
 topic: "guide"
+icon: "receipt"
 tag: "Guía"
 ---
 

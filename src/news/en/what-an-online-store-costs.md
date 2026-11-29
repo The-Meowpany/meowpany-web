@@ -3,6 +3,7 @@ title: "What an online store really costs"
 date: 2026-11-29
 summary: "Development is only part of it. The costs to add up before comparing quotes, and the questions that tell a serious quote from one that grows later."
 topic: "guide"
+icon: "receipt"
 tag: "Guide"
 ---
 

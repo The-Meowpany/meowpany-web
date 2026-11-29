@@ -3,6 +3,7 @@ title: "Online, some people hold the keys. Others hope the locks don't get chang
 date: 2026-11-29
 summary: "The internet has owners and tenants too. Relying only on social media or a marketplace is living on rent: why your business needs a place of its own."
 topic: "opinion"
+icon: "key-round"
 tag: "Opinion"
 pinned: true
 ---

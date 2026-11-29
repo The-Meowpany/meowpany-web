@@ -159,7 +159,7 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
       <ol class="latest balance">
         {latest.map((post) => (
           <li class="reveal"><a class="story" href={newsPath(lang, post.slug)}>
-            <NewsCover topic={post.topic} label={post.tag} />
+            <NewsCover topic={post.topic} label={post.tag} icon={post.icon} />
             <p class="news-meta"><span>{post.tag}</span>{formatDate(post.date, lang)}</p>
             <h3>{post.title}</h3></a></li>
         ))}

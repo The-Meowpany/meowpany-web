@@ -3,6 +3,7 @@ title: "En internet, algunos tienen las llaves. Otros esperan que no les cambien
 date: 2026-11-29
 summary: "En internet también existen propietarios e inquilinos. Depender solo de redes sociales o de un marketplace es vivir de alquiler: por qué su negocio necesita un lugar propio."
 topic: "opinion"
+icon: "key-round"
 tag: "Opinión"
 pinned: true
 ---

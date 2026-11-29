@@ -3,6 +3,7 @@ title: "Primera versión funcional gratis, en 72 horas"
 date: 2026-11-27
 summary: "Antes de pagar nada, vea funcionando su sitio, app o sistema a medida. Cómo es la propuesta, qué incluye y qué no."
 topic: "launch"
+icon: "rocket"
 tag: "Lanzamiento"
 ---
 

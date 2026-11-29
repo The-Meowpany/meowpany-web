@@ -3,7 +3,7 @@
 import type { Lang } from "./i18n";
 import { withBase } from "./lib/url";
 
-type Module = { frontmatter: { title: string; date: string | Date; summary: string; tag: string; topic?: Topic; pinned?: boolean }; compiledContent?: () => string | Promise<string> };
+type Module = { frontmatter: { title: string; date: string | Date; summary: string; tag: string; topic?: Topic; icon?: string; pinned?: boolean }; compiledContent?: () => string | Promise<string> };
 
 const sources: Record<Lang, Record<string, Module>> = {
   es: import.meta.glob<Module>("./news/es/*.md", { eager: true }),
@@ -13,7 +13,7 @@ const sources: Record<Lang, Record<string, Module>> = {
 /** What a post is about; it picks the cover art (NewsCover.astro). */
 export type Topic = "launch" | "method" | "company" | "guide" | "opinion";
 
-export type Post = { slug: string; title: string; date: Date; summary: string; tag: string; topic: Topic; pinned: boolean; html: () => Promise<string> };
+export type Post = { slug: string; title: string; date: Date; summary: string; tag: string; topic: Topic; icon?: string; pinned: boolean; html: () => Promise<string> };
 
 export function posts(lang: Lang): Post[] {
   return Object.entries(sources[lang])
@@ -24,6 +24,7 @@ export function posts(lang: Lang): Post[] {
       summary: module.frontmatter.summary,
       tag: module.frontmatter.tag,
       topic: module.frontmatter.topic ?? "company",
+      icon: module.frontmatter.icon,
       pinned: module.frontmatter.pinned === true,
       html: async () => String((await module.compiledContent?.()) ?? "").replace(/href="\/(?!\/)/g, `href="${withBase("/")}`),
     }))
@@ -33,8 +34,8 @@ export function posts(lang: Lang): Post[] {
 export const newsPath = (lang: Lang, slug?: string) =>
   withBase(`${lang === "es" ? "/novedades/" : "/en/news/"}${slug ? `${slug}/` : ""}`);
 
-export const formatDate = (date: Date, lang: Lang) =>
-  date.toLocaleDateString(lang === "es" ? "es-UY" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const formatDate = (date: Date, lang: Lang, month: "long" | "short" = "long") =>
+  date.toLocaleDateString(lang === "es" ? "es-UY" : "en-US", { day: "numeric", month, year: "numeric", timeZone: "UTC" });
 
 /** Minutes to read a post at 200 words a minute, never less than one. */
 export const readingMinutes = (html: string) =>

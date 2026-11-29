@@ -3,6 +3,7 @@ title: "How we estimate a project: function points, explained"
 date: 2026-11-26
 summary: "The IFPUG method we use to go from \"what the system must do\" to hours, timeline and price, with a full example."
 topic: "method"
+icon: "ruler"
 tag: "Method"
 ---
 

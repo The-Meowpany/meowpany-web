@@ -3,6 +3,7 @@ title: "E-invoicing for online stores in Uruguay, explained"
 date: 2026-11-28
 summary: "Who must issue electronic invoices, which document each sale needs and how to connect a store so it invoices on its own."
 topic: "guide"
+icon: "file-text"
 tag: "Guide"
 ---
 

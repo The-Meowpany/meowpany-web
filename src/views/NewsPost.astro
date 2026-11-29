@@ -30,7 +30,7 @@ const schema = { "@context": "https://schema.org", "@type": "Article", headline:
         <p class="meta"><time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date, lang)}</time><span>{copy.minutes(readingMinutes(html))}</span></p>
       </div>
     </header>
-    <div class="wrap cover-wrap"><NewsCover topic={post.topic} size="lg" label={post.tag} /></div>
+    <div class="wrap cover-wrap"><NewsCover topic={post.topic} size="lg" label={post.tag} icon={post.icon} /></div>
     <div class="section body-section">
       <div class="wrap body" set:html={html}></div>
       <div class="wrap share">
@@ -48,7 +48,7 @@ const schema = { "@context": "https://schema.org", "@type": "Article", headline:
           {others.map((other) => (
             <li class="reveal">
               <a class="story" href={newsPath(lang, other.slug)}>
-                <NewsCover topic={other.topic} label={other.tag} />
+                <NewsCover topic={other.topic} label={other.tag} icon={other.icon} />
                 <span class="tag">{other.tag}</span>
                 <strong>{other.title}</strong>
               </a>

@@ -3,6 +3,7 @@ title: "7 common mistakes when launching an online store"
 date: 2026-11-27
 summary: "The slip-ups that cost the most sales in the first months, and how to avoid them before you open."
 topic: "guide"
+icon: "triangle-alert"
 tag: "Guide"
 ---
 
