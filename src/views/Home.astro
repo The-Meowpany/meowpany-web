@@ -8,10 +8,11 @@ import FirstVersion from "../components/FirstVersion.astro";
 import Facts from "../components/Facts.astro";
 import Comparison from "../components/Comparison.astro";
 import NewsCover from "../components/NewsCover.astro";
+import Matcher from "../components/Matcher.astro";
+import { industries, industryPath } from "../industries";
 import { formatDate, newsPath, posts } from "../news";
 import { faq, firstVersion } from "../content";
 import { path, type Lang, t } from "../i18n";
-import { launch } from "../pricing";
 import { withBase } from "../lib/url";
 
 interface Props { lang: Lang }
@@ -32,7 +33,9 @@ const copy = {
     methodology: "Ver la metodología completa",
     newsTitle: "Lo último", newsAll: "Ver todas las novedades",
     faqTitle: "Preguntas frecuentes",
-    ctaTitle: "Cuéntenos su idea", ctaText: `Treinta minutos alcanzan para saber qué incluiría su primera versión. Los primeros ${launch.clients} clientes tienen un descuento sobre su cotización.`,
+    byIndustry: "O vea soluciones para su rubro:",
+    matchTitle: "¿No sabe cuál elegir?", matchLead: "Marque lo que necesita y le mostramos por dónde empezar.",
+    ctaTitle: "Cuéntenos su idea", ctaText: `Treinta minutos alcanzan para saber qué incluiría su primera versión. Cada mes, el proyecto elegido como caso del mes tiene un descuento sobre su cotización.`,
   },
   en: {
     description: "Websites, online stores and custom software. See a first working version within 72 hours, before you pay. Fixed price, a demo every 2 weeks and a 60-day warranty.",
@@ -47,6 +50,8 @@ const copy = {
     methodology: "See the full methodology",
     newsTitle: "Latest", newsAll: "See all news",
     faqTitle: "Frequently asked questions",
+    byIndustry: "Or see solutions for your industry:",
+    matchTitle: "Not sure which one?", matchLead: "Tick what you need and we'll show you where to start.",
     ctaTitle: "Tell us your idea", ctaText: "Thirty minutes is enough to know what your first version would include.",
   },
 }[lang];
@@ -106,6 +111,11 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
       </div>
       <ServiceCards lang={lang} />
       <p class="note">{ui.price.vat}.</p>
+      <div class="pick">
+        <div class="section-head"><h2 class="reveal">{copy.matchTitle}</h2><p class="lead reveal">{copy.matchLead}</p></div>
+        <Matcher lang={lang} />
+        <p class="note industries">{copy.byIndustry} {industries.map((item, index) => <>{index > 0 && " · "}<a href={withBase(industryPath(lang, item.slug[lang]))}>{item[lang].name}</a></>)}</p>
+      </div>
     </div>
   </section>
 
@@ -135,8 +145,8 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
   )}
 
   <section class:list={["section", { soft: lang === "es" }]}>
-    <div class="wrap faq-grid">
-      <h2 class="reveal title-rule start">{copy.faqTitle}</h2>
+    <div class="wrap">
+      <div class="section-head"><h2 class="reveal">{copy.faqTitle}</h2></div>
       <Faq lang={lang} items={questions} />
     </div>
   </section>
@@ -263,12 +273,11 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
   .story:hover :global(.cover) { transform: translateY(-3px); box-shadow: var(--shadow); }
   .news-meta { display: flex; align-items: center; gap: 0.6rem; margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
   .news-meta span { color: var(--primary); font-weight: 700; }
-  .faq-grid { display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 2rem 4rem; align-items: start; }
+  /* The project panel only works beside the copy. Once the hero stacks (tablets and phones) it would
+     sit below the text as a stray block, so it goes. */
   @media (max-width: 920px) {
-    .hero-grid, .faq-grid { grid-template-columns: 1fr; }
-    .panel { max-width: 520px; }
-  }
-  @media (max-width: 560px) {
+    .hero-grid { grid-template-columns: 1fr; }
     .panel { display: none; }
   }
+  .pick { margin-top: clamp(3.5rem, 7vw, 5rem); }
 </style>

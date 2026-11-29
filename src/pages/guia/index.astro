@@ -11,7 +11,7 @@ const guide = withBase("/guia/vender-en-linea-uruguay/");
 const highlights = [
   { icon: "book-open", text: `${chapters.length} capítulos` },
   { icon: "shield-check", text: "Fuentes oficiales" },
-  { icon: "printer", text: "Se guarda en PDF" },
+  { icon: "download", text: "También en PDF" },
 ];
 ---
 <Base lang="es" title="Guía gratuita para vender en línea en Uruguay" description="Cómo cobrar con Mercado Pago, organizar los envíos, emitir la facturación electrónica y cumplir la ley para vender en línea en Uruguay. Guía gratuita, paso a paso.">
@@ -48,7 +48,7 @@ const highlights = [
         </div>
         <LeadForm lang="es" kind="guide" mailbox="guias" submit="Abrir la guía" done="¡Listo! Ya puede leer la guía."
           consent="Quiero recibir novedades de The Meowpany de vez en cuando. Puedo darme de baja cuando quiera.">
-          <a slot="after" class="btn btn-primary open" href={guide}><Icon name="book-open" />Leer la guía</a>
+          <span slot="after" class="after-links"><a class="btn btn-primary open" href={guide}><Icon name="book-open" />Leer la guía</a><a class="btn btn-ghost open" href={withBase("/guia/como-vender-en-linea-uruguay.pdf")} download><Icon name="download" />Descargar PDF</a></span>
         </LeadForm>
       </aside>
     </div>
@@ -80,6 +80,7 @@ const highlights = [
   .cover strong { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; font-weight: 800; max-width: 16ch; }
   .cover-sub { font-size: 0.9rem; opacity: 0.9; }
   .form-intro p { margin: 0; }
+  .after-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .open { margin-top: 0.25rem; }
   .open :global(svg) { width: 18px; height: 18px; }
   @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .get { position: static; order: -1; } }

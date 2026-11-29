@@ -44,7 +44,7 @@ const copy = {
 }[lang];
 const privacyHref = path("privacy", lang);
 ---
-<form class="quote card" novalidate
+<form class="quote card" novalidate data-preset={preset}
   data-lang={lang} data-email={inbox("cotizaciones")} data-inbox={services.web3formsKey}
   data-text={JSON.stringify({ stepOf: copy.stepOf, sending: copy.sending, ok: copy.ok, drafted: copy.drafted, required: copy.required, send: copy.send })}>
 
@@ -102,6 +102,7 @@ const privacyHref = path("privacy", lang);
 
 <script>
   import { isBot, isEmail, leadSink } from "../lib/leads";
+  import { forget, isFresh, recall, remember } from "../lib/memory";
 
   for (const form of document.querySelectorAll<HTMLFormElement>("form.quote")) {
     const text = JSON.parse(form.dataset.text ?? "{}");
@@ -139,7 +140,31 @@ const privacyHref = path("privacy", lang);
       if (label) label.textContent = text.stepOf.replace("{n}", String(step + 1)).replace("{total}", String(steps.length));
     };
 
-    form.addEventListener("input", render);
+    // An unfinished request is kept on this device (project answers only, never contact details),
+    // and a recent diagnosis preselects the service it recommended.
+    const DRAFT_FIELDS = ["pages", "products", "extraPayments", "supportPlan", "hoursPerMonth", "message"];
+    const pick = (value: string) => {
+      const radio = form.querySelector<HTMLInputElement>(`input[name=service][value="${value}"]`);
+      if (radio) radio.checked = true;
+    };
+    const draft = recall("quoteDraft");
+    const diagnosis = recall("diagnosis");
+    if (draft && isFresh(draft.at, 30)) {
+      pick(draft.service);
+      for (const [name, saved] of Object.entries(draft.fields)) {
+        const field = form.elements.namedItem(name) as HTMLInputElement | null;
+        if (field && saved) field.value = saved;
+      }
+    } else if (!form.dataset.preset && diagnosis && isFresh(diagnosis.at, 30)) {
+      pick(diagnosis.need);
+    }
+    const saveDraft = () => remember("quoteDraft", {
+      service: service(),
+      fields: Object.fromEntries(DRAFT_FIELDS.map((name) => [name, value(name)])),
+      at: Date.now(),
+    });
+
+    form.addEventListener("input", () => { render(); saveDraft(); });
     next.addEventListener("click", () => { step = Math.min(step + 1, steps.length - 1); render(); steps[step].querySelector<HTMLElement>("input, select, textarea")?.focus(); });
     back.addEventListener("click", () => { step = Math.max(step - 1, 0); render(); });
 
@@ -159,6 +184,7 @@ const privacyHref = path("privacy", lang);
         kind: "quote", language: lang, name: value("name").trim(), email, company: value("company"), phone: value("phone"),
         message: value("message"), details: details(),
       });
+      forget("quoteDraft");
       if (delivery === "sent") {
         form.querySelectorAll("fieldset, .nav-buttons, .progress").forEach((el) => el.setAttribute("hidden", ""));
         status.textContent = text.ok;

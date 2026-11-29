@@ -2,7 +2,7 @@
 // (revision 99, 17 Nov 2026), so a page can never contradict another. There is no price list:
 // every project is quoted from its own requirements.
 import type { Lang } from "./i18n";
-import { launch, offers } from "./pricing";
+import { offers } from "./pricing";
 
 export type Service = {
   key: "website" | "store" | "custom" | "support" | "hours";
@@ -222,7 +222,7 @@ export const faq: Record<Lang, { q: string; a: string }[]> = {
     { q: "¿Cómo se paga?", a: "Nada antes de ver la primera versión funcionando. Si decide avanzar, 50 % al continuar y 50 % en la entrega; los proyectos más grandes se pagan por hitos. Aceptamos transferencia, Mercado Pago y tarjeta, también en 3 cuotas. Facturamos en dólares; los clientes de Uruguay suman IVA (22 %)." },
     { q: "¿Por qué no publican una lista de precios?", a: "Porque dos proyectos que parecen iguales rara vez lo son: cambian las funciones, las integraciones, el contenido y el plazo. En lugar de un precio genérico que después crece, medimos su proyecto, se lo mostramos funcionando y le enviamos un precio cerrado que no cambia salvo que usted amplíe el alcance. Si quiere una referencia antes de hablar, el estimador le da un rango para su caso." },
     { q: "¿Tienen descuentos o beneficios?", a: `Sí, permanentes y por escrito: ${offers.starterSupportMonths} meses de soporte incluidos con cada sitio o app, ${offers.annualFreeMonths} meses sin cargo pagando el soporte anual, un mes gratis para usted y para la empresa que nos recomiende, condiciones especiales para emprendimientos nuevos, ONG y socios de cámaras con convenio, y hasta ${offers.codeOnlyInstallments} cuotas sin interés si se lleva solo el código. Están todos en la página de beneficios.` },
-    { q: "¿Qué son las condiciones de lanzamiento?", a: `Los primeros ${launch.clients} clientes reciben un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de que publiquemos el caso y un testimonio.` },
+    { q: "¿Qué es el caso del mes?", a: `Cada mes elegimos un proyecto nuevo para publicarlo como caso. Recibe un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de que publiquemos el caso y un testimonio. Pregunte en la llamada si el cupo del mes sigue libre.` },
     { q: "¿Quién es dueño del código y del dominio?", a: "Usted. El dominio se registra a su nombre y lo desarrollado para su proyecto es suyo. Si incluimos módulos de nuestra biblioteca, recibe también su código fuente con una licencia perpetua para usarlo y modificarlo. Al terminar le entregamos el código, los accesos y los manuales." },
     { q: "¿Trabajan con la tecnología que ya usamos?", a: "Sí. Elegimos la tecnología según su problema y lo que su empresa ya usa, y la acordamos con usted en la propuesta. Como las reglas de su negocio quedan separadas de la tecnología, también se pueden integrar con sus sistemas actuales." },
     { q: "¿Qué cubre la garantía?", a: "Durante 60 días desde la puesta en producción corregimos sin costo cualquier error de lo entregado, es decir, lo que no funciona como dice el alcance aprobado. Los cambios o funciones nuevas se cotizan aparte o se cubren con un plan de soporte." },

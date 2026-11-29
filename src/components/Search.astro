@@ -1,0 +1,114 @@
+---
+// Site search: a dialog opened from the header (or with Ctrl+K / "/"). The index is a static file
+// (/search.json) fetched on first open; matching runs in the browser (src/lib/search.ts).
+import Icon from "./Icon.astro";
+import { type Lang } from "../i18n";
+import { withBase } from "../lib/url";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { open: "Buscar en el sitio", placeholder: "Buscar: tienda, turnos, facturación…", empty: "Sin resultados. Pruebe con otra palabra.", hint: "Escriba al menos dos letras.", kinds: { page: "Página", news: "Novedad", industry: "Rubro" }, close: "Cerrar" },
+  en: { open: "Search the site", placeholder: "Search: store, booking, invoicing…", empty: "No results. Try another word.", hint: "Type at least two letters.", kinds: { page: "Page", news: "News", industry: "Industry" }, close: "Close" },
+}[lang];
+---
+<button type="button" class="search-open" data-search-open aria-label={copy.open} title={`${copy.open} (Ctrl+K)`}><Icon name="search" /></button>
+<dialog class="search" data-search data-index={withBase("/search.json")} data-lang={lang} data-text={JSON.stringify(copy)} aria-label={copy.open}>
+  <form method="dialog" class="box">
+    <label class="field"><Icon name="search" /><input type="search" data-query placeholder={copy.placeholder} autocomplete="off" aria-label={copy.open} /></label>
+    <button type="submit" class="close" aria-label={copy.close}>Esc</button>
+  </form>
+  <ol class="results" data-results></ol>
+  <p class="note" data-note>{copy.hint}</p>
+</dialog>
+<script>
+  import { search, type SearchEntry } from "../lib/search";
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-search]");
+  const opener = document.querySelector<HTMLButtonElement>("[data-search-open]");
+  if (dialog && opener) {
+    const text = JSON.parse(dialog.dataset.text!);
+    const input = dialog.querySelector<HTMLInputElement>("[data-query]")!;
+    const list = dialog.querySelector<HTMLOListElement>("[data-results]")!;
+    const note = dialog.querySelector<HTMLElement>("[data-note]")!;
+    let index: SearchEntry[] | null = null;
+    let active = -1;
+
+    const load = async () => {
+      if (index) return index;
+      try { index = await (await fetch(dialog.dataset.index!)).json(); } catch { index = []; }
+      return index!;
+    };
+    const render = async () => {
+      const query = input.value.trim();
+      const results = query.length < 2 ? [] : search(await load(), query, dialog.dataset.lang!);
+      active = results.length ? 0 : -1;
+      list.replaceChildren(...results.map((entry, i) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = entry.url;
+        a.className = i === 0 ? "on" : "";
+        a.innerHTML = "<small></small><strong></strong><span></span>";
+        a.querySelector("small")!.textContent = text.kinds[entry.kind] ?? "";
+        a.querySelector("strong")!.textContent = entry.title;
+        a.querySelector("span")!.textContent = entry.text;
+        li.append(a);
+        return li;
+      }));
+      note.hidden = results.length > 0;
+      note.textContent = query.length < 2 ? text.hint : text.empty;
+    };
+    const open = () => { dialog.showModal(); input.focus(); input.select(); load(); };
+    opener.addEventListener("click", open);
+    addEventListener("keydown", (event) => {
+      const typing = (event.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
+      if ((event.key === "k" && (event.ctrlKey || event.metaKey)) || (event.key === "/" && !typing && !dialog.open)) {
+        event.preventDefault();
+        open();
+      }
+    });
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", (event) => {
+      const links = [...list.querySelectorAll("a")];
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!links.length) return;
+        active = (active + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+        links.forEach((link, i) => link.classList.toggle("on", i === active));
+        links[active].scrollIntoView({ block: "nearest" });
+      } else if (event.key === "Enter" && links[active]) {
+        event.preventDefault();
+        location.assign(links[active].href);
+      }
+    });
+    // Clicking the backdrop closes the dialog.
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  }
+</script>
+<style>
+  .search-open { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: border-color 150ms, color 150ms; }
+  .search-open:hover { color: var(--primary); border-color: var(--brand-line); }
+  .search-open :global(svg) { width: 17px; height: 17px; }
+  .search {
+    width: min(640px, calc(100vw - 2rem)); max-height: min(70vh, 560px); margin: 12vh auto auto; padding: 0;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink); box-shadow: var(--shadow-lg);
+  }
+  .search[open] { display: flex; flex-direction: column; animation: search-in 220ms var(--ease) both; }
+  .search::backdrop { background: rgb(20 18 22 / 45%); backdrop-filter: blur(3px); }
+  @keyframes search-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+  .box { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; border-bottom: 1px solid var(--line); }
+  .field { flex: 1; display: flex; align-items: center; gap: 0.6rem; }
+  .field :global(svg) { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .field input { border: 0; box-shadow: none; padding: 0.4rem 0; min-height: 40px; font-size: 1.05rem; background: transparent; }
+  .field input:focus { box-shadow: none; }
+  .close { font: inherit; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid var(--line); background: var(--soft); color: var(--muted); cursor: pointer; }
+  .results { list-style: none; margin: 0; padding: 0.5rem; overflow-y: auto; }
+  .results:empty { display: none; }
+  .results :global(a) { display: grid; gap: 0.1rem; padding: 0.7rem 0.85rem; border-radius: 10px; text-decoration: none; color: inherit; }
+  .results :global(a.on), .results :global(a:hover) { background: var(--brand-soft); }
+  .results :global(small) { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+  .results :global(strong) { font-size: 0.98rem; }
+  .results :global(span) { font-size: 0.86rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note { margin: 0; padding: 1rem 1.25rem 1.25rem; color: var(--muted); font-size: 0.92rem; }
+  @media (prefers-reduced-motion: reduce) { @keyframes search-in { from { opacity: 0; } } }
+</style>

@@ -6,7 +6,7 @@ import Icon from "../components/Icon.astro";
 import SupportPlans from "../components/SupportPlans.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { path, type Lang, t } from "../i18n";
-import { launch, offers } from "../pricing";
+import { offers } from "../pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -46,7 +46,7 @@ const copy = {
       `Si se lleva solo el código, sin soporte, hasta ${offers.codeOnlyInstallments} cuotas mensuales sin interés.`,
     ],
     launchTitle: "Beneficios",
-    launchText: `Su sitio o app viene con ${offers.starterSupportMonths} meses de soporte incluidos, el soporte anual tiene ${offers.annualFreeMonths} meses sin cargo y, si nos recomienda, ganan los dos. Los primeros ${launch.clients} clientes tienen además un descuento sobre su cotización.`,
+    launchText: `Su sitio o app viene con ${offers.starterSupportMonths} meses de soporte incluidos, el soporte anual tiene ${offers.annualFreeMonths} meses sin cargo y, si nos recomienda, ganan los dos. Y el proyecto elegido como caso del mes tiene además un descuento sobre su cotización.`,
     offers: "Ver todos los beneficios",
     referenceTitle: "¿Quiere una referencia ahora?",
     referenceText: "Describa su sistema en el estimador: calcula un rango orientativo para su proyecto con el mismo método que usamos internamente.",
@@ -88,7 +88,7 @@ const copy = {
       "Invoices in US dollars.",
     ],
     launchTitle: "Offers",
-    launchText: `Your website or app comes with ${offers.starterSupportMonths} months of support included, annual support has ${offers.annualFreeMonths} months free and, if you refer someone, you both win. Our first ${launch.clients} clients also get a discount on their quote.`,
+    launchText: `Your website or app comes with ${offers.starterSupportMonths} months of support included, annual support has ${offers.annualFreeMonths} months free and, if you refer someone, you both win. And the project picked as case of the month also gets a discount on its quote.`,
     offers: "See every offer",
     referenceTitle: "Want a reference right now?",
     referenceText: "Describe your system in the estimator: it computes an indicative range for your project with the same method we use internally.",

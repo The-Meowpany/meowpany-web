@@ -1,0 +1,87 @@
+---
+// A client creates their personal referral link: the code comes from their email (src/lib/referral.ts),
+// the team gets a note of whose code it is, and the link can be copied or shared on WhatsApp.
+import Icon from "./Icon.astro";
+import { path, type Lang } from "../i18n";
+import { withBase } from "../lib/url";
+import { inbox, services } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    name: "Su nombre", email: "Su correo", create: "Crear mi enlace", required: "Complete su nombre y un correo válido.",
+    ready: "Este es su enlace. Quien llegue por él y contrate, le da a usted un mes de soporte gratis, y a esa empresa también.",
+    copy: "Copiar", copied: "Copiado", share: "Compartir por WhatsApp",
+    message: "Te recomiendo The Meowpany para tu sitio, tienda o sistema: te muestran una primera versión funcionando antes de pagar.",
+    privacy: "Usamos su correo solo para identificar sus recomendaciones.",
+  },
+  en: {
+    name: "Your name", email: "Your email", create: "Create my link", required: "Please add your name and a valid email.",
+    ready: "Here is your link. Anyone who arrives through it and hires us earns you a free month of support, and that company too.",
+    copy: "Copy", copied: "Copied", share: "Share on WhatsApp",
+    message: "I recommend The Meowpany for your website, store or system: they show you a first working version before you pay.",
+    privacy: "We only use your email to identify your referrals.",
+  },
+}[lang];
+const origin = new URL(withBase(lang === "es" ? "/" : "/en/"), Astro.site).toString();
+---
+<form class="referral" novalidate data-referral data-origin={origin} data-lang={lang} data-email={inbox("referidos")} data-inbox={services.web3formsKey} data-text={JSON.stringify(copy)}>
+  <div class="row">
+    <input name="name" autocomplete="name" placeholder={copy.name} aria-label={copy.name} maxlength="200" required />
+    <input name="email" type="email" autocomplete="email" placeholder={copy.email} aria-label={copy.email} maxlength="254" required />
+    <button type="submit" class="btn btn-primary">{copy.create}</button>
+  </div>
+  <p class="muted small"><a href={path("privacy", lang)}>{copy.privacy}</a></p>
+  <p class="status" role="status" aria-live="polite"></p>
+  <div class="result" data-result hidden>
+    <p>{copy.ready}</p>
+    <div class="link"><input readonly data-link aria-label="URL" /><button type="button" class="btn btn-ghost btn-sm" data-copy><Icon name="copy" /><span>{copy.copy}</span></button></div>
+    <a class="btn btn-ghost btn-sm wa" data-share target="_blank" rel="noopener"><Icon name="message-circle" />{copy.share}</a>
+  </div>
+</form>
+<script>
+  import { isEmail, leadSink } from "../lib/leads";
+  import { codeFor, referralLink } from "../lib/referral";
+
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-referral]")) {
+    const text = JSON.parse(form.dataset.text!);
+    const status = form.querySelector<HTMLElement>(".status")!;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const name = (form.elements.namedItem("name") as HTMLInputElement).value.trim();
+      const email = (form.elements.namedItem("email") as HTMLInputElement).value.trim();
+      if (!name || !isEmail(email)) { status.textContent = text.required; return; }
+      status.textContent = "";
+      const code = codeFor(email);
+      const link = referralLink(form.dataset.origin!, code);
+      // The team learns whose code this is; the link works either way.
+      leadSink({ web3formsKey: form.dataset.inbox ?? "", email: form.dataset.email ?? "" })
+        .send({ kind: "referral", language: form.dataset.lang ?? "es", name, email, details: { "Referral code": code, Link: link } })
+        .catch(() => {});
+      form.querySelector<HTMLInputElement>("[data-link]")!.value = link;
+      form.querySelector<HTMLAnchorElement>("[data-share]")!.href = `https://wa.me/?text=${encodeURIComponent(`${text.message} ${link}`)}`;
+      form.querySelector<HTMLElement>("[data-result]")!.hidden = false;
+      form.querySelector<HTMLElement>(".row")!.hidden = true;
+    });
+    form.querySelector("[data-copy]")!.addEventListener("click", async () => {
+      const input = form.querySelector<HTMLInputElement>("[data-link]")!;
+      try { await navigator.clipboard.writeText(input.value); } catch { input.select(); }
+      form.querySelector("[data-copy] span")!.textContent = text.copied;
+    });
+  }
+</script>
+<style>
+  .referral { display: grid; gap: 0.75rem; max-width: 760px; margin: 0 auto; }
+  .row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; }
+  .small { font-size: 0.85rem; margin: 0; text-align: center; }
+  .status:empty { display: none; }
+  .status { margin: 0; color: var(--error); text-align: center; }
+  .result { display: grid; gap: 0.75rem; padding: 1.1rem; border-radius: var(--radius-lg); border: 1px solid var(--brand-line); background: var(--bg); animation: rise 400ms var(--ease) both; }
+  .result p { margin: 0; color: var(--ink-2); }
+  .link { display: flex; gap: 0.5rem; }
+  .link input { flex: 1; min-width: 0; font-weight: 600; }
+  .result :global(svg) { width: 16px; height: 16px; }
+  .wa { justify-self: start; }
+  @media (max-width: 640px) { .row { grid-template-columns: minmax(0, 1fr); } }
+</style>

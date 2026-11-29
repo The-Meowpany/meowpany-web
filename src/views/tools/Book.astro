@@ -6,6 +6,7 @@
 // working version, the entry point of that offer.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
+import Guarantees from "../../components/Guarantees.astro";
 import type { Lang } from "../../i18n";
 import { availability, inbox, services } from "../../site";
 
@@ -28,7 +29,7 @@ const copy = {
     google: "Agregar a Google Calendar", ics: "Descargar para otro calendario", eventTitle: "Llamada con The Meowpany (por confirmar)",
     eventText: "Videollamada de 30 minutos. Le confirmamos por correo y le enviamos el enlace.",
     note: "Llamadas de lunes a viernes, de 10:00 a 18:00 hora de Uruguay, con al menos 24 horas de anticipación. El horario queda reservado cuando lo confirmamos por correo.",
-    alt: "¿Prefiere otro canal?", altCal: "Reservar en nuestro calendario en línea",
+    alt: "¿Prefiere otro canal?", altCal: "Reservar en nuestro calendario en línea", calTitle: "Calendario para agendar la llamada",
   },
   en: {
     title: "Book a call", description: "Pick a day and time for a 30-minute video call with The Meowpany, in your time zone.",
@@ -46,7 +47,7 @@ const copy = {
     google: "Add to Google Calendar", ics: "Download for another calendar", eventTitle: "Call with The Meowpany (to be confirmed)",
     eventText: "30-minute video call. We'll confirm by email and send the link.",
     note: "Calls Monday to Friday, 10:00 to 18:00 Uruguay time (1 to 2 hours ahead of US Eastern), booked at least 24 hours ahead. The time is held once we confirm it by email.",
-    alt: "Prefer another way?", altCal: "Book on our online calendar",
+    alt: "Prefer another way?", altCal: "Book on our online calendar", calTitle: "Calendar to book the call",
   },
 }[lang];
 ---
@@ -59,7 +60,14 @@ const copy = {
   </header>
   <section class="section">
     <div class="wrap">
-      <div id="agenda" class="agenda" data-lang={lang} data-availability={JSON.stringify(availability)} data-text={JSON.stringify(copy)}
+      {/* With a Cal.com link configured, booking happens in its calendar and the slot is confirmed and
+          blocked at once; the built-in agenda, which can only request a time, steps aside. */}
+      {services.bookingUrl && (
+        <div class="cal card">
+          <iframe src={`${services.bookingUrl}${services.bookingUrl.includes("?") ? "&" : "?"}embed=true&layout=month_view`} title={copy.calTitle} loading="lazy"></iframe>
+        </div>
+      )}
+      <div id="agenda" class="agenda" hidden={Boolean(services.bookingUrl)} data-lang={lang} data-availability={JSON.stringify(availability)} data-text={JSON.stringify(copy)}
         data-email={inbox("llamadas")} data-email-prototype={inbox("primeraversion")} data-inbox={services.web3formsKey}>
         <div class="card pane">
           <div class="pane-head">
@@ -98,6 +106,7 @@ const copy = {
           <label hidden>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
           <p class="reassure small muted">{copy.reassure}</p>
           <button class="btn btn-primary" type="submit">{copy.submit}<Icon name="arrow-right" /></button>
+          <Guarantees lang={lang} compact />
           <p class="status" role="status" aria-live="polite" data-status></p>
         </form>
       </div>
@@ -277,14 +286,14 @@ const copy = {
   .days :global(.day:hover:not(:disabled)) { background: var(--brand-soft); color: var(--primary); }
   .days :global(.day:disabled) { background: transparent; border-color: transparent; color: var(--muted); opacity: 0.55; cursor: default; font-weight: 450; }
   .days :global(.day.today) { box-shadow: inset 0 0 0 1.5px var(--ink-2); }
-  .days :global(.day[aria-pressed="true"]) { background: var(--button); color: #ffffff; border-color: var(--button); }
+  .days :global(.day[aria-pressed="true"]) { background: var(--button); color: var(--primary-ink); border-color: var(--button); }
   .zone { margin: 0 0 1rem; }
   .day-label { font-weight: 650; margin-bottom: 0.75rem; }
   .day-label::first-letter { text-transform: uppercase; }
   .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.45rem; }
   .times :global(.time) { min-height: 40px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .times :global(.time:hover) { border-color: var(--primary); color: var(--primary); }
-  .times :global(.time[aria-checked="true"]) { background: var(--button); border-color: var(--button); color: #ffffff; }
+  .times :global(.time[aria-checked="true"]) { background: var(--button); border-color: var(--button); color: var(--primary-ink); }
   form.pane { display: grid; gap: 0.8rem; max-width: none; }
   .reassure { margin: 0; }
   form.pane label { display: grid; gap: 0.3rem; font-size: 0.92rem; }
@@ -300,7 +309,7 @@ const copy = {
   .done-when { font-weight: 650; }
   .done-when::first-letter { text-transform: uppercase; }
   .done .actions { justify-content: center; }
-  .note { margin-top: 1.5rem; max-width: 60rem; }
+  .note { margin: 1.5rem auto 0; max-width: 60rem; text-align: center; }
   @media (max-width: 1020px) { .agenda { grid-template-columns: 1fr 1fr; } form.pane { grid-column: 1 / -1; } }
   @media (max-width: 680px) {
     .agenda { grid-template-columns: 1fr; gap: 0.8rem; }
@@ -310,4 +319,6 @@ const copy = {
     .times :global(.time) { min-height: 44px; }
     form.pane .btn { width: 100%; }
   }
+  .cal { padding: 0; overflow: hidden; margin-bottom: 1.5rem; }
+  .cal iframe { display: block; width: 100%; height: min(760px, 85vh); border: 0; }
 </style>

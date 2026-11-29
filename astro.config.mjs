@@ -42,6 +42,8 @@ export default defineConfig({
     localizedRoutes,
     sitemap({
       i18n: { defaultLocale: "es", locales: { es: "es-UY", en: "en" } },
+      // Pages marked noindex stay out of the sitemap too.
+      filter: (page) => !page.includes("/guia/vender-en-linea-uruguay/"),
     }),
   ],
 });

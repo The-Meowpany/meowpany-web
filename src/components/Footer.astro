@@ -3,7 +3,7 @@ import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import { path, type Lang, t } from "../i18n";
 import { withBase } from "../lib/url";
-import { site, whatsappLink } from "../site";
+import { inbox, services, site, whatsappLink } from "../site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,12 +19,23 @@ const guide = withBase("/guia/");
       <p class="blurb">{copy.footer.blurb}</p>
       <p class="meta">{copy.footer.meta}</p>
       <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
+      <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
+        data-text={JSON.stringify({ done: copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
+        <label for="subscribe-email"><strong>{copy.footer.newsTitle}</strong><span>{copy.footer.newsText}</span></label>
+        <div class="row">
+          <input id="subscribe-email" name="email" type="email" autocomplete="email" placeholder={copy.footer.newsEmail} required maxlength="254" />
+          <button type="submit" class="btn btn-primary btn-sm">{copy.footer.newsSend}</button>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
     </div>
 
     <nav aria-label={copy.footer.services}>
       <h2>{copy.footer.services}</h2>
       <ul>
         <li><a href={path("services", lang)}>{copy.nav.services}</a></li>
+        <li><a href={path("industries", lang)}>{copy.nav.industries}</a></li>
         <li><a href={path("firstVersion", lang)}>{copy.nav.firstVersion}</a></li>
         <li><a href={path("pricing", lang)}>{copy.nav.pricing}</a></li>
         <li><a href={path("offers", lang)}>{copy.nav.offers}</a></li>
@@ -39,6 +50,7 @@ const guide = withBase("/guia/");
         <li><a href={path("about", lang)}>{copy.nav.about}</a></li>
         <li><a href={path("process", lang)}>{copy.nav.process}</a></li>
         <li><a href={path("work", lang)}>{copy.nav.work}</a></li>
+        <li><a href={path("talks", lang)}>{copy.nav.talks}</a></li>
         <li><a href={path("partners", lang)}>{copy.nav.partners}</a></li>
         <li><a href={path("news", lang)}>{copy.nav.news}</a></li>
       </ul>
@@ -70,13 +82,45 @@ const guide = withBase("/guia/");
     <p>© {year} {site.name}™. {copy.footer.rights}</p>
     <nav aria-label={copy.footer.legal}>
       <a href={path("privacy", lang)}>{copy.footer.privacy}</a>
+      <a href={path("security", lang)}>{copy.footer.security}</a>
       <a href={path("terms", lang)}>{copy.footer.terms}</a>
     </nav>
     <p class="cookies">{copy.footer.cookies}</p>
   </div>
 </footer>
 
+<script>
+  import { isBot, isEmail, leadSink, subscribe } from "../lib/leads";
+
+  const form = document.querySelector<HTMLFormElement>("[data-subscribe]");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = JSON.parse(form.dataset.text ?? "{}");
+    const status = form.querySelector<HTMLElement>(".status")!;
+    const email = (form.elements.namedItem("email") as HTMLInputElement).value.trim();
+    if (!isEmail(email)) { status.textContent = text.invalid; return; }
+    if (isBot(form)) return;
+    // Subscribing is the consent: the address goes to the inbox and is used only for the newsletter.
+    // With a newsletter service the address goes straight to it (and its welcome emails); otherwise
+    // to the inbox.
+    const delivery = (await subscribe(email, "web")) ? "sent" : await leadSink({ web3formsKey: form.dataset.inbox ?? "", email: form.dataset.email ?? "" })
+      .send({ kind: "newsletter", language: form.dataset.lang ?? "es", name: email, email, details: { Consent: true } });
+    status.textContent = delivery === "sent" ? text.done : text.drafted;
+    if (delivery === "sent") form.querySelector(".row")?.setAttribute("hidden", "");
+  });
+</script>
+
 <style>
+  .subscribe { margin-top: 1.75rem; max-width: 22rem; }
+  .subscribe label { display: grid; gap: 0.2rem; margin-bottom: 0.65rem; }
+  .subscribe strong { color: #f3f0f2; font-size: 0.9rem; }
+  .subscribe label span { color: #9a939c; font-size: 0.8rem; line-height: 1.5; }
+  .subscribe .row { display: flex; gap: 0.5rem; }
+  .subscribe input[type="email"] { flex: 1; min-width: 0; min-height: 40px; padding: 0.5rem 0.75rem; border-radius: 10px; border: 1px solid #3a353c; background: #221f24; color: #f3f0f2; font: inherit; font-size: 0.88rem; }
+  .subscribe input[type="email"]:focus { outline: none; border-color: var(--brand); }
+  .subscribe .status { margin: 0.5rem 0 0; font-size: 0.82rem; color: #c9c3cb; }
+  .subscribe .status:empty { display: none; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .site-footer {
     background: var(--surface-dark); color: #c9c3cb;
     border-top: 1px solid #2b272e;

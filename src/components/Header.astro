@@ -3,6 +3,7 @@
 // menu, which has room for it.
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
+import Search from "./Search.astro";
 import { alternate, languages, path, type Lang, t } from "../i18n";
 import { withoutBase } from "../lib/url";
 
@@ -26,18 +27,20 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     </button>
     <nav id="site-nav" class="nav" aria-label={copy.menu}>
       <ul>
-        {links.map((key) => {
+        {links.map((key, index) => {
           const href = path(key, lang);
-          return <li><a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{copy.nav[key]}</a></li>;
+          return <li style={`--i: ${index}`}><a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{copy.nav[key]}</a></li>;
         })}
-        {extra.map((key) => <li class="phone-only"><a href={path(key, lang)}>{label(key)}</a></li>)}
+        {extra.map((key, index) => <li class="phone-only" style={`--i: ${links.length + index}`}><a href={path(key, lang)}>{label(key)}</a></li>)}
       </ul>
       <div class="end">
-        <div class="langs" role="group" aria-label={copy.language}>
-          {languages.map((code) => code === lang
+        <div class="langs" role="group" aria-label={copy.language} data-langs style={`--at: ${languages.indexOf(lang)}`}>
+          <span class="thumb" aria-hidden="true"></span>
+          {languages.map((code, index) => code === lang
             ? <span class="lang on" aria-current="true">{code.toUpperCase()}</span>
-            : <a class="lang" href={alternate(current, lang)} hreflang={code} lang={code} aria-label={copy.switchLabel}>{code.toUpperCase()}</a>)}
+            : <a class="lang" href={alternate(current, lang)} hreflang={code} lang={code} aria-label={copy.switchLabel} data-switch={index}>{code.toUpperCase()}</a>)}
         </div>
+        <Search lang={lang} />
         <button type="button" class="theme" data-theme-toggle data-dark={copy.theme.toDark} data-light={copy.theme.toLight} aria-label={copy.theme.toDark}>
           <span class="sun"><Icon name="sun" /></span><span class="moon"><Icon name="moon" /></span>
         </button>
@@ -48,6 +51,18 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
 </header>
 
 <script>
+  // The language thumb slides first, then the page changes, so the switch reads as one movement.
+  const langs = document.querySelector<HTMLElement>("[data-langs]");
+  langs?.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>("a[data-switch]");
+    const mouse = event as MouseEvent;
+    if (!link || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+    event.preventDefault();
+    langs.style.setProperty("--at", link.dataset.switch ?? "0");
+    langs.classList.add("switching");
+    // A short slide inside a small control is kept even with reduced motion: it is feedback, not travel.
+    setTimeout(() => location.assign(link.href), 260);
+  });
   // A small menu toggle for phones; on wider screens the navigation is always visible.
   const header = document.querySelector<HTMLElement>("[data-header]");
   const toggle = document.querySelector<HTMLButtonElement>(".toggle");
@@ -141,10 +156,25 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .phone-only { display: none; }
   .end { display: flex; align-items: center; gap: 0.5rem; }
   /* ES | EN: the current language is the highlighted one. */
-  .langs { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); }
-  .lang { color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; min-height: 28px; padding: 0 0.55rem; display: inline-flex; align-items: center; text-decoration: none; border-radius: 7px; transition: color 150ms, background-color 150ms; }
+  /* ES | EN: a white thumb sits under the current language and slides to the other one before the
+     page changes. It carries a view-transition name, so browsers with cross-document transitions
+     keep it in place across the navigation instead of redrawing it. */
+  .langs {
+    position: relative; isolation: isolate; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 3px; border-radius: 10px; border: 1px solid var(--line); background: var(--soft);
+  }
+  .thumb {
+    position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2);
+    border-radius: 7px; background: var(--bg); box-shadow: var(--shadow-sm);
+    transform: translateX(calc(var(--at, 0) * 100%)); transition: transform 320ms var(--ease);
+    view-transition-name: lang-thumb;
+  }
+  .lang { color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; min-height: 28px; padding: 0 0.55rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 7px; transition: color 250ms var(--ease); }
   a.lang:hover { color: var(--ink); }
-  .lang.on { background: var(--bg); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .lang.on { color: var(--ink); }
+  /* While switching, the colours follow the thumb. */
+  .langs.switching .lang.on { color: var(--muted); }
+  .langs.switching a.lang { color: var(--ink); }
   .theme { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); cursor: pointer; overflow: hidden; transition: border-color 150ms, color 150ms; }
   .theme:hover { color: var(--primary); border-color: var(--brand-line); }
   .theme span { grid-area: 1 / 1; display: grid; transition: transform 450ms var(--ease), opacity 300ms var(--ease); }
@@ -164,7 +194,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .toggle[aria-expanded="true"] .bars::before { transform: translateY(4.5px) rotate(45deg); }
   .toggle[aria-expanded="true"] .bars::after { transform: translateY(-4.5px) rotate(-45deg); }
 
-  @media (max-width: 880px) {
+  @media (max-width: 1160px) {
     /* Opaque on phones: blurred page headings ghosting through the bar look like a rendering bug. */
     .site-header::before { background: var(--bg); backdrop-filter: none; }
     .toggle { display: inline-flex; }
@@ -185,4 +215,11 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     .langs { padding: 2px; }
   }
   @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  /* In the phone menu the links arrive one after another. */
+  @media (max-width: 1160px) {
+    .nav.open li { animation: menu-item 380ms var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 60ms); }
+    .nav.open .end { animation: menu-item 380ms 320ms var(--ease) both; }
+  }
+  @keyframes menu-item { from { opacity: 0; transform: translateX(-10px); } }
+  @media (prefers-reduced-motion: reduce) { @keyframes menu-item { from { opacity: 0; } } }
 </style>

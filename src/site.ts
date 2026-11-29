@@ -8,6 +8,9 @@ export const site = {
   whatsappDisplay: "+598 92 955 928",
   linkedin: "https://www.linkedin.com/company/meowpany",
   city: "Uruguay",
+  // Public link to the Google Business Profile reviews. Empty until the profile has real reviews:
+  // the reviews block only appears once this is set.
+  googleReviews: "",
 };
 
 // The site is static, so the forms rely on services that work straight from the browser. Every key
@@ -21,6 +24,12 @@ export const services = {
   // Google PageSpeed Insights API key (free), restricted to the site's domain. Without one Google
   // usually refuses with "quota exceeded", and the audit page offers email instead.
   pagespeedKey: "",
+  // Buttondown username (https://buttondown.com, free plan). With it, newsletter sign-ups and guide
+  // downloads that ticked the newsletter box are subscribed there, where the welcome emails are set up.
+  newsletter: "",
+  // Google Apps Script web app URL that appends every form request to a follow-up spreadsheet
+  // (docs/es/integraciones.md has the script). Empty: requests only reach the inbox.
+  leadLog: "",
 };
 
 // When calls can be booked, in the team's time zone. The agenda shows these slots in the visitor's
@@ -40,7 +49,7 @@ export const availability = {
 // and keeps the full address in "To", so a filter per alias files each message under its own label
 // (docs/es/email.md lists the aliases and the filters).
 export const INBOX_USER = "themeowpany";
-export type Mailbox = "contacto" | "cotizaciones" | "primeraversion" | "llamadas" | "estimaciones" | "auditorias" | "privacidad" | "socios" | "guias" | "diagnosticos";
+export type Mailbox = "contacto" | "cotizaciones" | "primeraversion" | "llamadas" | "estimaciones" | "auditorias" | "privacidad" | "socios" | "guias" | "diagnosticos" | "novedades" | "referidos" | "charlas";
 export const inbox = (mailbox: Mailbox) => `${INBOX_USER}+${mailbox}@gmail.com`;
 
 export const whatsappLink = (text: string) =>

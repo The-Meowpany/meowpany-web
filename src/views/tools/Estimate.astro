@@ -1,8 +1,11 @@
 ---
 // Project estimator. The visitor describes the system in business terms and src/lib/estimator.ts
 // turns the answers into function points, with the same rules and calibration the team uses in Core.
-// If the visitor leaves an email, the proposal is also delivered to the team (src/lib/leads.ts).
+// The estimate updates live as they answer; if they leave an email, the proposal is also delivered
+// to the team (src/lib/leads.ts).
 import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import Guarantees from "../../components/Guarantees.astro";
 import { path, type Lang } from "../../i18n";
 import { inbox, services } from "../../site";
 
@@ -11,60 +14,91 @@ const { lang } = Astro.props;
 const copy = {
   es: {
     title: "Estimar mi proyecto", description: "Describa su sistema en palabras simples y reciba al instante una propuesta con alcance, plazo y rango de precio, calculada por puntos de función.",
-    lead: "Describa qué tiene que hacer su sistema. Lo calculamos con el mismo método que usamos internamente (puntos de función, norma IFPUG) y le mostramos una propuesta con alcance, plazo y un rango de precio orientativo para su caso.",
+    lead: "Cuéntenos qué tiene que hacer su sistema y vea al instante su tamaño, el plazo y un rango de precio orientativo. Lo calculamos con el mismo método que usamos internamente: puntos de función, norma IFPUG.",
+    steps: {
+      project: ["Su proyecto", "Un nombre para reconocerlo en la propuesta."],
+      entities: ["Qué información guarda", "Una por fila: clientes, turnos, productos, pedidos…"],
+      reports: ["Qué informes o documentos produce", "Facturas, reportes de ventas, certificados…"],
+      integrations: ["Con qué otros sistemas se conecta", "Si no se conecta con nada, deje esta parte vacía."],
+      how: ["Cómo se usa", "Marque lo que corresponda."],
+      contact: ["Para recibir la propuesta", "Opcional. Si deja su correo, se la enviamos y la revisamos con usted."],
+    },
     project: "Nombre del proyecto", projectHint: "Por ejemplo: Sistema de turnos",
-    entities: "¿Qué información tiene que guardar el sistema?", entitiesHint: "Una por fila: clientes, turnos, productos, pedidos...",
-    entityName: "Qué guarda", size: "Cuántos datos tiene cada uno", sizes: { few: "Pocos (hasta 5 campos)", some: "Varios (6 a 15)", many: "Muchos (más de 15)" },
-    reports: "¿Qué informes o documentos tiene que producir?", reportsHint: "Facturas, reportes de ventas, certificados...",
-    reportName: "Informe", complexity: "Complejidad", complexities: { low: "Simple", average: "Media", high: "Compleja" },
-    integrations: "¿Con qué otros sistemas se conecta?", integrationsHint: "Facturación electrónica, Mercado Pago, WhatsApp, un ERP...",
-    integrationName: "Sistema", add: "Agregar fila", remove: "Quitar",
-    extras: "Además", payments: "Cobra en línea", notifications: "Envía avisos automáticos (correo o WhatsApp)",
-    locations: "Se usa en varias sucursales", multilingual: "Funciona en más de un idioma",
-    roles: "¿Cuántos tipos de usuario distintos? (por ejemplo, administrador y vendedor)",
-    scale: "¿Cuánta gente lo usa a la vez?", scales: { small: "Pocas personas", medium: "Decenas", large: "Cientos o más" },
-    logic: "¿Qué tan complejas son las reglas del negocio?", logics: { simple: "Simples", moderate: "Moderadas", complex: "Complejas (cálculos, aprobaciones)" },
-    contact: "Para recibir la propuesta (opcional)", name: "Nombre", company: "Empresa", email: "Correo",
-    submit: "Calcular mi propuesta", running: "Calculando...", fail: "No pudimos calcular la estimación.",
+    entityHint: "Ej.: Clientes", reportHint: "Ej.: Factura", integrationHint: "Ej.: Mercado Pago",
+    suggestions: {
+      entities: ["Clientes", "Turnos", "Productos", "Pedidos", "Empleados", "Proveedores"],
+      reports: ["Factura", "Reporte de ventas", "Agenda del día", "Certificado"],
+      integrations: ["Mercado Pago", "Facturación electrónica", "WhatsApp", "Google Calendar"],
+    },
+    suggest: "Sugerencias:",
+    sizes: { few: "Pocos datos (hasta 5)", some: "Varios datos (6 a 15)", many: "Muchos datos (más de 15)" },
+    complexities: { low: "Simple", average: "Media", high: "Compleja" },
+    add: "Agregar otra", remove: "Quitar",
+    toggles: [["online_payments", "credit-card", "Cobra en línea"], ["notifications", "bell", "Envía avisos automáticos"], ["multiple_locations", "map-pin", "Varias sucursales"], ["multilingual", "languages", "Más de un idioma"]],
+    roles: "Tipos de usuario distintos", rolesHint: "Por ejemplo: administrador y vendedor son 2.",
+    scale: "Personas usándolo a la vez", scales: { small: "Pocas", medium: "Decenas", large: "Cientos o más" },
+    logic: "Reglas del negocio", logics: { simple: "Simples", moderate: "Moderadas", complex: "Complejas" },
+    name: "Nombre", company: "Empresa", email: "Correo",
+    submit: "Ver mi propuesta completa", fail: "No pudimos calcular la estimación.", needEntity: "Agregue al menos una cosa que el sistema tenga que guardar.", needName: "Póngale un nombre al proyecto.",
+    live: "Estimación en vivo", liveEmpty: "Agregue qué información guarda el sistema y verá aquí la estimación.",
     proposal: "Propuesta", scope: "Alcance", functionsCaption: "Funciones del sistema y su peso en puntos de función",
-    fn: "Función", type: "Tipo", weight: "Peso", size2: "Tamaño", effort: "Esfuerzo estimado", duration: "Duración estimada",
-    price: "Rango de precio", points: "puntos de función", hours: "horas", weeks: "semanas con un equipo de 40 horas semanales",
+    fn: "Función", type: "Tipo", weight: "Peso", size2: "Tamaño", effort: "Esfuerzo", duration: "Plazo",
+    price: "Rango de precio", points: "puntos de función", hours: "horas", weeks: "semanas", weeksLong: "semanas con un equipo de 40 horas semanales",
+    liveNote: "Orientativo. El precio cerrado se fija después de ver la primera versión.",
     method: "Cómo se calculó",
     terms: "Condiciones", termsList: ["Es una estimación previa: el precio cerrado se fija después de una reunión de relevamiento.", "Antes de pagar nada, ve una primera versión funcional en 72 horas. Si no lo convence, no sigue y no paga.", "Si decide avanzar: 50 % al continuar y 50 % en la entrega; por hitos en los proyectos más grandes.", "Una demostración cada 2 semanas y garantía de 60 días.", "Clientes de Uruguay: + IVA."],
     sent: "También le enviamos esta propuesta a nuestro equipo: lo contactamos en menos de un día hábil.",
     drafted: "Abrimos su correo con la propuesta para enviárnosla. Así la revisamos con usted.",
-    print: "Imprimir o guardar como PDF", book: "Agendar una llamada para cerrar el alcance", edit: "Modificar las respuestas",
+    print: "Guardar como PDF", book: "Agendar una llamada", edit: "Modificar las respuestas",
     vat: "+ IVA",
   },
   en: {
     title: "Estimate my project", description: "Describe your system in plain words and get an instant proposal with scope, timeline and price range, computed with function points.",
-    lead: "Describe what your system needs to do. We size it with the same method we use internally (IFPUG function points) and show you a proposal with scope, timeline and an indicative price range for your case.",
+    lead: "Tell us what your system needs to do and see its size, timeline and an indicative price range right away. We size it with the same method we use internally: IFPUG function points.",
+    steps: {
+      project: ["Your project", "A name to recognise it in the proposal."],
+      entities: ["What information it stores", "One per row: customers, bookings, products, orders…"],
+      reports: ["What reports or documents it produces", "Invoices, sales reports, certificates…"],
+      integrations: ["Which other systems it connects to", "If it doesn't connect to anything, leave this empty."],
+      how: ["How it's used", "Tick whatever applies."],
+      contact: ["To receive the proposal", "Optional. Leave your email and we'll send it and go through it with you."],
+    },
     project: "Project name", projectHint: "For example: Booking system",
-    entities: "What information does the system store?", entitiesHint: "One per row: customers, bookings, products, orders...",
-    entityName: "What it stores", size: "How much data each one has", sizes: { few: "Little (up to 5 fields)", some: "Some (6 to 15)", many: "A lot (over 15)" },
-    reports: "What reports or documents does it produce?", reportsHint: "Invoices, sales reports, certificates...",
-    reportName: "Report", complexity: "Complexity", complexities: { low: "Simple", average: "Average", high: "Complex" },
-    integrations: "Which other systems does it connect to?", integrationsHint: "Payments, accounting, WhatsApp, an ERP...",
-    integrationName: "System", add: "Add row", remove: "Remove",
-    extras: "Also", payments: "Takes online payments", notifications: "Sends automatic notifications (email or WhatsApp)",
-    locations: "Used across several locations", multilingual: "Works in more than one language",
-    roles: "How many different kinds of user? (for example, admin and sales)",
-    scale: "How many people use it at the same time?", scales: { small: "A few", medium: "Dozens", large: "Hundreds or more" },
-    logic: "How complex are the business rules?", logics: { simple: "Simple", moderate: "Moderate", complex: "Complex (calculations, approvals)" },
-    contact: "To receive the proposal (optional)", name: "Name", company: "Company", email: "Email",
-    submit: "Calculate my proposal", running: "Calculating...", fail: "We couldn't calculate the estimate.",
+    entityHint: "E.g. Customers", reportHint: "E.g. Invoice", integrationHint: "E.g. Stripe",
+    suggestions: {
+      entities: ["Customers", "Bookings", "Products", "Orders", "Staff", "Suppliers"],
+      reports: ["Invoice", "Sales report", "Daily schedule", "Certificate"],
+      integrations: ["Stripe", "Accounting software", "WhatsApp", "Google Calendar"],
+    },
+    suggest: "Suggestions:",
+    sizes: { few: "Little data (up to 5)", some: "Some data (6 to 15)", many: "A lot of data (over 15)" },
+    complexities: { low: "Simple", average: "Average", high: "Complex" },
+    add: "Add another", remove: "Remove",
+    toggles: [["online_payments", "credit-card", "Takes online payments"], ["notifications", "bell", "Sends automatic notifications"], ["multiple_locations", "map-pin", "Several locations"], ["multilingual", "languages", "More than one language"]],
+    roles: "Different kinds of user", rolesHint: "For example: admin and sales are 2.",
+    scale: "People using it at once", scales: { small: "A few", medium: "Dozens", large: "Hundreds or more" },
+    logic: "Business rules", logics: { simple: "Simple", moderate: "Moderate", complex: "Complex" },
+    name: "Name", company: "Company", email: "Email",
+    submit: "See my full proposal", fail: "We couldn't calculate the estimate.", needEntity: "Add at least one thing the system has to store.", needName: "Give the project a name.",
+    live: "Live estimate", liveEmpty: "Add what information the system stores and the estimate shows up here.",
     proposal: "Proposal", scope: "Scope", functionsCaption: "System functions and their weight in function points",
-    fn: "Function", type: "Type", weight: "Weight", size2: "Size", effort: "Estimated effort", duration: "Estimated duration",
-    price: "Price range", points: "function points", hours: "hours", weeks: "weeks with a 40-hour-a-week team",
+    fn: "Function", type: "Type", weight: "Weight", size2: "Size", effort: "Effort", duration: "Timeline",
+    price: "Price range", points: "function points", hours: "hours", weeks: "weeks", weeksLong: "weeks with a 40-hour-a-week team",
+    liveNote: "Indicative. The fixed price is set after you see the first version.",
     method: "How it was calculated",
     terms: "Terms", termsList: ["This is a preliminary estimate: the fixed price is set after a discovery meeting.", "Before paying anything, you see a first working version within 72 hours. If it doesn't convince you, you stop and pay nothing.", "If you go ahead: 50 % to continue and 50 % on delivery; milestones for larger projects.", "A demo every 2 weeks and a 60-day warranty."],
     sent: "We also sent this proposal to our team: we'll reach out within one business day.",
     drafted: "Your email app opened with the proposal, ready to send us so we can go through it with you.",
-    print: "Print or save as PDF", book: "Book a call to settle the scope", edit: "Change the answers",
+    print: "Save as PDF", book: "Book a call", edit: "Change the answers",
     vat: "",
   },
 }[lang];
-const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.complexities, entityName: copy.entityName, size: copy.size, reportName: copy.reportName, complexity: copy.complexity, integrationName: copy.integrationName };
+const lists = [
+  { key: "entities", hint: copy.entityHint, options: copy.sizes, selected: "some", field: "size" },
+  { key: "reports", hint: copy.reportHint, options: copy.complexities, selected: "average", field: "complexity" },
+  { key: "integrations", hint: copy.integrationHint },
+] as const;
+const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.steps[key][0], hint: copy.steps[key][1] });
 ---
 <Base lang={lang} title={copy.title} description={copy.description}>
   <header class="page-head">
@@ -74,57 +108,98 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
     </div>
   </header>
   <section class="section">
-    <div class="wrap">
+    <div class="wrap estimator">
+      <form id="estimate-form" class="card est-form" novalidate data-email={inbox("estimaciones")} data-inbox={services.web3formsKey} data-lang={lang}>
+        {[step("project", 1)].map((s) => (
+          <fieldset class="step">
+            <legend><span class="num">{s.n}</span><span><strong>{s.title}</strong><small>{s.hint}</small></span></legend>
+            <label class="sr" for="project-name">{copy.project}</label>
+            <input id="project-name" name="project_name" required maxlength="150" placeholder={copy.projectHint} />
+          </fieldset>
+        ))}
 
-      <form id="estimate-form" class="card" novalidate data-email={inbox("estimaciones")} data-inbox={services.web3formsKey}
-        data-lang={lang} data-rows={JSON.stringify(rowText)}>
-        <p><label>{copy.project}<br /><input name="project_name" required maxlength="150" placeholder={copy.projectHint} /></label></p>
+        {lists.map((list, i) => {
+          const s = step(list.key, i + 2);
+          return (
+            <fieldset class="step" data-list={list.key}>
+              <legend><span class="num">{s.n}</span><span><strong>{s.title}</strong><small>{s.hint}</small></span></legend>
+              <ol class="rows" data-rows></ol>
+              <template data-row>
+                <li class="row">
+                  <input name="item" maxlength="80" placeholder={list.hint} aria-label={s.title} />
+                  {"options" in list && <select name={list.field} aria-label={s.title}>{Object.entries(list.options).map(([v, l]) => <option value={v} selected={v === list.selected}>{l}</option>)}</select>}
+                  <button type="button" class="remove" data-remove aria-label={copy.remove} title={copy.remove}><Icon name="x" /></button>
+                </li>
+              </template>
+              <div class="tools">
+                <button type="button" class="btn btn-ghost btn-sm" data-add><Icon name="plus" />{copy.add}</button>
+                <span class="suggest"><span class="muted">{copy.suggest}</span>{copy.suggestions[list.key].map((item) => <button type="button" class="chip" data-suggest={item}><Icon name="plus" />{item}</button>)}</span>
+              </div>
+            </fieldset>
+          );
+        })}
 
-        <fieldset data-list="entities">
-          <legend>{copy.entities}</legend>
-          <p><small>{copy.entitiesHint}</small></p>
-          <ol data-rows></ol>
-          <button type="button" class="btn btn-ghost" data-add>{copy.add}</button>
-        </fieldset>
+        {[step("how", 5)].map((s) => (
+          <fieldset class="step">
+            <legend><span class="num">{s.n}</span><span><strong>{s.title}</strong><small>{s.hint}</small></span></legend>
+            <div class="toggles">
+              {copy.toggles.map(([name, icon, label]) => (
+                <label class="toggle"><input type="checkbox" name={name} /><span class="ic"><Icon name={icon} /></span><span>{label}</span></label>
+              ))}
+            </div>
+            <div class="settings">
+              <div class="setting">
+                <span class="label">{copy.roles}<small>{copy.rolesHint}</small></span>
+                <span class="stepper"><button type="button" data-step="-1" aria-label="−">−</button><input type="number" name="roles" min="1" max="20" value="1" inputmode="numeric" aria-label={copy.roles} /><button type="button" data-step="1" aria-label="+">+</button></span>
+              </div>
+              <div class="setting" role="radiogroup" aria-label={copy.scale}>
+                <span class="label">{copy.scale}</span>
+                <span class="segmented">{Object.entries(copy.scales).map(([v, l]) => <label><input type="radio" name="scale" value={v} checked={v === "small"} /><span>{l}</span></label>)}</span>
+              </div>
+              <div class="setting" role="radiogroup" aria-label={copy.logic}>
+                <span class="label">{copy.logic}</span>
+                <span class="segmented">{Object.entries(copy.logics).map(([v, l]) => <label><input type="radio" name="logic" value={v} checked={v === "moderate"} /><span>{l}</span></label>)}</span>
+              </div>
+            </div>
+          </fieldset>
+        ))}
 
-        <fieldset data-list="reports">
-          <legend>{copy.reports}</legend>
-          <p><small>{copy.reportsHint}</small></p>
-          <ol data-rows></ol>
-          <button type="button" class="btn btn-ghost" data-add>{copy.add}</button>
-        </fieldset>
+        {[step("contact", 6)].map((s) => (
+          <fieldset class="step">
+            <legend><span class="num">{s.n}</span><span><strong>{s.title}</strong><small>{s.hint}</small></span></legend>
+            <div class="contact">
+              <label>{copy.name}<input name="name" autocomplete="name" maxlength="200" /></label>
+              <label>{copy.company}<input name="company" autocomplete="organization" maxlength="200" /></label>
+              <label>{copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" /></label>
+            </div>
+            <p hidden><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></p>
+          </fieldset>
+        ))}
 
-        <fieldset data-list="integrations">
-          <legend>{copy.integrations}</legend>
-          <p><small>{copy.integrationsHint}</small></p>
-          <ol data-rows></ol>
-          <button type="button" class="btn btn-ghost" data-add>{copy.add}</button>
-        </fieldset>
-
-        <fieldset>
-          <legend>{copy.extras}</legend>
-          <p><label><input type="checkbox" name="online_payments" /> {copy.payments}</label></p>
-          <p><label><input type="checkbox" name="notifications" /> {copy.notifications}</label></p>
-          <p><label><input type="checkbox" name="multiple_locations" /> {copy.locations}</label></p>
-          <p><label><input type="checkbox" name="multilingual" /> {copy.multilingual}</label></p>
-          <p><label>{copy.roles}<br /><input type="number" name="roles" min="1" max="20" value="1" inputmode="numeric" /></label></p>
-          <p><label>{copy.scale}<br /><select name="scale">{Object.entries(copy.scales).map(([v, l]) => <option value={v} selected={v === "small"}>{l}</option>)}</select></label></p>
-          <p><label>{copy.logic}<br /><select name="logic">{Object.entries(copy.logics).map(([v, l]) => <option value={v} selected={v === "moderate"}>{l}</option>)}</select></label></p>
-        </fieldset>
-
-        <fieldset>
-          <legend>{copy.contact}</legend>
-          <p><label>{copy.name}<br /><input name="name" autocomplete="name" maxlength="200" /></label></p>
-          <p><label>{copy.company}<br /><input name="company" autocomplete="organization" maxlength="200" /></label></p>
-          <p><label>{copy.email}<br /><input name="email" type="email" autocomplete="email" maxlength="254" /></label></p>
-          <p hidden><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></p>
-        </fieldset>
-
-        <p><button class="btn btn-accent" type="submit">{copy.submit}</button></p>
-        <p role="status" aria-live="polite" data-status></p>
+        <div class="submit">
+          <p role="status" aria-live="polite" data-status></p>
+          <button class="btn btn-primary" type="submit">{copy.submit}<Icon name="arrow-right" /></button>
+        </div>
       </form>
 
-      <article id="proposal" hidden data-text={JSON.stringify(copy)} data-book={path("book", lang)}></article>
+      <aside class="live" aria-live="polite">
+        <div class="card live-card">
+          <p class="eyebrow"><span class="pulse"></span>{copy.live}</p>
+          <p class="empty muted" data-live-empty>{copy.liveEmpty}</p>
+          <div data-live hidden>
+            <p class="price"><small>{copy.price}</small><strong data-v="price"></strong></p>
+            <dl>
+              <div><dt>{copy.duration}</dt><dd data-v="weeks"></dd></div>
+              <div><dt>{copy.effort}</dt><dd data-v="hours"></dd></div>
+              <div><dt>{copy.size2}</dt><dd data-v="points"></dd></div>
+            </dl>
+            <p class="note muted">{copy.liveNote}</p>
+          </div>
+        </div>
+        <Guarantees lang={lang} compact />
+      </aside>
+
+      <article id="proposal" class="card proposal" hidden data-text={JSON.stringify(copy)} data-book={path("book", lang)}></article>
     </div>
   </section>
 </Base>
@@ -136,10 +211,14 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
   const form = document.getElementById("estimate-form") as HTMLFormElement;
   const output = document.getElementById("proposal") as HTMLElement;
   const status = form.querySelector<HTMLElement>("[data-status]")!;
-  const rows = JSON.parse(form.dataset.rows!);
   const text = JSON.parse(output.dataset.text!);
   const lang = form.dataset.lang!;
-  const money = (v: string | number) => `USD ${Number(v).toLocaleString(lang === "es" ? "es-UY" : "en-US", { maximumFractionDigits: 0 })}`;
+  const locale = lang === "es" ? "es-UY" : "en-US";
+  const language = lang === "es" ? "es" : "en";
+  const number = (v: number) => v.toLocaleString(locale);
+  const money = (v: number) => `USD ${v.toLocaleString(locale, { maximumFractionDigits: 0 })}`;
+  const live = document.querySelector<HTMLElement>("[data-live]")!;
+  const liveEmpty = document.querySelector<HTMLElement>("[data-live-empty]")!;
 
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, content?: string | Node[], attrs: Record<string, string> = {}) {
     const node = document.createElement(tag);
@@ -149,36 +228,37 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
     return node;
   }
 
-  function select(name: string, label: string, options: Record<string, string>, selected: string) {
-    const control = el("select", Object.entries(options).map(([value, text]) => {
-      const option = el("option", text, { value });
-      if (value === selected) option.setAttribute("selected", "");
-      return option;
-    }), { name });
-    return el("label", [document.createTextNode(`${label} `), control]);
+  // ---------- Lists ----------
+  const fieldsets = [...form.querySelectorAll<HTMLElement>("[data-list]")];
+  const names = (fieldset: HTMLElement) => [...fieldset.querySelectorAll<HTMLInputElement>("input[name=item]")].map((i) => i.value.trim().toLowerCase());
+  const syncChips = (fieldset: HTMLElement) => {
+    const used = names(fieldset);
+    fieldset.querySelectorAll<HTMLElement>("[data-suggest]").forEach((chip) => (chip.hidden = used.includes(chip.dataset.suggest!.toLowerCase())));
+  };
+  function addRow(fieldset: HTMLElement, value = "", focus = true) {
+    const empty = [...fieldset.querySelectorAll<HTMLInputElement>("input[name=item]")].find((i) => !i.value.trim());
+    if (value && empty) { empty.value = value; syncChips(fieldset); update(); return; }
+    const row = (fieldset.querySelector<HTMLTemplateElement>("template[data-row]")!.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLLIElement;
+    row.querySelector("input")!.value = value;
+    row.querySelector("[data-remove]")!.addEventListener("click", () => { row.remove(); syncChips(fieldset); update(); });
+    fieldset.querySelector("[data-rows]")!.append(row);
+    if (focus && !value) row.querySelector("input")!.focus();
+    syncChips(fieldset);
+    update();
+  }
+  for (const fieldset of fieldsets) {
+    fieldset.querySelector("[data-add]")!.addEventListener("click", () => addRow(fieldset));
+    fieldset.querySelectorAll<HTMLElement>("[data-suggest]").forEach((chip) => chip.addEventListener("click", () => addRow(fieldset, chip.dataset.suggest!)));
+    if (fieldset.dataset.list !== "integrations") addRow(fieldset, "", false);
   }
 
-  // Each list starts with one row; "Add row" appends another of the same kind.
-  function addRow(list: string, focus = true) {
-    const container = form.querySelector(`[data-list=${list}] [data-rows]`)!;
-    const nameLabel = { entities: rows.entityName, reports: rows.reportName, integrations: rows.integrationName }[list];
-    const parts: Node[] = [el("label", [document.createTextNode(`${nameLabel} `), el("input", undefined, { name: "item", maxlength: "80" })])];
-    if (list === "entities") parts.push(document.createTextNode(" "), select("size", rows.size, rows.sizes, "some"));
-    if (list === "reports") parts.push(document.createTextNode(" "), select("complexity", rows.complexity, rows.complexities, "average"));
-    const remove = el("button", rows.remove, { type: "button" });
-    remove.addEventListener("click", () => item.remove());
-    parts.push(document.createTextNode(" "), remove);
-    const item = el("li", parts);
-    container.append(item);
-    if (focus) item.querySelector("input")?.focus();
-  }
+  form.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) => b.addEventListener("click", () => {
+    const input = form.querySelector<HTMLInputElement>("input[name=roles]")!;
+    input.value = String(Math.min(20, Math.max(1, Number(input.value || 1) + Number(b.dataset.step))));
+    update();
+  }));
 
-  for (const fieldset of form.querySelectorAll<HTMLElement>("[data-list]")) {
-    const list = fieldset.dataset.list!;
-    fieldset.querySelector("[data-add]")!.addEventListener("click", () => addRow(list));
-    addRow(list, false);
-  }
-
+  // ---------- Answers and the live estimate ----------
   function collect(list: string) {
     return [...form.querySelectorAll<HTMLLIElement>(`[data-list=${list}] li`)]
       .map((li) => ({
@@ -188,7 +268,37 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
       }))
       .filter((item) => item.name);
   }
+  function answers(): Answers {
+    const data = new FormData(form);
+    return {
+      entities: collect("entities"), reports: collect("reports"), integrations: collect("integrations"),
+      online_payments: data.has("online_payments"), notifications: data.has("notifications"),
+      multiple_locations: data.has("multiple_locations"), multilingual: data.has("multilingual"),
+      roles: Number(data.get("roles") || 1), scale: String(data.get("scale")), logic: String(data.get("logic")),
+    };
+  }
+  const setValue = (key: string, value: string) => {
+    const node = live.querySelector<HTMLElement>(`[data-v=${key}]`)!;
+    if (node.textContent === value) return;
+    node.textContent = value;
+    node.classList.remove("bump"); void node.offsetWidth; node.classList.add("bump");
+  };
+  function update() {
+    let result: Estimate | null = null;
+    try { result = estimate(answers(), language); } catch { result = null; }
+    live.hidden = !result;
+    liveEmpty.hidden = !!result;
+    if (!result) return;
+    setValue("price", `${money(result.priceLow)} – ${money(result.priceHigh)}`);
+    setValue("weeks", `${number(result.weeks)} ${text.weeks}`);
+    setValue("hours", `${number(result.hours)} ${text.hours}`);
+    setValue("points", `${number(result.adjustedPoints)} pts`);
+  }
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  update();
 
+  // ---------- Full proposal ----------
   type Proposal = Estimate & { reference: string; projectName: string };
 
   // A short reference the visitor and the team can quote, without a server to number proposals.
@@ -199,44 +309,48 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
   };
 
   function render(result: Proposal, note: string) {
-    const language = lang === "es" ? "es" : "en";
-    const number = (v: number) => v.toLocaleString(lang === "es" ? "es-UY" : "en-US");
+    const tile = (label: string, value: string, wide = false) => el("div", [el("dt", label), el("dd", value)], { class: wide ? "tile wide" : "tile" });
     output.replaceChildren(
-      el("h2", `${text.proposal} ${result.reference}: ${result.projectName}`),
-      el("p", new Date().toLocaleDateString(lang === "es" ? "es-UY" : "en-US", { dateStyle: "long" })),
-      el("table", [el("tbody", [
-        el("tr", [el("th", text.size2, { scope: "row" }), el("td", `${number(result.adjustedPoints)} ${text.points}`)]),
-        el("tr", [el("th", text.effort, { scope: "row" }), el("td", `${result.hours} ${text.hours}`)]),
-        el("tr", [el("th", text.duration, { scope: "row" }), el("td", `${number(result.weeks)} ${text.weeks}`)]),
-        el("tr", [el("th", text.price, { scope: "row" }), el("td", `${money(result.priceLow)} – ${money(result.priceHigh)} ${text.vat}`)]),
-      ])]),
+      el("header", [
+        el("p", `${text.proposal} ${result.reference} · ${new Date().toLocaleDateString(locale, { dateStyle: "long" })}`, { class: "eyebrow" }),
+        el("h2", result.projectName, { tabindex: "-1" }),
+      ]),
+      el("dl", [
+        tile(text.price, `${money(result.priceLow)} – ${money(result.priceHigh)} ${text.vat}`.trim(), true),
+        tile(text.duration, `${number(result.weeks)} ${text.weeksLong}`),
+        tile(text.effort, `${number(result.hours)} ${text.hours}`),
+        tile(text.size2, `${number(result.adjustedPoints)} ${text.points}`),
+      ], { class: "tiles" }),
       el("h3", text.scope),
-      el("table", [
+      el("div", [el("table", [
         el("caption", text.functionsCaption),
         el("thead", [el("tr", [el("th", text.fn), el("th", text.type), el("th", text.weight)])]),
         el("tbody", result.functions.map((f) => el("tr", [
           el("td", f.name), el("td", `${KIND_LABELS[language][f.kind]} · ${COMPLEXITY_LABELS[language][f.complexity]}`), el("td", String(f.weight)),
         ]))),
-      ]),
+      ])], { class: "table-wrap" }),
       el("h3", text.method),
       el("p", lang === "es"
         ? `${result.unadjustedPoints} puntos sin ajustar × factor de ajuste ${number(result.adjustmentFactor)} = ${number(result.adjustedPoints)} puntos ajustados. ${result.hours} horas estimadas.`
-        : `${result.unadjustedPoints} unadjusted points × adjustment factor ${number(result.adjustmentFactor)} = ${number(result.adjustedPoints)} adjusted points. ${result.hours} estimated hours.`),
+        : `${result.unadjustedPoints} unadjusted points × adjustment factor ${number(result.adjustmentFactor)} = ${number(result.adjustedPoints)} adjusted points. ${result.hours} estimated hours.`, { class: "muted" }),
       el("h3", text.terms),
-      el("ul", text.termsList.map((term: string) => el("li", term))),
+      el("ul", text.termsList.map((term: string) => el("li", [el("span", term)])), { class: "check-list" }),
       ...(note ? [el("p", note, { class: "notice" })] : []),
-      el("p", [
-        el("button", text.print, { type: "button", class: "btn btn-accent", "data-print": "" }), document.createTextNode(" "),
-        el("a", text.book, { href: output.dataset.book!, class: "btn btn-ghost" }), document.createTextNode(" "),
+      el("div", [
+        el("a", text.book, { href: output.dataset.book!, class: "btn btn-primary" }),
+        el("button", text.print, { type: "button", class: "btn btn-ghost", "data-print": "" }),
         el("button", text.edit, { type: "button", class: "btn btn-ghost", "data-edit": "" }),
-      ]),
+      ], { class: "actions" }),
     );
     output.hidden = false;
     form.hidden = true;
+    document.querySelector<HTMLElement>(".live")!.hidden = true;
     output.querySelector("[data-print]")!.addEventListener("click", () => window.print());
-    output.querySelector("[data-edit]")!.addEventListener("click", () => { output.hidden = true; form.hidden = false; });
-    output.querySelector("h2")!.setAttribute("tabindex", "-1");
-    output.querySelector<HTMLElement>("h2")!.focus();
+    output.querySelector("[data-edit]")!.addEventListener("click", () => {
+      output.hidden = true; form.hidden = false; document.querySelector<HTMLElement>(".live")!.hidden = false;
+    });
+    output.querySelector<HTMLElement>("h2")!.focus({ preventScroll: true });
+    output.scrollIntoView({ block: "start" });
   }
 
   form.addEventListener("submit", async (event) => {
@@ -244,18 +358,16 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
     if (isBot(form)) return;
     const data = new FormData(form);
     const projectName = String(data.get("project_name") ?? "").trim().slice(0, 150);
-    if (!projectName) return form.querySelector<HTMLInputElement>("input[name=project_name]")!.focus();
-    const answers: Answers = {
-      entities: collect("entities"), reports: collect("reports"), integrations: collect("integrations"),
-      online_payments: data.has("online_payments"), notifications: data.has("notifications"),
-      multiple_locations: data.has("multiple_locations"), multilingual: data.has("multilingual"),
-      roles: Number(data.get("roles") || 1), scale: String(data.get("scale")), logic: String(data.get("logic")),
-    };
+    if (!projectName) {
+      status.textContent = text.needName;
+      return form.querySelector<HTMLInputElement>("input[name=project_name]")!.focus();
+    }
+    const given = answers();
     let result: Proposal;
     try {
-      result = { ...estimate(answers, lang === "es" ? "es" : "en"), reference: reference(), projectName };
+      result = { ...estimate(given, language), reference: reference(), projectName };
     } catch (error) {
-      status.textContent = error instanceof InvalidAnswers && error.fields.entities === "required" ? text.entities : text.fail;
+      status.textContent = error instanceof InvalidAnswers && error.fields.entities === "required" ? text.needEntity : text.fail;
       return;
     }
     status.textContent = "";
@@ -270,12 +382,12 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
         details: {
           Proposal: result.reference, Project: projectName, "Adjusted points": result.adjustedPoints, Hours: result.hours,
           "Price range (USD)": `${result.priceLow} - ${result.priceHigh}`,
-          Stores: answers.entities.map((e) => `${e.name} (${e.size})`).join(", "),
-          Reports: answers.reports.map((r) => `${r.name} (${r.complexity})`).join(", "),
-          Integrations: answers.integrations.map((i) => i.name).join(", "),
-          Extras: Object.entries({ payments: answers.online_payments, notifications: answers.notifications, locations: answers.multiple_locations, multilingual: answers.multilingual })
+          Stores: given.entities.map((e) => `${e.name} (${e.size})`).join(", "),
+          Reports: given.reports.map((r) => `${r.name} (${r.complexity})`).join(", "),
+          Integrations: given.integrations.map((i) => i.name).join(", "),
+          Extras: Object.entries({ payments: given.online_payments, notifications: given.notifications, locations: given.multiple_locations, multilingual: given.multilingual })
             .filter(([, on]) => on).map(([key]) => key).join(", "),
-          Roles: answers.roles, Scale: answers.scale, Logic: answers.logic,
+          Roles: given.roles, Scale: given.scale, Logic: given.logic,
         },
       });
       note = delivery === "sent" ? text.sent : text.drafted;
@@ -283,3 +395,132 @@ const rowText = { remove: copy.remove, sizes: copy.sizes, complexities: copy.com
     render(result, note);
   });
 </script>
+
+<style>
+  .estimator { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
+  .est-form { padding: 0; overflow: hidden; }
+  .est-form:hover { box-shadow: var(--shadow-sm); }
+  .step { margin: 0; padding: 1.5rem 1.75rem; border-top: 1px solid var(--line); }
+  .step:first-of-type { border-top: 0; padding-top: 1.5rem; }
+  .step legend { display: flex; gap: 0.85rem; align-items: flex-start; float: left; width: 100%; margin: 0 0 1rem; font: inherit; }
+  .step legend ~ * { clear: both; }
+  .num { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft); color: var(--primary); font-weight: 800; font-size: 0.9rem; }
+  .step legend strong { display: block; font-family: var(--font-display); font-size: 1.12rem; line-height: 1.3; color: var(--ink); }
+  .step legend small { display: block; color: var(--muted); font-size: 0.88rem; font-weight: 500; margin-top: 0.1rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: row; }
+  .rows:empty { display: none; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px) 42px; gap: 0.5rem; align-items: center; animation: rise 300ms var(--ease) both; }
+  [data-list="integrations"] .row { grid-template-columns: minmax(0, 1fr) 42px; }
+  .remove { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; transition: color 150ms, border-color 150ms; }
+  .remove:hover { color: var(--error); border-color: var(--error); }
+  .remove :global(svg) { width: 16px; height: 16px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.75rem; }
+  .tools :global(svg) { width: 15px; height: 15px; }
+  .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+  .chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px dashed var(--line-strong); background: transparent; color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer; transition: border-color 150ms, color 150ms, background-color 150ms; }
+  .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--brand-soft); }
+  .chip[hidden] { display: none; }
+  .chip :global(svg) { width: 13px; height: 13px; }
+
+  .toggles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+  .toggle { position: relative; display: grid; justify-items: center; gap: 0.5rem; padding: 1rem 0.75rem; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); text-align: center; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+  .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+  .toggle .ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--soft); color: var(--muted); transition: background-color 150ms, color 150ms; }
+  .toggle .ic :global(svg) { width: 19px; height: 19px; }
+  .toggle:hover { border-color: var(--line-strong); }
+  .toggle:has(input:checked) { border-color: var(--primary); background: var(--brand-soft); }
+  .toggle:has(input:checked) .ic { background: var(--button); color: var(--primary-ink); }
+  .toggle:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--brand-soft); }
+
+  .settings { display: grid; gap: 0; margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 14px; }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1rem; border-top: 1px solid var(--line); }
+  .setting:first-child { border-top: 0; }
+  .setting .label { font-weight: 600; font-size: 0.95rem; }
+  .setting .label small { display: block; color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .stepper button { width: 38px; height: 38px; border: 0; background: var(--soft); color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+  .stepper input { width: 52px; min-height: 38px; border: 0; border-radius: 0; text-align: center; font-weight: 700; padding: 0; -moz-appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .stepper input:focus { box-shadow: none; }
+  .segmented { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--soft); border: 1px solid var(--line); }
+  .segmented label { position: relative; cursor: pointer; }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented span { display: block; padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.87rem; font-weight: 600; color: var(--muted); transition: background-color 150ms, color 150ms; white-space: nowrap; }
+  .segmented input:checked + span { background: var(--bg); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .segmented input:focus-visible + span { box-shadow: 0 0 0 2px var(--primary); }
+
+  .contact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .contact label { display: grid; gap: 0.35rem; font-size: 0.92rem; }
+
+  .submit { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; padding: 1.25rem 1.75rem; border-top: 1px solid var(--line); background: var(--soft); }
+  .submit [data-status] { margin: 0 auto 0 0; color: var(--error); font-size: 0.92rem; }
+  .submit [data-status]:empty { display: none; }
+
+  .live { position: sticky; top: 96px; display: grid; gap: 1rem; }
+  .live[hidden], .est-form[hidden], .proposal[hidden] { display: none; }
+  .live-card { padding: 1.4rem; border-color: var(--brand-line); }
+  .live-card:hover { border-color: var(--brand-line); }
+  .eyebrow { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 0 var(--brand); animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(202 103 142 / 50%); } 100% { box-shadow: 0 0 0 10px rgb(202 103 142 / 0%); } }
+  .empty { margin: 0; font-size: 0.92rem; }
+  .price { margin: 0 0 1rem; }
+  .price small { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  .price strong { display: block; font-family: var(--font-display); font-size: 1.55rem; line-height: 1.2; letter-spacing: -0.01em; }
+  .live dl { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+  .live dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .live dt { color: var(--muted); }
+  .live dd { margin: 0; font-weight: 700; }
+  .note { margin: 0.9rem 0 0; font-size: 0.82rem; }
+  :global(.bump) { animation: bump 350ms var(--ease); }
+  @keyframes bump { 40% { color: var(--primary); transform: translateY(-1px); } }
+
+  .proposal { grid-column: 1 / -1; max-width: 900px; width: 100%; margin: 0 auto; padding: clamp(1.25rem, 3vw, 2.25rem); }
+  .proposal:hover { box-shadow: var(--shadow-sm); }
+  .proposal :global(header) { text-align: center; margin-bottom: 1.5rem; }
+  .proposal :global(h2) { margin: 0.25rem 0 0; font-size: clamp(1.5rem, 3vw, 2rem); outline: none; }
+  .proposal :global(.eyebrow) { margin: 0; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--primary); }
+  .proposal :global(.tiles) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0 0 2rem; }
+  .proposal :global(.tile) { padding: 1rem 1.1rem; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); }
+  .proposal :global(.tile.wide) { grid-column: 1 / -1; text-align: center; background: var(--brand-soft); border-color: var(--brand-line); }
+  .proposal :global(.tile dt) { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .proposal :global(.tile dd) { margin: 0.3rem 0 0; font-weight: 700; }
+  .proposal :global(.tile.wide dd) { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.2rem); }
+  .proposal :global(h3) { font-size: 1.1rem; margin: 1.75rem 0 0.75rem; }
+  .proposal :global(.table-wrap) { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .proposal :global(table) { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .proposal :global(caption) { caption-side: bottom; padding: 0.6rem; font-size: 0.82rem; color: var(--muted); }
+  .proposal :global(th), .proposal :global(td) { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); }
+  .proposal :global(thead th) { background: var(--soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .proposal :global(td:last-child), .proposal :global(th:last-child) { text-align: right; }
+  .proposal :global(.actions) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
+  .proposal :global(.notice) { margin-top: 1.5rem; }
+
+  @media (max-width: 980px) {
+    .estimator { grid-template-columns: minmax(0, 1fr); }
+    /* On narrow screens the estimate becomes a compact strip that stays in view while answering. */
+    .live { order: -1; top: 72px; z-index: 5; }
+    .live :global(.seal), .live dl, .live .note { display: none; }
+    .live-card { padding: 0.75rem 1rem; box-shadow: var(--shadow); }
+    .live .eyebrow { margin: 0 0 0.2rem; }
+    .price { margin: 0; }
+    .price small { display: none; }
+    .price strong { font-size: 1.2rem; }
+  }
+  @media (max-width: 720px) {
+    .step { padding: 1.25rem; }
+    .row { grid-template-columns: minmax(0, 1fr) 42px; }
+    .row select { grid-column: 1; grid-row: 2; }
+    .toggles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .setting { flex-direction: column; align-items: flex-start; }
+    .contact { grid-template-columns: minmax(0, 1fr); }
+    .submit { flex-direction: column; align-items: stretch; padding: 1.25rem; }
+    .proposal :global(.tiles) { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .live, .page-head .lead { display: none !important; }
+    .proposal :global(.actions) { display: none; }
+  }
+</style>

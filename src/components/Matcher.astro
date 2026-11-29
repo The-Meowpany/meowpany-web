@@ -1,0 +1,100 @@
+---
+// "What do you need?" on the home page: tick goals, see the matching service at once. Runs in the
+// browser with src/lib/matcher.ts and sends nothing.
+import Icon from "./Icon.astro";
+import { path, type Lang } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: "¿Qué necesita su empresa?", lead: "Marque una o varias opciones y le mostramos por dónde empezar.",
+    goals: { found: "Que me encuentren en Google", sell: "Vender en línea", bookings: "Turnos o reservas", operations: "Ordenar la gestión interna", integrate: "Conectar los sistemas que ya uso", maintain: "Mantener lo que ya tengo", team: "Sumar desarrolladores" },
+    empty: "Marque lo que necesita para ver la recomendación.",
+    fits: "Le conviene", covers: "Cubre:", see: "Ver qué incluye", book: "Agendar llamada", deeper: "¿Quiere afinar? Haga el diagnóstico de 2 minutos",
+    needs: { website: "Un sitio web institucional", store: "Una tienda en línea", custom: "Software a medida", support: "Un plan de soporte", hours: "Desarrolladores para su equipo" },
+  },
+  en: {
+    title: "What does your business need?", lead: "Tick one or more and we'll show you where to start.",
+    goals: { found: "Be found on Google", sell: "Sell online", bookings: "Appointments or bookings", operations: "Get operations in order", integrate: "Connect the systems I already use", maintain: "Keep what I have running", team: "Add developers to my team" },
+    empty: "Tick what you need to see the recommendation.",
+    fits: "Your best fit", covers: "Covers:", see: "See what's included", book: "Book a call", deeper: "Want more detail? Take the 2-minute diagnosis",
+    needs: { website: "A business website", store: "An online store", custom: "Custom software", support: "A support plan", hours: "Developers for your team" },
+  },
+}[lang];
+const anchor = (need: string) => (need === "hours" ? "exterior" : need);
+const links = Object.fromEntries(Object.keys(copy.needs).map((need) => [need, `${path("services", lang)}#${anchor(need)}`]));
+---
+<div class="matcher" data-matcher data-text={JSON.stringify(copy)} data-links={JSON.stringify(links)}>
+  <fieldset class="goals reveal">
+    <legend class="sr">{copy.title}</legend>
+    {Object.entries(copy.goals).map(([value, label]) => (
+      <label class="goal"><input type="checkbox" value={value} /><span><Icon name="check" />{label}</span></label>
+    ))}
+  </fieldset>
+  <div class="answer card reveal" aria-live="polite">
+    <p class="empty" data-empty>{copy.empty}</p>
+    <div class="fit" data-fit hidden>
+      <span class="fits">{copy.fits}</span>
+      <strong data-need></strong>
+      <p class="muted"><span>{copy.covers}</span> <span data-covers></span></p>
+      <div class="actions">
+        <a class="btn btn-primary btn-sm" href={`${path("book", lang)}?for=prototype`}>{copy.book}</a>
+        <a class="btn btn-ghost btn-sm" data-see>{copy.see}</a>
+      </div>
+    </div>
+    <a class="deeper" href={path("diagnosis", lang)}>{copy.deeper}<Icon name="arrow-right" /></a>
+  </div>
+</div>
+<script>
+  import { match, type Goal } from "../lib/matcher";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-matcher]")) {
+    const text = JSON.parse(root.dataset.text!);
+    const links = JSON.parse(root.dataset.links!);
+    const fit = root.querySelector<HTMLElement>("[data-fit]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    root.addEventListener("change", () => {
+      const goals = [...root.querySelectorAll<HTMLInputElement>("input:checked")].map((input) => input.value as Goal);
+      const result = match(goals);
+      fit.hidden = !result;
+      empty.hidden = Boolean(result);
+      if (!result) return;
+      root.querySelector("[data-need]")!.textContent = text.needs[result.need];
+      root.querySelector("[data-covers]")!.textContent = result.covered.map((goal) => text.goals[goal]).join(" · ");
+      root.querySelector<HTMLAnchorElement>("[data-see]")!.href = links[result.need];
+      // Replays the entrance so a new recommendation is noticed.
+      fit.classList.remove("pop");
+      void fit.offsetWidth;
+      fit.classList.add("pop");
+    });
+  }
+</script>
+<style>
+  .matcher { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2rem); align-items: start; }
+  .goals { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .goal { cursor: pointer; }
+  .goal input { position: absolute; opacity: 0; pointer-events: none; }
+  .goal span {
+    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1rem; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); font-weight: 600; font-size: 0.95rem;
+    transition: border-color 150ms, background-color 150ms, color 150ms, transform 150ms var(--ease);
+  }
+  .goal span :global(svg) { width: 0; height: 15px; transition: width 200ms var(--ease); }
+  .goal:hover span { border-color: var(--brand-line); transform: translateY(-1px); }
+  .goal input:checked + span { border-color: var(--primary); background: var(--brand-soft); color: var(--primary); }
+  .goal input:checked + span :global(svg) { width: 15px; }
+  .goal input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .answer { display: grid; gap: 1rem; min-height: 100%; }
+  .empty { margin: 0; color: var(--muted); }
+  .fits { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .fit strong { display: block; font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.7rem); line-height: 1.2; margin: 0.15rem 0 0.4rem; }
+  .fit p { margin: 0 0 1rem; font-size: 0.93rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pop { animation: rise 420ms var(--ease) both; }
+  .deeper { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; text-decoration: none; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+  .deeper :global(svg) { width: 15px; height: 15px; transition: transform 200ms var(--ease); }
+  .deeper:hover :global(svg) { transform: translateX(3px); }
+  @media (max-width: 820px) { .matcher { grid-template-columns: minmax(0, 1fr); } }
+</style>

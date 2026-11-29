@@ -1,0 +1,386 @@
+---
+// Demo: clinic booking. The patient books in four steps; the practice sees a weekly calendar per
+// practitioner, figures, and each appointment's file with its status. Both views share one state.
+// Made-up data; nothing leaves the browser.
+import Icon from "../Icon.astro";
+import type { Lang } from "../../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    tabs: { patient: "Vista del paciente", staff: "Panel del consultorio" },
+    steps: ["Servicio", "Profesional y día", "Hora", "Sus datos"],
+    services: [
+      { id: "odo", name: "Odontología general", minutes: 30, icon: "smile", pros: ["laura", "diego"] },
+      { id: "lim", name: "Limpieza dental", minutes: 45, icon: "sparkles", pros: ["diego"] },
+      { id: "nut", name: "Nutrición", minutes: 45, icon: "apple", pros: ["sofia"] },
+      { id: "psi", name: "Psicología", minutes: 60, icon: "brain", pros: ["martin"] },
+    ],
+    pros: { laura: "Dra. Laura M.", diego: "Dr. Diego R.", sofia: "Lic. Sofía P.", martin: "Lic. Martín G." },
+    any: "Primer profesional disponible", free: "libres", morning: "Mañana", afternoon: "Tarde",
+    name: "Nombre y apellido", phone: "Celular", reason: "Motivo de la consulta (opcional)", first: "Es mi primera consulta", remind: "Recordarme por WhatsApp 24 h antes",
+    back: "Atrás", next: "Continuar", confirm: "Confirmar turno",
+    done: "¡Turno confirmado!", doneText: "Le enviamos la confirmación por correo y un recordatorio 24 horas antes.", calendar: "Agregar a mi calendario", change: "Cambiar o cancelar", another: "Reservar otro turno",
+    kpis: { today: "Turnos hoy", week: "Ocupación de la semana", confirmed: "Confirmados", noshow: "Ausencias del mes" },
+    all: "Todos", week: "Semana", prev: "Semana anterior", nextWeek: "Semana siguiente",
+    statuses: { pending: "Sin confirmar", confirmed: "Confirmado", arrived: "Llegó", noshow: "No vino", cancelled: "Cancelado" },
+    file: "Ficha del turno", patientLabel: "Paciente", whenLabel: "Cuándo", proLabel: "Profesional", reasonLabel: "Motivo", firstVisit: "Primera consulta", returning: "Paciente habitual", setStatus: "Cambiar estado",
+    newBooking: "Nuevo turno reservado en línea", required: "Complete nombre y celular.",
+    seed: ["Ana P.", "Jorge L.", "Valentina S.", "Lucía F.", "Pablo C.", "Carolina B.", "Martín A.", "Florencia T.", "Nicolás V.", "Camila R.", "Diego S.", "María José K.", "Andrés N.", "Sofía G."],
+  },
+  en: {
+    tabs: { patient: "Patient view", staff: "Practice dashboard" },
+    steps: ["Service", "Practitioner and day", "Time", "Your details"],
+    services: [
+      { id: "odo", name: "General dentistry", minutes: 30, icon: "smile", pros: ["laura", "diego"] },
+      { id: "lim", name: "Dental cleaning", minutes: 45, icon: "sparkles", pros: ["diego"] },
+      { id: "nut", name: "Nutrition", minutes: 45, icon: "apple", pros: ["sofia"] },
+      { id: "psi", name: "Psychology", minutes: 60, icon: "brain", pros: ["martin"] },
+    ],
+    pros: { laura: "Dr. Laura M.", diego: "Dr. Diego R.", sofia: "Sofia P., RD", martin: "Martin G., PsyD" },
+    any: "First available practitioner", free: "free", morning: "Morning", afternoon: "Afternoon",
+    name: "Full name", phone: "Mobile", reason: "Reason for the visit (optional)", first: "This is my first visit", remind: "Remind me by message 24 h before",
+    back: "Back", next: "Continue", confirm: "Confirm appointment",
+    done: "Appointment confirmed!", doneText: "We emailed you the confirmation and will send a reminder 24 hours before.", calendar: "Add to my calendar", change: "Change or cancel", another: "Book another appointment",
+    kpis: { today: "Appointments today", week: "Week occupancy", confirmed: "Confirmed", noshow: "No-shows this month" },
+    all: "All", week: "Week", prev: "Previous week", nextWeek: "Next week",
+    statuses: { pending: "Unconfirmed", confirmed: "Confirmed", arrived: "Arrived", noshow: "No-show", cancelled: "Cancelled" },
+    file: "Appointment file", patientLabel: "Patient", whenLabel: "When", proLabel: "Practitioner", reasonLabel: "Reason", firstVisit: "First visit", returning: "Returning patient", setStatus: "Change status",
+    newBooking: "New appointment booked online", required: "Please add a name and a mobile number.",
+    seed: ["Anna P.", "George L.", "Valerie S.", "Lucy F.", "Paul C.", "Caroline B.", "Martin A.", "Flora T.", "Nick V.", "Camille R.", "David S.", "Mary K.", "Andrew N.", "Sophie G."],
+  },
+}[lang];
+---
+<div class="demo clinic" data-clinic data-text={JSON.stringify(copy)} data-locale={lang === "es" ? "es-UY" : "en-US"}>
+  <div class="demo-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="patient" aria-selected="true"><Icon name="smartphone" />{copy.tabs.patient}</button>
+    <button type="button" role="tab" data-tab="staff" aria-selected="false"><Icon name="layout-dashboard" />{copy.tabs.staff}<span class="dot" data-dot></span></button>
+  </div>
+
+  <section data-view="patient" class="demo-panel booking">
+    <ol class="demo-steps" data-steps>{copy.steps.map((s) => <li>{s}</li>)}</ol>
+    <div data-step="0" class="services">
+      {copy.services.map((s) => (
+        <button type="button" class="service" data-service={s.id}><span class="ic"><Icon name={s.icon} /></span><strong>{s.name}</strong><small>{s.minutes} min</small></button>
+      ))}
+    </div>
+    <div data-step="1" hidden>
+      <div class="demo-chips" data-pros></div>
+      <p class="demo-title cal-title"><Icon name="calendar" /><span data-month></span></p>
+      <div class="days" data-days></div>
+    </div>
+    <div data-step="2" hidden>
+      <p class="demo-title"><Icon name="sun" />{copy.morning}</p>
+      <div class="demo-chips" data-slots="am"></div>
+      <p class="demo-title pm"><Icon name="sunset" />{copy.afternoon}</p>
+      <div class="demo-chips" data-slots="pm"></div>
+    </div>
+    <form data-step="3" hidden class="details" novalidate>
+      <div class="summary" data-summary></div>
+      <div class="demo-grid2">
+        <label class="demo-field">{copy.name}<input name="name" autocomplete="off" maxlength="60" /></label>
+        <label class="demo-field">{copy.phone}<input name="phone" inputmode="tel" autocomplete="off" maxlength="20" placeholder="09X XXX XXX" /></label>
+      </div>
+      <label class="demo-field">{copy.reason}<input name="reason" autocomplete="off" maxlength="120" /></label>
+      <label class="check"><input type="checkbox" name="first" /> {copy.first}</label>
+      <label class="check"><input type="checkbox" name="remind" checked /> {copy.remind}</label>
+      <p class="error" data-error></p>
+    </form>
+    <div data-step="4" hidden>
+      <div class="demo-ok"><Icon name="circle-check" /><div><strong>{copy.done}</strong><p data-done></p><p class="demo-muted">{copy.doneText}</p></div></div>
+      <div class="demo-actions start">
+        <button type="button" class="btn btn-ghost btn-sm"><Icon name="calendar-plus" />{copy.calendar}</button>
+        <button type="button" class="btn btn-ghost btn-sm">{copy.change}</button>
+        <button type="button" class="btn btn-primary btn-sm" data-again>{copy.another}</button>
+      </div>
+    </div>
+    <div class="demo-actions" data-nav>
+      <button type="button" class="btn btn-ghost btn-sm" data-back hidden>{copy.back}</button>
+      <button type="button" class="btn btn-primary btn-sm" data-next disabled>{copy.next}</button>
+    </div>
+  </section>
+
+  <section data-view="staff" hidden class="staff">
+    <div class="demo-kpis" data-kpis></div>
+    <div class="demo-panel">
+      <div class="demo-bar">
+        <div class="demo-chips" data-filter></div>
+        <div class="weeknav">
+          <button type="button" class="demo-chip" data-week="-1" aria-label={copy.prev}>‹</button>
+          <span data-week-label></span>
+          <button type="button" class="demo-chip" data-week="1" aria-label={copy.nextWeek}>›</button>
+        </div>
+      </div>
+      <div class="demo-scroll"><div class="calendar" data-calendar></div></div>
+      <div class="legend" data-legend></div>
+    </div>
+  </section>
+  <div class="demo-toasts" data-toasts></div>
+  <div data-modal-host></div>
+</div>
+
+<script>
+  import { esc, html, tabs, toast } from "./ui";
+
+  type Status = "pending" | "confirmed" | "arrived" | "noshow" | "cancelled";
+  type Appt = { id: number; day: number; start: number; minutes: number; service: string; pro: string; patient: string; phone?: string; reason?: string; first?: boolean; status: Status; isNew?: boolean };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-clinic]")) {
+    const text = JSON.parse(root.dataset.text!);
+    const locale = root.dataset.locale!;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const show = tabs(root);
+    const services: { id: string; name: string; minutes: number; pros: string[] }[] = text.services;
+    const proColors: Record<string, string> = { laura: "#ca678e", diego: "#5b7fd6", sofia: "#2f9e6e", martin: "#c98a2b" };
+
+    // Ten working days starting tomorrow; day 0 is the first of them.
+    const days: Date[] = [];
+    const cursor = new Date(); cursor.setHours(0, 0, 0, 0);
+    while (days.length < 10) { cursor.setDate(cursor.getDate() + 1); if (cursor.getDay() % 6 !== 0) days.push(new Date(cursor)); }
+    const dayLabel = (d: Date, opts: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric" }) => d.toLocaleDateString(locale, opts);
+    const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+    // A believable week: some appointments already booked, with mixed statuses.
+    let nextId = 1;
+    const appts: Appt[] = [];
+    const seedPlan: [number, number, string, string, Status][] = [
+      [0, 540, "odo", "laura", "confirmed"], [0, 600, "lim", "diego", "confirmed"], [0, 660, "nut", "sofia", "pending"], [0, 900, "psi", "martin", "confirmed"],
+      [1, 570, "odo", "diego", "pending"], [1, 720, "nut", "sofia", "confirmed"], [1, 960, "psi", "martin", "confirmed"],
+      [2, 540, "lim", "diego", "confirmed"], [2, 630, "odo", "laura", "confirmed"], [2, 840, "psi", "martin", "pending"],
+      [3, 600, "nut", "sofia", "confirmed"], [3, 900, "odo", "laura", "pending"],
+      [4, 540, "psi", "martin", "confirmed"], [4, 690, "odo", "diego", "confirmed"],
+      [5, 600, "odo", "laura", "confirmed"], [6, 900, "nut", "sofia", "pending"], [7, 570, "lim", "diego", "confirmed"],
+    ];
+    seedPlan.forEach(([day, start, service, pro, status], i) => appts.push({ id: nextId++, day, start, minutes: services.find((s) => s.id === service)!.minutes, service, pro, patient: text.seed[i % text.seed.length], status, first: i % 4 === 0 }));
+    let noShows = 3;
+
+    // ---------- Patient view ----------
+    const booking: { service?: string; pro?: string; day?: number; start?: number } = {};
+    let step = 0;
+    const stepEls = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+    const next = $<HTMLButtonElement>("[data-next]");
+    const back = $<HTMLButtonElement>("[data-back]");
+
+    const busy = (pro: string, day: number, start: number, minutes: number) =>
+      appts.some((a) => a.pro === pro && a.day === day && a.status !== "cancelled" && start < a.start + a.minutes && a.start < start + minutes);
+    const prosFor = () => services.find((s) => s.id === booking.service)!.pros;
+    const slotsFor = (day: number) => {
+      const service = services.find((s) => s.id === booking.service)!;
+      const out: { start: number; pro?: string }[] = [];
+      for (let t = 540; t + service.minutes <= 1080; t += 30) {
+        if (t >= 780 && t < 840) continue; // lunch
+        const candidates = booking.pro === "any" ? prosFor() : [booking.pro!];
+        const pro = candidates.find((p) => !busy(p, day, t, service.minutes) && (day * 7 + t / 30 + p.length) % 5 !== 0);
+        out.push({ start: t, pro });
+      }
+      return out;
+    };
+    const renderStep = () => {
+      stepEls.forEach((el) => (el.hidden = Number(el.dataset.step) !== step));
+      root.querySelectorAll("[data-steps] li").forEach((li, i) => { li.classList.toggle("on", i === step); li.classList.toggle("done", i < step); });
+      $("[data-nav]").hidden = step === 4;
+      back.hidden = step === 0;
+      next.textContent = step === 3 ? text.confirm : text.next;
+      next.disabled = !(step === 0 ? booking.service : step === 1 ? booking.pro && booking.day !== undefined : step === 2 ? booking.start !== undefined : true);
+      if (step === 1) renderDays();
+      if (step === 2) renderSlots();
+      if (step === 3) {
+        const service = services.find((s) => s.id === booking.service)!;
+        $("[data-summary]").replaceChildren(html(`<strong>${esc(service.name)}</strong><span>${esc(text.pros[booking.pro!])} · ${esc(dayLabel(days[booking.day!], { weekday: "long", day: "numeric", month: "long" }))} · ${hhmm(booking.start!)}</span>`));
+      }
+    };
+    root.querySelectorAll<HTMLButtonElement>("[data-service]").forEach((button) => button.addEventListener("click", () => {
+      root.querySelectorAll("[data-service]").forEach((b) => b.classList.toggle("on", b === button));
+      booking.service = button.dataset.service; booking.pro = undefined; booking.day = undefined; booking.start = undefined;
+      const pros = prosFor();
+      $("[data-pros]").replaceChildren(html([pros.length > 1 ? `<button type="button" class="demo-chip" data-pro="any">${esc(text.any)}</button>` : "", ...pros.map((p) => `<button type="button" class="demo-chip" data-pro="${p}"><i style="background:${proColors[p]}"></i>${esc(text.pros[p])}</button>`)].join("")));
+      if (pros.length === 1) booking.pro = pros[0];
+      renderStep();
+    }));
+    $("[data-pros]").addEventListener("click", (event) => {
+      const chip = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-pro]");
+      if (!chip) return;
+      booking.pro = chip.dataset.pro; booking.start = undefined;
+      renderStep();
+    });
+    const renderDays = () => {
+      root.querySelectorAll<HTMLElement>("[data-pro]").forEach((c) => c.classList.toggle("on", c.dataset.pro === booking.pro));
+      $("[data-month]").textContent = dayLabel(days[0], { month: "long", year: "numeric" });
+      $("[data-days]").replaceChildren(html(days.map((d, i) => {
+        const free = booking.pro ? slotsFor(i).filter((s) => s.pro).length : 0;
+        return `<button type="button" class="day${booking.day === i ? " on" : ""}" data-day="${i}" ${free ? "" : "disabled"}><small>${esc(dayLabel(d, { weekday: "short" }))}</small><strong>${d.getDate()}</strong><em>${free} ${esc(text.free)}</em></button>`;
+      }).join("")));
+    };
+    $("[data-days]").addEventListener("click", (event) => {
+      const day = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-day]");
+      if (!day) return;
+      booking.day = Number(day.dataset.day); booking.start = undefined;
+      renderStep();
+    });
+    const renderSlots = () => {
+      const slots = slotsFor(booking.day!);
+      const chip = (s: { start: number; pro?: string }) => `<button type="button" class="demo-chip${booking.start === s.start ? " on" : ""}" data-start="${s.start}" data-assign="${s.pro ?? ""}" ${s.pro ? "" : "disabled"}>${hhmm(s.start)}</button>`;
+      $("[data-slots='am']").replaceChildren(html(slots.filter((s) => s.start < 780).map(chip).join("")));
+      $("[data-slots='pm']").replaceChildren(html(slots.filter((s) => s.start >= 780).map(chip).join("")));
+    };
+    root.addEventListener("click", (event) => {
+      const slot = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-start]");
+      if (!slot) return;
+      booking.start = Number(slot.dataset.start);
+      if (booking.pro === "any") booking.pro = slot.dataset.assign;
+      renderStep();
+    });
+    back.addEventListener("click", () => { step -= 1; renderStep(); });
+    next.addEventListener("click", () => {
+      if (step < 3) { step += 1; renderStep(); return; }
+      const form = $<HTMLFormElement>("form.details");
+      const name = (form.elements.namedItem("name") as HTMLInputElement).value.trim();
+      const phone = (form.elements.namedItem("phone") as HTMLInputElement).value.trim();
+      if (!name || !phone) { $("[data-error]").textContent = text.required; return; }
+      $("[data-error]").textContent = "";
+      const service = services.find((s) => s.id === booking.service)!;
+      const appt: Appt = { id: nextId++, day: booking.day!, start: booking.start!, minutes: service.minutes, service: service.id, pro: booking.pro!, patient: name, phone, reason: (form.elements.namedItem("reason") as HTMLInputElement).value.trim(), first: (form.elements.namedItem("first") as HTMLInputElement).checked, status: (form.elements.namedItem("remind") as HTMLInputElement).checked ? "pending" : "confirmed", isNew: true };
+      appts.push(appt);
+      $("[data-done]").textContent = `${service.name} · ${text.pros[appt.pro]} · ${dayLabel(days[appt.day], { weekday: "long", day: "numeric", month: "long" })} · ${hhmm(appt.start)}`;
+      step = 4; renderStep();
+      week = appt.day < 5 ? 0 : 1;
+      renderStaff();
+      $("[data-dot]").classList.add("on");
+      toast(root, text.newBooking);
+    });
+    $("[data-again]").addEventListener("click", () => {
+      Object.keys(booking).forEach((k) => delete (booking as Record<string, unknown>)[k]);
+      root.querySelectorAll("[data-service]").forEach((b) => b.classList.remove("on"));
+      $<HTMLFormElement>("form.details").reset();
+      step = 0; renderStep();
+    });
+
+    // ---------- Practice dashboard ----------
+    let week = 0;
+    let filter = "all";
+    const kpi = (label: string, value: string, note = "") => `<div class="demo-kpi"><small>${esc(label)}</small><strong>${esc(value)}</strong>${note ? `<em>${esc(note)}</em>` : ""}</div>`;
+    const renderStaff = () => {
+      const active = appts.filter((a) => a.status !== "cancelled");
+      const today = active.filter((a) => a.day === 0).length;
+      const weekAppts = active.filter((a) => a.day < 5);
+      const capacity = 4 * 5 * 16; // four practitioners, five days, sixteen half-hours
+      const used = weekAppts.reduce((sum, a) => sum + a.minutes / 30, 0);
+      const confirmed = active.filter((a) => a.status === "confirmed" || a.status === "arrived").length;
+      $("[data-kpis]").replaceChildren(html([
+        kpi(text.kpis.today, String(today), dayLabel(days[0], { weekday: "long", day: "numeric" })),
+        kpi(text.kpis.week, `${Math.round((used / capacity) * 100)} %`),
+        kpi(text.kpis.confirmed, `${Math.round((confirmed / Math.max(active.length, 1)) * 100)} %`, `${confirmed} / ${active.length}`),
+        kpi(text.kpis.noshow, String(noShows)),
+      ].join("")));
+      const pros = Object.keys(text.pros);
+      $("[data-filter]").replaceChildren(html([`<button type="button" class="demo-chip${filter === "all" ? " on" : ""}" data-f="all">${esc(text.all)}</button>`, ...pros.map((p) => `<button type="button" class="demo-chip${filter === p ? " on" : ""}" data-f="${p}"><i style="background:${proColors[p]}"></i>${esc(text.pros[p])}</button>`)].join("")));
+      const shown = days.slice(week * 5, week * 5 + 5);
+      $("[data-week-label]").textContent = `${text.week} ${dayLabel(shown[0], { day: "numeric", month: "short" })} – ${dayLabel(shown[4], { day: "numeric", month: "short" })}`;
+      const cells: string[] = [`<div class="corner"></div>`, ...shown.map((d) => `<div class="head">${esc(dayLabel(d))}</div>`)];
+      for (let t = 540; t < 1080; t += 30) cells.push(`<div class="time" style="grid-row:${(t - 540) / 30 + 2}">${t % 60 === 0 ? hhmm(t) : ""}</div>`);
+      for (const a of appts) {
+        if (a.status === "cancelled" || a.day < week * 5 || a.day >= week * 5 + 5 || (filter !== "all" && a.pro !== filter)) continue;
+        const service = services.find((s) => s.id === a.service)!;
+        cells.push(`<button type="button" class="appt s-${a.status}${a.isNew ? " new" : ""}" data-appt="${a.id}" style="grid-column:${a.day - week * 5 + 2};grid-row:${(a.start - 540) / 30 + 2} / span ${Math.ceil(a.minutes / 30)};--c:${proColors[a.pro]}"><strong>${hhmm(a.start)} ${esc(a.patient)}</strong><span>${esc(service.name)}</span></button>`);
+      }
+      $("[data-calendar]").replaceChildren(html(cells.join("")));
+      $("[data-legend]").replaceChildren(html(Object.entries(text.statuses).filter(([k]) => k !== "cancelled").map(([k, v]) => `<span class="lg s-${k}">${esc(v)}</span>`).join("")));
+    };
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const f = target.closest<HTMLButtonElement>("[data-f]");
+      if (f) { filter = f.dataset.f!; renderStaff(); }
+      const w = target.closest<HTMLButtonElement>("[data-week]");
+      if (w) { week = Math.min(1, Math.max(0, week + Number(w.dataset.week))); renderStaff(); }
+      const block = target.closest<HTMLButtonElement>("[data-appt]");
+      if (block) openFile(Number(block.dataset.appt));
+      const tab = target.closest<HTMLButtonElement>("[data-tab='staff']");
+      if (tab) $("[data-dot]").classList.remove("on");
+    });
+    const openFile = (id: number) => {
+      const a = appts.find((x) => x.id === id)!;
+      const service = services.find((s) => s.id === a.service)!;
+      const host = $("[data-modal-host]");
+      host.replaceChildren(html(`<div class="demo-modal"><div role="dialog" aria-label="${esc(text.file)}">
+        <button type="button" class="demo-close" data-close aria-label="×">×</button>
+        <p class="demo-title">${esc(text.file)}</p>
+        <h3 class="file-name">${esc(a.patient)} <span class="demo-badge ${a.first ? "brand" : ""}">${esc(a.first ? text.firstVisit : text.returning)}</span></h3>
+        <dl class="file">
+          <div><dt>${esc(text.whenLabel)}</dt><dd>${esc(dayLabel(days[a.day], { weekday: "long", day: "numeric", month: "long" }))} · ${hhmm(a.start)} (${a.minutes} min)</dd></div>
+          <div><dt>${esc(text.proLabel)}</dt><dd>${esc(text.pros[a.pro])} · ${esc(service.name)}</dd></div>
+          ${a.phone ? `<div><dt>${esc(text.phone)}</dt><dd>${esc(a.phone)}</dd></div>` : ""}
+          ${a.reason ? `<div><dt>${esc(text.reasonLabel)}</dt><dd>${esc(a.reason)}</dd></div>` : ""}
+        </dl>
+        <p class="demo-title">${esc(text.setStatus)}</p>
+        <div class="demo-chips">${(Object.keys(text.statuses) as Status[]).map((s) => `<button type="button" class="demo-chip${a.status === s ? " on" : ""}" data-status="${s}">${esc(text.statuses[s])}</button>`).join("")}</div>
+      </div></div>`));
+      host.querySelector("[data-close]")!.addEventListener("click", () => host.replaceChildren());
+      host.querySelector(".demo-modal")!.addEventListener("click", (e) => { if (e.target === e.currentTarget) host.replaceChildren(); });
+      host.querySelectorAll<HTMLButtonElement>("[data-status]").forEach((b) => b.addEventListener("click", () => {
+        if (b.dataset.status === "noshow" && a.status !== "noshow") noShows += 1;
+        if (a.status === "noshow" && b.dataset.status !== "noshow") noShows -= 1;
+        a.status = b.dataset.status as Status; a.isNew = false;
+        host.replaceChildren();
+        renderStaff();
+      }));
+    };
+
+    renderStep();
+    renderStaff();
+    show("patient");
+  }
+</script>
+
+<style>
+  .booking { min-height: 420px; }
+  .services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .service { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.75rem; align-items: center; text-align: left; padding: 0.9rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+  .service:hover { border-color: var(--brand-line); }
+  .service.on { border-color: var(--primary); background: var(--brand-soft); }
+  .service .ic { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--soft); color: var(--primary); }
+  .service :global(svg) { width: 20px; height: 20px; }
+  .service small { color: var(--muted); }
+  .cal-title { margin-top: 1.1rem; }
+  :global(.clinic .demo-chip i) { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.45rem; }
+  .days :global(.day) { display: grid; justify-items: center; gap: 0.05rem; padding: 0.55rem 0.3rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+  .days :global(.day small) { color: var(--muted); font-size: 0.75rem; text-transform: capitalize; }
+  .days :global(.day strong) { font-family: var(--font-display); font-size: 1.3rem; }
+  .days :global(.day em) { font-style: normal; font-size: 0.72rem; color: var(--primary); font-weight: 650; }
+  .days :global(.day.on) { background: var(--button); border-color: var(--button); color: var(--primary-ink); }
+  .days :global(.day.on small), .days :global(.day.on em) { color: var(--primary-ink); }
+  .days :global(.day:disabled) { opacity: 0.4; cursor: not-allowed; }
+  .pm { margin-top: 1rem; }
+  .details { display: grid; gap: 0.7rem; }
+  .summary { display: grid; gap: 0.15rem; padding: 0.75rem 0.9rem; border-radius: 10px; background: var(--soft); }
+  .summary :global(span) { color: var(--muted); font-size: 0.88rem; }
+  .check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+  .error { margin: 0; color: var(--error); font-size: 0.88rem; }
+  .error:empty { display: none; }
+  .start { justify-content: flex-start; }
+  .staff { display: grid; gap: 1rem; }
+  .weeknav { display: flex; align-items: center; gap: 0.5rem; font-weight: 650; font-size: 0.88rem; }
+  .calendar { margin-top: 0.9rem; display: grid; grid-template-columns: 52px repeat(5, minmax(110px, 1fr)); grid-template-rows: 34px repeat(18, 26px); min-width: 620px; border-top: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0 25px, var(--line) 25px 26px) 0 34px / 100% calc(100% - 34px) no-repeat; }
+  .calendar :global(.head) { grid-row: 1; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; text-transform: capitalize; color: var(--ink-2); }
+  .calendar :global(.time) { grid-column: 1; font-size: 0.72rem; color: var(--muted); padding-top: 2px; }
+  .calendar :global(.appt) { margin: 1px 3px; padding: 0.2rem 0.4rem; border-radius: 7px; border: 0; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--bg)); color: var(--ink); text-align: left; font: inherit; font-size: 0.72rem; line-height: 1.25; overflow: hidden; cursor: pointer; transition: transform 150ms var(--ease); }
+  .calendar :global(.appt:hover) { transform: scale(1.02); z-index: 1; }
+  .calendar :global(.appt strong) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calendar :global(.appt span) { color: var(--muted); white-space: nowrap; }
+  .calendar :global(.appt.s-pending) { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 10%, var(--bg)) 0 6px, var(--bg) 6px 12px); }
+  .calendar :global(.appt.s-arrived) { background: color-mix(in srgb, var(--c) 30%, var(--bg)); }
+  .calendar :global(.appt.s-noshow) { opacity: 0.45; text-decoration: line-through; }
+  .calendar :global(.appt.new) { box-shadow: 0 0 0 2px var(--primary); animation: rise 500ms var(--ease) both; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 0.75rem; font-size: 0.78rem; color: var(--muted); }
+  .legend :global(.lg)::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 0.35rem; vertical-align: -2px; background: color-mix(in srgb, #8a858d 18%, var(--bg)); border-left: 3px solid #8a858d; }
+  .legend :global(.lg.s-pending)::before { background: repeating-linear-gradient(135deg, color-mix(in srgb, #8a858d 16%, var(--bg)) 0 3px, var(--bg) 3px 6px); }
+  .legend :global(.lg.s-arrived)::before { background: color-mix(in srgb, #8a858d 40%, var(--bg)); }
+  .legend :global(.lg.s-noshow)::before { opacity: 0.45; }
+  :global(.clinic .file-name) { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 1.3rem; }
+  :global(.clinic dl.file) { margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+  :global(.clinic dl.file div) { display: grid; grid-template-columns: 110px 1fr; gap: 0.5rem; }
+  :global(.clinic dl.file dt) { color: var(--muted); font-size: 0.85rem; }
+  :global(.clinic dl.file dd) { margin: 0; text-transform: none; }
+  @media (max-width: 560px) { .services { grid-template-columns: minmax(0, 1fr); } .days { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

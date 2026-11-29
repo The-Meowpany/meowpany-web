@@ -3,6 +3,7 @@
 // Nothing is sent anywhere; the result ends in a concrete next step.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
+import LeadForm from "../../components/LeadForm.astro";
 import { path, type Lang } from "../../i18n";
 import { withBase } from "../../lib/url";
 
@@ -34,6 +35,8 @@ const copy = {
       explore: { title: "Infórmese a su ritmo", text: "Si todavía está averiguando, la guía le explica qué hace falta para vender en línea en Uruguay, paso a paso.", cta: "Descargar la guía gratis", href: withBase("/guia/") },
     },
     service: "Ver qué incluye",
+    keepTitle: "¿Se lo enviamos por correo?", keepText: "Le mandamos el resultado y, si quiere, lo comentamos en una llamada. Solo se envía si completa este formulario.",
+    keepSubmit: "Enviarme el resultado", keepDone: "Listo: le escribimos en menos de un día hábil.", keepConsent: "Quiero que me contacten para conversar sobre este resultado.",
   },
   en: {
     title: "2-minute diagnosis", description: "Five questions about how your business works today and a concrete recommendation: website, online store, custom software, support or developers.",
@@ -60,6 +63,8 @@ const copy = {
       explore: { title: "Take your time", text: "If you're still looking around, the estimator gives you scope, timeline and a price range for your case.", cta: "Estimate my project", href: path("estimate", "en") },
     },
     service: "See what's included",
+    keepTitle: "Want it by email?", keepText: "We send you the result and, if you like, talk it through on a call. Nothing is sent unless you fill in this form.",
+    keepSubmit: "Email me the result", keepDone: "Done: we'll write within one business day.", keepConsent: "I'd like you to contact me about this result.",
   },
 }[lang];
 const anchor = (need: string) => (need === "hours" ? "exterior" : need);
@@ -110,12 +115,21 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
           <button type="button" class="btn btn-ghost btn-sm" data-restart>{copy.restart}</button>
         </div>
       </div>
+      <!-- Optional: the visitor can keep the result by email. Nothing is sent without this form. -->
+      <div class="keep" data-keep hidden>
+        <h2>{copy.keepTitle}</h2>
+        <p class="muted">{copy.keepText}</p>
+        <LeadForm lang={lang} kind="diagnosis" mailbox="diagnosticos" company submit={copy.keepSubmit} done={copy.keepDone} consent={copy.keepConsent}>
+          <input slot="fields" type="hidden" name="result" data-detail="Recommendation" />
+        </LeadForm>
+      </div>
     </div>
   </section>
 </Base>
 
 <script>
   import { diagnose, type Question } from "../../lib/diagnosis";
+  import { remember } from "../../lib/memory";
 
   const root = document.querySelector<HTMLElement>("[data-quiz]")!;
   const text = JSON.parse(root.dataset.text!);
@@ -149,6 +163,12 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
   function render() {
     const diagnosis = diagnose(answers());
     const need = text.needs[diagnosis.need];
+    // Kept on this device so a later visit can pick up from the recommendation.
+    remember("diagnosis", { need: diagnosis.need, at: Date.now() });
+    const keep = document.querySelector<HTMLElement>("[data-keep]");
+    const resultField = keep?.querySelector<HTMLInputElement>("input[name=result]");
+    if (resultField) resultField.value = `${need.title} (${Object.entries(answers()).map(([q, a]) => `${q}: ${a}`).join(", ")})`;
+    if (keep) keep.hidden = false;
     $("[data-need-title]").textContent = `${text.recommend} ${need.title.charAt(0).toLowerCase()}${need.title.slice(1)}`;
     $("[data-need-text]").textContent = need.text;
     const list = $("[data-reasons]");
@@ -183,6 +203,7 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
   });
   back.addEventListener("click", () => show(step - 1));
   $("[data-restart]").addEventListener("click", () => {
+    document.querySelector<HTMLElement>("[data-keep]")?.setAttribute("hidden", "");
     root.querySelectorAll<HTMLInputElement>("input:checked").forEach((input) => (input.checked = false));
     show(0);
     root.scrollIntoView({ block: "start" });
@@ -192,6 +213,9 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
 
 <style>
   .quiz { max-width: 820px; margin: 0 auto; display: grid; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2.25rem); }
+  .keep { max-width: 820px; margin: clamp(2rem, 4vw, 3rem) auto 0; }
+  .keep h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); margin: 0 0 0.4rem; }
+  .keep > p { margin: 0 0 1.25rem; }
   .progress { display: grid; gap: 0.6rem; }
   .progress-label { margin: 0; font-size: 0.8rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.4rem; }

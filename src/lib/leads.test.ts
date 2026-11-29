@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bodyOf, FallbackSink, MailtoSink, subjectOf, type Lead, type LeadSink } from "./leads.ts";
+import { bodyOf, ContextSink, FallbackSink, LogSink, MailtoSink, subjectOf, type Lead, type LeadSink } from "./leads.ts";
 
 const lead: Lead = {
   kind: "prototype", language: "es", name: "Ana", email: "ana@example.com", company: "Clínica Sur",
@@ -30,4 +30,29 @@ test("falls back to email when the service fails", async () => {
   assert.equal(opened, false);
   assert.equal(await new FallbackSink(failing, mail).send(lead), "drafted");
   assert.equal(opened, true);
+});
+
+test("adds the visit context to every lead", async () => {
+  const seen: Lead[] = [];
+  const sink = new ContextSink({ send: async (l) => { seen.push(l); return "sent"; } }, () => ({ Referral: "AB12CD3", Page: "/precios/" }));
+  await sink.send(lead);
+  assert.equal(seen[0].details?.Referral, "AB12CD3");
+  assert.equal(seen[0].details?.Service, "custom");
+});
+
+test("copies the delivered lead to the follow-up sheet without waiting for it", async () => {
+  const posts: { url: string; body: string }[] = [];
+  const inner: LeadSink = { send: async () => "drafted" };
+  const sink = new LogSink(inner, "https://script.example/exec", (async (url: string, init: RequestInit) => {
+    posts.push({ url, body: String(init.body) });
+    return new Response(null);
+  }) as typeof fetch);
+  assert.equal(await sink.send(lead), "drafted");
+  assert.equal(posts[0].url, "https://script.example/exec");
+  assert.equal(JSON.parse(posts[0].body).delivery, "drafted");
+});
+
+test("a failing sheet never breaks the request", async () => {
+  const sink = new LogSink({ send: async () => "sent" }, "https://script.example/exec", (async () => { throw new Error("offline"); }) as typeof fetch);
+  assert.equal(await sink.send(lead), "sent");
 });

@@ -1,0 +1,51 @@
+---
+// The industries we have pages for, each with its usual problem and, when there is one, a demo.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { type Lang } from "../i18n";
+import { industries, industryPath } from "../industries";
+import { withBase } from "../lib/url";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { title: "Soluciones por rubro", description: "Software, tiendas y sistemas pensados para clínicas, tiendas de ropa, estudios contables y restaurantes de Uruguay, con demostraciones interactivas.", lead: "Lo que suele necesitar cada tipo de negocio, con demostraciones que puede probar ahora. ¿No está su rubro? Igual lo construimos.", demo: "Con demostración", see: "Ver la solución", ctaTitle: "¿Su rubro no está en la lista?", ctaText: "Cada sistema se diseña a medida. Cuéntenos cómo trabaja y en 72 horas le mostramos una primera versión." },
+  en: { title: "Solutions by industry", description: "Software, online stores and systems designed for clinics, clothing brands, accounting firms and restaurants, with interactive demos.", lead: "What each kind of business usually needs, with demos you can try now. Industry not listed? We build for it anyway.", demo: "With demo", see: "See the solution", ctaTitle: "Industry not on the list?", ctaText: "Every system is designed to measure. Tell us how you work and within 72 hours we show you a first version." },
+}[lang];
+---
+<Base lang={lang} title={copy.title} description={copy.description}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{copy.title}</h1>
+      <p class="lead">{copy.lead}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="list balance pairs">
+        {industries.map((item) => (
+          <a class="card item reveal" href={withBase(industryPath(lang, item.slug[lang]))}>
+            <div class="top"><span class="icon"><Icon name={item.icon} /></span>{item.demo && <span class="badge brand"><Icon name="play" />{copy.demo}</span>}</div>
+            <h2>{item[lang].name}</h2>
+            <p class="muted">{item[lang].problems[0]}</p>
+            <span class="go">{copy.see}<Icon name="arrow-right" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+<style>
+  .item { display: flex; flex-direction: column; gap: 0.5rem; text-decoration: none; color: inherit; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top .badge :global(svg) { width: 12px; height: 12px; }
+  .item h2 { font-size: 1.35rem; margin: 0.6rem 0 0; }
+  .item p { margin: 0; }
+  .icon { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--brand-soft); color: var(--primary); }
+  .icon :global(svg) { width: 22px; height: 22px; }
+  .go { margin-top: auto; padding-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem; color: var(--primary); font-weight: 650; }
+  .go :global(svg) { width: 16px; height: 16px; transition: transform 200ms var(--ease); }
+  .item:hover .go :global(svg) { transform: translateX(3px); }
+</style>

@@ -1,7 +1,7 @@
 // Where the site's forms deliver what visitors send. The forms only know the LeadSink contract;
 // the adapter is chosen from src/site.ts, so changing provider never touches a form.
 
-export type LeadKind = "quote" | "prototype" | "estimate" | "audit" | "call" | "partner" | "guide" | "diagnosis";
+export type LeadKind = "quote" | "prototype" | "estimate" | "audit" | "call" | "partner" | "guide" | "diagnosis" | "newsletter" | "referral" | "event";
 
 export type Lead = {
   kind: LeadKind;
@@ -31,6 +31,9 @@ const SUBJECTS: Record<LeadKind, string> = {
   partner: "Partner application",
   guide: "Guide download",
   diagnosis: "Diagnosis result",
+  newsletter: "Newsletter sign-up",
+  referral: "Referral link",
+  event: "Talk sign-up",
 };
 
 export const subjectOf = (lead: Lead) =>
@@ -124,8 +127,76 @@ export class FallbackSink implements LeadSink {
   }
 }
 
-export function leadSink(config: { web3formsKey: string; email: string }): LeadSink {
-  return new FallbackSink(config.web3formsKey ? new Web3FormsSink(config.web3formsKey) : null, new MailtoSink(config.email));
+/** Adds what the page knows about the visit (who referred them, where they wrote from) to a lead. */
+export class ContextSink implements LeadSink {
+  readonly inner: LeadSink;
+  readonly context: () => Record<string, string | undefined>;
+
+  constructor(inner: LeadSink, context: () => Record<string, string | undefined>) {
+    this.inner = inner;
+    this.context = context;
+  }
+
+  send(lead: Lead): Promise<Delivery> {
+    return this.inner.send({ ...lead, details: { ...lead.details, ...this.context() } });
+  }
+}
+
+/**
+ * Copies every lead to a follow-up spreadsheet (a Google Apps Script web app, see
+ * docs/es/integraciones.md) once it has been delivered. The copy never delays or blocks the visitor.
+ */
+export class LogSink implements LeadSink {
+  readonly inner: LeadSink;
+  readonly url: string;
+  readonly post: typeof fetch;
+
+  constructor(inner: LeadSink, url: string, post: typeof fetch = (...args) => fetch(...args)) {
+    this.inner = inner;
+    this.url = url;
+    this.post = post;
+  }
+
+  async send(lead: Lead): Promise<Delivery> {
+    const delivery = await this.inner.send(lead);
+    const row = { at: new Date().toISOString(), delivery, subject: subjectOf(lead), ...lead, details: lead.details ?? {} };
+    // no-cors: the script answers from another origin and the answer is not needed.
+    this.post(this.url, { method: "POST", mode: "no-cors", body: JSON.stringify(row) }).catch(() => {});
+    return delivery;
+  }
+}
+
+type Page = { leadLog?: string; newsletter?: string };
+const page = (): Page => (typeof document === "undefined" ? {} : document.documentElement.dataset as Page);
+
+/** The referral code this visitor arrived with, while it is fresh (90 days). */
+function visit(): Record<string, string | undefined> {
+  if (typeof location === "undefined") return {};
+  let referral: string | undefined;
+  try {
+    const saved = JSON.parse(localStorage.getItem("mp:ref") ?? "null") as { code: string; at: number } | null;
+    if (saved && Date.now() - saved.at < 90 * 86_400_000) referral = saved.code;
+  } catch { /* no storage, no referral */ }
+  return { Page: location.pathname, Referral: referral };
+}
+
+export function leadSink(config: { web3formsKey: string; email: string; log?: string }): LeadSink {
+  const delivered = new FallbackSink(config.web3formsKey ? new Web3FormsSink(config.web3formsKey) : null, new MailtoSink(config.email));
+  const log = config.log ?? page().leadLog ?? "";
+  return new ContextSink(log ? new LogSink(delivered, log) : delivered, visit);
+}
+
+/**
+ * Subscribes an address to the newsletter (Buttondown) when one is configured; the welcome emails
+ * are set up there. Returns false when there is no newsletter service, so the caller can fall back.
+ */
+export async function subscribe(email: string, tag?: string, post: typeof fetch = (...args) => fetch(...args)): Promise<boolean> {
+  const user = page().newsletter;
+  if (!user) return false;
+  const body = new URLSearchParams({ email });
+  if (tag) body.append("tag", tag);
+  await post(`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(user)}`, { method: "POST", mode: "no-cors", body }).catch(() => {});
+  return true;
 }
 
 /** Bots fill every field, people never see this one. */

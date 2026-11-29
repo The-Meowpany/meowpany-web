@@ -1,0 +1,108 @@
+---
+// One industry landing page: the problems that business usually has, what we would build, a live
+// demo when there is one, questions, and the way in.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Guarantees from "../components/Guarantees.astro";
+import { path, type Lang } from "../i18n";
+import { industries, industryPath, type Industry } from "../industries";
+import { withBase } from "../lib/url";
+
+interface Props { lang: Lang; industry: Industry }
+const { lang, industry } = Astro.props;
+const c = industry[lang];
+const copy = {
+  es: { problemsTitle: "Lo que pasa hoy", featuresTitle: "Lo que construimos", featuresLead: "Cada sistema se diseña a medida: esto es lo que suele necesitar un negocio como el suyo.", demoTitle: "Pruébelo ahora", demoText: "Una demostración interactiva con datos ficticios, para que vea cómo se usa antes de hablar con nosotros.", demo: "Abrir la demostración", faqTitle: "Preguntas frecuentes", book: "Agendar una llamada", other: "Otros rubros", ctaTitle: "Veamos su caso", ctaText: "En 72 horas le mostramos una primera versión pensada para su negocio, sin costo." },
+  en: { problemsTitle: "What happens today", featuresTitle: "What we build", featuresLead: "Every system is designed to measure: this is what a business like yours usually needs.", demoTitle: "Try it now", demoText: "An interactive demo with made-up data, so you can see how it works before talking to us.", demo: "Open the demo", faqTitle: "Questions", book: "Book a call", other: "Other industries", ctaTitle: "Let's look at your case", ctaText: "Within 72 hours we show you a first version designed for your business, at no cost." },
+}[lang];
+const demoHref = industry.demo ? withBase(`${lang === "es" ? "/demos/" : "/en/demos/"}${industry.demo}/`) : undefined;
+const others = industries.filter((item) => item !== industry);
+---
+<Base lang={lang} title={c.seoTitle} description={c.description} whatsapp={c.whatsapp} ogId={`${lang}-industry-${industry.slug[lang]}`}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{c.title}</h1>
+      <p class="lead">{c.lead}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`${path("book", lang)}?for=prototype`}>{copy.book}<Icon name="arrow-right" /></a>
+        {demoHref && <a class="btn btn-ghost" href={demoHref}><Icon name="play" />{copy.demo}</a>}
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.problemsTitle}</h2></div>
+      <ul class="problems balance">
+        {c.problems.map((problem) => <li class="reveal"><span class="x"><Icon name="circle-alert" /></span><span>{problem}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.featuresTitle}</h2><p class="lead">{copy.featuresLead}</p></div>
+      <div class="features balance">
+        {c.features.map((feature) => (
+          <article class="card reveal"><span class="icon"><Icon name={feature.icon} /></span><h3>{feature.title}</h3><p class="muted">{feature.text}</p></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {demoHref && (
+    <section class="section">
+      <div class="wrap">
+        <a class="card demo reveal" href={demoHref}>
+          <span class="play"><Icon name="play" /></span>
+          <span><strong>{copy.demoTitle}</strong><span class="muted">{copy.demoText}</span></span>
+          <span class="go">{copy.demo}<Icon name="arrow-right" /></span>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class:list={["section", { soft: Boolean(demoHref) }]}>
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.faqTitle}</h2></div>
+      <Faq lang={lang} items={c.faq} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="seal"><Guarantees lang={lang} /></div>
+      <nav class="others" aria-label={copy.other}>
+        <span>{copy.other}:</span>
+        {others.map((item) => <a href={withBase(industryPath(lang, item.slug[lang]))}><Icon name={item.icon} />{item[lang].name}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+<style>
+  .problems { list-style: none; margin: 0; padding: 0; gap: 1rem; }
+  .problems li { display: flex; gap: 0.8rem; align-items: flex-start; padding: 1.25rem; border-radius: var(--radius-lg); border: 1px dashed var(--line-strong); color: var(--ink-2); }
+  .x { flex: none; color: var(--muted); }
+  .x :global(svg) { width: 20px; height: 20px; }
+  .features h3 { margin: 0.9rem 0 0.35rem; }
+  .features p { margin: 0; }
+  .icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--primary); }
+  .icon :global(svg) { width: 22px; height: 22px; }
+  .soft .icon { background: var(--bg); }
+  .demo { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; max-width: 980px; margin: 0 auto; text-decoration: none; color: inherit; }
+  .demo strong { display: block; font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.3rem; }
+  .play { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--button); color: var(--primary-ink); box-shadow: 0 8px 24px -10px var(--button-glow); transition: transform 300ms var(--ease); }
+  .play :global(svg) { width: 22px; height: 22px; margin-left: 3px; }
+  .demo:hover .play { transform: scale(1.08); }
+  .go { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--primary); font-weight: 650; white-space: nowrap; }
+  .go :global(svg) { width: 16px; height: 16px; }
+  .seal { display: flex; justify-content: center; }
+  .others { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1rem; margin-top: 2rem; color: var(--muted); font-size: 0.92rem; }
+  .others a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; text-decoration: none; }
+  .others :global(svg) { width: 16px; height: 16px; }
+  @media (max-width: 700px) { .demo { grid-template-columns: auto 1fr; } .go { grid-column: 1 / -1; } }
+</style>

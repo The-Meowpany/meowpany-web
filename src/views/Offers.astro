@@ -4,8 +4,9 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CtaBand from "../components/CtaBand.astro";
+import ReferralLink from "../components/ReferralLink.astro";
 import { path, type Lang } from "../i18n";
-import { launch, offers } from "../pricing";
+import { offers } from "../pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -21,6 +22,7 @@ const copy = {
       { icon: "gift", tag: "Referidos", title: "Recomiende y ganen los dos", text: `Si nos recomienda a otra empresa y contrata un proyecto, usted recibe ${o.referralFreeMonths} mes de soporte gratis y la empresa nueva también.`, terms: ["Sin límite de recomendaciones", "El mes se suma a su plan actual o al próximo que contrate"] },
       { icon: "wallet", tag: "Solo el código", title: `Hasta ${o.codeOnlyInstallments} cuotas sin interés`, text: `Si prefiere llevarse el código sin contratar soporte, puede pagar el proyecto en hasta ${o.codeOnlyInstallments} cuotas mensuales sin interés, directamente con nosotros.`, terms: ["Recibe el código, los accesos y los manuales", "Lo mantiene usted o quien usted elija"] },
     ],
+    referralTitle: "Su enlace para recomendarnos", referralLead: "Créelo en un minuto y compártalo. Cada empresa que llega por él y contrata le da un mes de soporte gratis, a usted y a ella.",
     specialTitle: "Condiciones especiales", specialLead: "Un descuento sobre su cotización, según el caso, que acordamos antes de enviarle la propuesta.",
     special: [
       { icon: "rocket", title: "Emprendimientos nuevos", text: "Empresas con menos de dos años de actividad, con su inscripción en DGI y BPS." },
@@ -28,7 +30,7 @@ const copy = {
       { icon: "building-2", title: "Socios de cámaras con convenio", text: "Socios de las cámaras y asociaciones empresariales con las que tengamos un convenio vigente." },
     ],
     chamber: "¿Representa a una cámara?", chamberLink: "Conozca el programa de socios",
-    launchTitle: "Primeros clientes", launchText: `Los primeros ${launch.clients} clientes reciben además un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de permitirnos publicar el caso.`,
+    launchTitle: "Caso del mes", launchText: "Cada mes elegimos un proyecto nuevo para publicarlo como caso: recibe además un descuento sobre su cotización y el primer mes de soporte gratis. Pregunte en la llamada si el cupo de este mes sigue libre.",
     rulesTitle: "Cómo se aplican",
     rules: [
       "Cada beneficio queda escrito en la propuesta y en el contrato.",
@@ -48,6 +50,7 @@ const copy = {
       { icon: "gift", tag: "Referrals", title: "Refer and both win", text: `Refer another company and, if it hires a project, you get ${o.referralFreeMonths} month of support free and so does the new company.`, terms: ["No limit on referrals", "The month is added to your current plan or the next one"] },
       { icon: "wallet", tag: "Code only", title: `Up to ${o.codeOnlyInstallments} interest-free instalments`, text: `If you'd rather take the code without a support plan, you can pay for the project in up to ${o.codeOnlyInstallments} interest-free monthly instalments, directly with us.`, terms: ["You get the code, credentials and manuals", "You or whoever you choose maintains it"] },
     ],
+    referralTitle: "Your referral link", referralLead: "Create it in a minute and share it. Every company that arrives through it and hires us earns a free month of support, for you and for them.",
     specialTitle: "Special terms", specialLead: "A discount on your quote, depending on the case, agreed before we send the proposal.",
     special: [
       { icon: "rocket", title: "New businesses", text: "Companies with less than two years of activity." },
@@ -55,7 +58,7 @@ const copy = {
       { icon: "building-2", title: "Members of partner chambers", text: "Members of business chambers and associations we have a current agreement with." },
     ],
     chamber: "Do you represent a chamber?", chamberLink: "See the partner program",
-    launchTitle: "First clients", launchText: `Our first ${launch.clients} clients also get a discount on their quote and the first month of support free, in exchange for letting us publish the case.`,
+    launchTitle: "Case of the month", launchText: "Every month we pick one new project to publish as a case: it also gets a discount on its quote and the first month of support free. Ask on the call whether this month's spot is still open.",
     rulesTitle: "How they apply",
     rules: [
       "Every offer is written into the proposal and the contract.",
@@ -103,7 +106,13 @@ const copy = {
       <p class="chamber reveal">{copy.chamber} <a href={path("partners", lang)}>{copy.chamberLink}</a></p>
     </div>
   </section>
-  <section class="section">
+  <section class="section" id="referidos">
+    <div class="wrap">
+      <div class="section-head reveal"><h2>{copy.referralTitle}</h2><p class="lead">{copy.referralLead}</p></div>
+      <ReferralLink lang={lang} />
+    </div>
+  </section>
+  <section class="section soft">
     <div class="wrap">
       <div class="rules balance">
         <div class="card reveal">
@@ -130,7 +139,7 @@ const copy = {
   .soft .icon { background: var(--bg); }
   .special h3 { margin: 0.9rem 0 0.35rem; font-size: 1.1rem; }
   .special p { margin: 0; }
-  .chamber { margin: 1.5rem 0 0; color: var(--ink-2); }
+  .chamber { margin: 1.5rem auto 0; text-align: center; color: var(--ink-2); }
   .h3 { font-size: 1.15rem; margin-bottom: 1rem; }
   .launch { background: linear-gradient(135deg, var(--soft), var(--bg)); border-color: var(--brand-line); }
 </style>

@@ -1,9 +1,6 @@
 // Commercial terms the site states. There is no price list: every project is quoted from its own
 // requirements, and the fixed price is sent after the client has seen the first version working.
 
-/** The first clients get a discount on their quote in exchange for publishing the case. */
-export const launch = { clients: 5 } as const;
-
 /** Standing offers (the offers page). Every one of them is written into the client's proposal. */
 export const offers = {
   starterSupportMonths: 3, // A website or store comes with this many months of support included.

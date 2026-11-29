@@ -24,6 +24,9 @@ Defined in `src/site.ts` (`inbox(...)`). Adding one means adding it here and in 
 | `themeowpany+socios@gmail.com` | Partner program applications (accountants, closers, chambers) | `Web/Socios` |
 | `themeowpany+guias@gmail.com` | Online-selling guide downloads | `Web/Guías` |
 | `themeowpany+diagnosticos@gmail.com` | Diagnosis results the visitor chooses to send | `Web/Diagnósticos` |
+| `themeowpany+novedades@gmail.com` | Newsletter sign-ups (footer) | `Web/Novedades` |
+| `themeowpany+referidos@gmail.com` | Referral links created on the Offers page | `Web/Referidos` |
+| `themeowpany+charlas@gmail.com` | Requests to hear about upcoming talks and workshops | `Web/Charlas` |
 | `themeowpany+web@gmail.com` | The Web3Forms account | `Web/Formularios` |
 
 ## Creating a filter

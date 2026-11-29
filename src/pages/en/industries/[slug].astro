@@ -1,0 +1,10 @@
+---
+import IndustryPage from "../../../views/IndustryPage.astro";
+import { industries } from "../../../industries";
+
+export function getStaticPaths() {
+  return industries.map((industry) => ({ params: { slug: industry.slug.en }, props: { industry } }));
+}
+const { industry } = Astro.props;
+---
+<IndustryPage lang="en" industry={industry} />

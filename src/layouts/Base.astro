@@ -1,47 +1,87 @@
 ---
 import "../styles/global.css";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppFloat from "../components/WhatsAppFloat.astro";
 import PartnerBar from "../components/PartnerBar.astro";
+import StickyCta from "../components/StickyCta.astro";
+import Nudge from "../components/Nudge.astro";
 import { alternate, type Lang, t } from "../i18n";
-import { site } from "../site";
+import { services as integrations, site } from "../site";
 import { services } from "../content";
 import { withBase } from "../lib/url";
+import { routeOf, seoFor } from "../seo";
+// Headings use Fira Sans 700 and 800: preloading them avoids a visible font swap on the first paint.
+import fira700 from "../styles/fonts/fira-sans-latin-700-normal.woff2?url";
+import fira800 from "../styles/fonts/fira-sans-latin-800-normal.woff2?url";
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
   noindex?: boolean;
+  /** First WhatsApp message for this page, when the route default does not fit. */
+  whatsapp?: string;
+  /** Share image id (public/og/<id>.jpg) for pages outside the route table, such as news posts. */
+  ogId?: string;
 }
-const { lang, title, description, noindex = false } = Astro.props;
-const fullTitle = title === site.name ? `${site.name} · ${t(lang).tagline}` : `${title} · ${site.name}`;
+const { lang, noindex = false } = Astro.props;
+// Route-level search copy (src/seo.ts) wins over what the view passes in.
+const tuned = seoFor(Astro.url.pathname, lang);
+const route = routeOf(Astro.url.pathname, lang);
+const title = tuned?.title ?? Astro.props.title;
+const description = tuned?.description ?? Astro.props.description;
+// The brand goes first on the home page and last elsewhere, and is dropped when the title alone is
+// already long enough to be cut off in results.
+const fullTitle = route === "home" || title === site.name
+  ? `${site.name} · ${tuned?.title ?? t(lang).tagline}`
+  : `${title} · ${site.name}`.length <= 65 ? `${title} · ${site.name}` : title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Each page shares its own card when one was generated (scripts/og-images.mjs); otherwise the general one.
+const ogId = Astro.props.ogId ?? (route ? `${lang}-${route}` : undefined);
+const ogFile = ogId && existsSync(join(process.cwd(), "public", "og", `${ogId}.jpg`)) ? `/og/${ogId}.jpg` : "/og.jpg";
+const ogImage = new URL(withBase(ogFile), Astro.site);
 const otherLang: Lang = lang === "es" ? "en" : "es";
 const otherUrl = new URL(alternate(Astro.url.pathname, lang), Astro.site);
 const esUrl = lang === "es" ? canonical : otherUrl;
 const enUrl = lang === "en" ? canonical : otherUrl;
 
-// Structured data so search engines understand who we are and what we sell.
+// Structured data so search engines understand who we are, what we sell and where a page sits.
+// The firm works across Uruguay and remotely, so no city is given as its address.
+const origin = new URL(withBase("/"), Astro.site).toString();
+const organization = `${origin}#organization`;
+const home = new URL(withBase(lang === "es" ? "/" : "/en/"), Astro.site).toString();
 const schema = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: site.name,
-  description: t(lang).tagline,
-  url: Astro.site?.toString(),
-  email: site.email,
-  areaServed: ["UY", "US"],
-  address: { "@type": "PostalAddress", addressLocality: "Montevideo", addressCountry: "UY" },
-  sameAs: [site.linkedin],
-  // Additional type definitions for SEO
-  makesOffer: services[lang].map((service) => ({
-    "@type": "Service",
-    name: service.title,
-    description: service.summary,
-    areaServed: "UY",
-    provider: { "@id": "#organization" }
-  })) || undefined,
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": organization,
+      name: site.name,
+      description: t(lang).tagline,
+      url: origin,
+      logo: new URL(withBase("/brand/mark.svg"), Astro.site).toString(),
+      image: ogImage.toString(),
+      email: site.email,
+      areaServed: [{ "@type": "Country", name: "Uruguay" }, { "@type": "Country", name: "United States" }],
+      address: { "@type": "PostalAddress", addressCountry: "UY" },
+      knowsLanguage: ["es", "en"],
+      makesOffer: services[lang].map((service) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: service.title, description: service.summary, provider: { "@id": organization } },
+      })),
+    },
+    { "@type": "WebSite", "@id": `${origin}#website`, url: origin, name: site.name, inLanguage: lang === "es" ? "es-UY" : "en", publisher: { "@id": organization } },
+    ...(route === "home" ? [] : [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: site.name, item: home },
+        { "@type": "ListItem", position: 2, name: title, item: canonical.toString() },
+      ],
+    }]),
+  ],
 };
 
 // GitHub Pages cannot send response headers, so the content policy travels in the page itself.
@@ -52,7 +92,10 @@ const contentPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self' https://api.web3forms.com https://www.googleapis.com",
+  // Newsletter (Buttondown) and the follow-up sheet (Google Apps Script) only when configured.
+  "connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://buttondown.com https://script.google.com https://script.googleusercontent.com",
+  // Cal.com, when a booking link is configured (src/site.ts), shows its calendar in a frame.
+  "frame-src 'self' https://cal.com https://app.cal.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -60,7 +103,7 @@ const contentPolicy = [
 ].join("; ");
 ---
 <!doctype html>
-<html lang={lang === "es" ? "es-UY" : "en"}>
+<html lang={lang === "es" ? "es-UY" : "en"} data-lead-log={integrations.leadLog || undefined} data-newsletter={integrations.newsletter || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -68,16 +111,14 @@ const contentPolicy = [
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es-UY" href={esUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={esUrl} />
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
-    <link rel="preconnect" href="https://www.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://web3forms.com" crossorigin />
-    <link rel="dns-prefetch" href="https://www.google.com" />
-    <link rel="dns-prefetch" href="https://www.linkedin.com" />
+    <link rel="preload" href={fira800} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fira700} as="font" type="font/woff2" crossorigin />
     <link rel="apple-touch-icon" href={withBase("/brand/mark.svg")} sizes="180x180" />
     <meta name="msapplication-TileColor" content="#ffffff" />
     <script is:inline>
@@ -85,7 +126,13 @@ const contentPolicy = [
       (() => {
         const root = document.documentElement;
         let stored = null;
-        try { stored = localStorage.getItem("theme"); if (localStorage.getItem("partner-bar") === "closed") root.dataset.partnerBar = "closed"; } catch {}
+        try {
+          stored = localStorage.getItem("theme");
+          if (localStorage.getItem("partner-bar") === "closed") root.dataset.partnerBar = "closed";
+          // A visitor who arrives through a client's referral link keeps the code for later requests.
+          const ref = new URLSearchParams(location.search).get("ref");
+          if (ref && /^[0-9A-Za-z]{4,12}$/.test(ref)) localStorage.setItem("mp:ref", JSON.stringify({ code: ref.toUpperCase(), at: Date.now() }));
+        } catch {}
         const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         root.dataset.theme = dark ? "dark" : "light";
       })();
@@ -96,7 +143,15 @@ const contentPolicy = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(withBase("/og.png"), Astro.site)} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={`${site.name} · ${t(lang).tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta property="og:locale" content={lang === "es" ? "es_UY" : "en_US"} />
     <meta property="og:locale:alternate" content={otherLang === "es" ? "es_UY" : "en_US"} />
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -110,7 +165,9 @@ const contentPolicy = [
       <slot />
     </main>
     <Footer lang={lang} />
-    <WhatsAppFloat lang={lang} />
+    <WhatsAppFloat lang={lang} message={Astro.props.whatsapp} />
+    <StickyCta lang={lang} />
+    <Nudge lang={lang} />
     <script>
       // Reveal sections once as they scroll into view. Without JavaScript everything stays visible.
       const items = document.querySelectorAll<HTMLElement>(".reveal");

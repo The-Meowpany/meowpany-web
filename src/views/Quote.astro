@@ -4,6 +4,7 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import QuoteForm from "../components/QuoteForm.astro";
+import Guarantees from "../components/Guarantees.astro";
 import { path, type Lang } from "../i18n";
 import { inbox } from "../site";
 
@@ -68,6 +69,7 @@ const email = inbox("cotizaciones");
           <a class="btn btn-ghost" href={path("book", lang)}><Icon name="calendar-check" />{copy.book}</a>
           <p class="muted small">{copy.orEmail} <a href={`mailto:${email}`}>{email}</a></p>
         </div>
+        <Guarantees lang={lang} compact />
       </aside>
     </div>
   </section>

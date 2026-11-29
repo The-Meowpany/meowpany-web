@@ -4,11 +4,25 @@ import Icon from "./Icon.astro";
 import { type Lang, t } from "../i18n";
 import { whatsappLink } from "../site";
 import { withoutBase } from "../lib/url";
+import { routeOf } from "../seo";
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; message?: string }
+const { lang, message } = Astro.props;
 const copy = t(lang);
-const href = whatsappLink(copy.whatsappText);
+// The first message is written for the page the visitor is on, so the chat starts with context.
+const byRoute: Record<string, Record<Lang, string>> = {
+  services: { es: "Hola, quiero consultar por uno de sus servicios.", en: "Hi, I'd like to ask about one of your services." },
+  pricing: { es: "Hola, quiero saber cuánto costaría mi proyecto.", en: "Hi, I'd like to know what my project would cost." },
+  quote: { es: "Hola, quiero pedir una cotización.", en: "Hi, I'd like a quote." },
+  offers: { es: "Hola, quiero consultar por los beneficios.", en: "Hi, I'd like to ask about your offers." },
+  partners: { es: "Hola, quiero ser socio de The Meowpany.", en: "Hi, I'd like to join the partner program." },
+  diagnosis: { es: "Hola, hice el diagnóstico y quiero conversarlo.", en: "Hi, I took the diagnosis and would like to talk it through." },
+  book: { es: "Hola, quiero agendar una llamada.", en: "Hi, I'd like to book a call." },
+  work: { es: "Hola, quiero postular mi proyecto al caso del mes.", en: "Hi, I'd like my project to be considered for the case of the month." },
+  security: { es: "Hola, tengo una consulta sobre seguridad y datos.", en: "Hi, I have a question about security and data." },
+};
+const route = routeOf(Astro.url.pathname, lang);
+const href = whatsappLink(message ?? (route && byRoute[route]?.[lang]) ?? copy.whatsappText);
 // On phones the floating button would sit over the primary action of a form or a tool.
 const formPages = new Set([
   "/agendar", "/cotizar", "/contacto", "/diagnostico", "/estimar", "/auditoria",
@@ -35,4 +49,7 @@ const onFormPage = formPages.has(withoutBase(Astro.url.pathname).replace(/\/$/, 
   @media (max-width: 640px) { .wa-float.form-page { display: none; } }
   @media (max-width: 560px) { .wa-float span { display: none; } .wa-float { padding: 0; width: 54px; justify-content: center; } }
   @media print { .wa-float { display: none; } }
+  /* On phones the sticky call-to-action bar takes the bottom edge; the button moves up above it. */
+  .wa-float { transition: bottom 320ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  @media (max-width: 720px) { :global(.has-sticky) .wa-float { bottom: calc(78px + env(safe-area-inset-bottom)); } }
 </style>

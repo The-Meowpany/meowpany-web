@@ -6,7 +6,7 @@ import type { Topic } from "../news";
 
 interface Props { topic: Topic; size?: "lg" | "md"; label: string }
 const { topic, size = "md", label } = Astro.props;
-const icons: Record<Topic, string> = { launch: "rocket", method: "ruler", company: "sparkles" };
+const icons: Record<Topic, string> = { launch: "rocket", method: "ruler", company: "sparkles", guide: "book-open", opinion: "key-round" };
 ---
 <div class:list={["cover", topic, size]} aria-hidden="true">
   <span class="grid"></span>
@@ -18,6 +18,8 @@ const icons: Record<Topic, string> = { launch: "rocket", method: "ruler", compan
   .cover { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); }
   .cover.launch { background: radial-gradient(120% 120% at 100% 0%, #e7a3bf 0%, transparent 55%), linear-gradient(135deg, #ca678e, #8f3d5f); color: #fff; }
   .cover.method { background: radial-gradient(110% 120% at 0% 100%, rgb(202 103 142 / 45%) 0%, transparent 55%), linear-gradient(135deg, #433f45, #232025); color: #fff; }
+  .cover.guide { background: radial-gradient(120% 120% at 100% 100%, rgb(202 103 142 / 55%) 0%, transparent 55%), linear-gradient(135deg, #2b282d, #433f45 60%, #8f3d5f); color: #fff; }
+  .cover.opinion { background: radial-gradient(90% 110% at 100% 100%, rgb(232 120 164 / 60%) 0%, transparent 60%), radial-gradient(80% 90% at 0% 0%, rgb(255 255 255 / 12%) 0%, transparent 55%), linear-gradient(135deg, #3a1d2b, #1f1419); color: #fff; }
   .cover.company { background: radial-gradient(120% 120% at 0% 0%, #ffffff 0%, transparent 55%), linear-gradient(135deg, #f5dfe8, #ebbfd1); color: #8f3d5f; }
   /* On dark pages the covers go deeper, so the pink never glares against the charcoal. */
   :global([data-theme="dark"]) .cover.launch { background: radial-gradient(120% 120% at 100% 0%, rgb(201 138 163 / 35%) 0%, transparent 55%), linear-gradient(135deg, #8a4664, #4a2335); }

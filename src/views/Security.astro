@@ -1,0 +1,118 @@
+---
+// Security and data handling, for the person who has to approve a supplier. Every line restates a
+// practice the site already commits to elsewhere (content.ts, support plans, privacy policy, terms):
+// nothing here is a certification or a promise we could not show.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { security } from "../content";
+import { path, type Lang } from "../i18n";
+import { inbox, site } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: "Seguridad y datos", description: "Cómo protege The Meowpany los datos y los sistemas de sus clientes: accesos, copias de seguridad, repositorios, este sitio y la Ley 18.331.",
+    lead: "Lo que hacemos para proteger sus datos y su sistema, escrito para quien tiene que aprobar a un proveedor. Sin sellos ni certificaciones que no tenemos.",
+    sections: [
+      { icon: "server", title: "Nuestra plataforma de trabajo", text: "Donde gestionamos cada proyecto, sus requisitos, sus pruebas y sus pedidos de soporte.", items: security[lang] },
+      { icon: "folder-lock", title: "En su proyecto", text: "Lo que queda acordado en la propuesta y en el contrato.", items: [
+        "El código vive en un repositorio privado y, al terminar, se le entrega junto con los accesos y los manuales.",
+        "Cada persona trabaja con su propia cuenta: no se comparten contraseñas.",
+        "Con un plan de soporte: actualizaciones de seguridad y una copia de seguridad antes de cada cambio que hacemos.",
+        "Los datos de sus clientes se tratan según la Ley 18.331 y solo para lo que el sistema necesita.",
+      ] },
+      { icon: "globe-lock", title: "Este sitio", text: "Lo que pasa con lo que usted escribe aquí.", items: [
+        "Es un sitio estático, servido por HTTPS, sin cookies de seguimiento ni publicidad.",
+        "Una política de seguridad de contenido limita a qué servicios puede conectarse el navegador.",
+        "Los formularios envían solo lo que usted escribe, y solo cuando usted lo envía.",
+        "Lo que el sitio recuerda entre visitas queda en su dispositivo, nunca en nuestros sistemas.",
+      ] },
+    ],
+    rightsTitle: "Sus datos y sus derechos", rightsText: "Puede pedir acceso, corrección o eliminación de sus datos personales en cualquier momento.", privacy: "Política de privacidad", terms: "Términos",
+    reportTitle: "¿Encontró una vulnerabilidad?", reportText: "Escríbanos y le respondemos en menos de un día hábil. Agradecemos los avisos responsables y no tomamos acciones contra quien los hace de buena fe.",
+    ctaTitle: "¿Necesita algo por escrito?", ctaText: "Si su empresa pide un cuestionario de seguridad o un acuerdo de confidencialidad, lo completamos antes de empezar.",
+  },
+  en: {
+    title: "Security and data", description: "How The Meowpany protects its clients' data and systems: access, backups, repositories, this website and Uruguay's data protection law.",
+    lead: "What we do to protect your data and your system, written for the person who has to approve a supplier. No badges or certifications we don't hold.",
+    sections: [
+      { icon: "server", title: "Our working platform", text: "Where we manage each project, its requirements, its tests and its support requests.", items: security[lang] },
+      { icon: "folder-lock", title: "In your project", text: "What is agreed in the proposal and the contract.", items: [
+        "The code lives in a private repository and is handed over at the end, with every credential and the manuals.",
+        "Everyone works with their own account: passwords are never shared.",
+        "With a support plan: security updates and a backup before every change we make.",
+        "Your customers' data is handled under Uruguay's Law 18,331 and only for what the system needs.",
+      ] },
+      { icon: "globe-lock", title: "This website", text: "What happens to what you type here.", items: [
+        "It is a static site served over HTTPS, with no tracking or advertising cookies.",
+        "A content security policy limits which services the browser can connect to.",
+        "Forms send only what you type, and only when you send it.",
+        "What the site remembers between visits stays on your device, never on our systems.",
+      ] },
+    ],
+    rightsTitle: "Your data and your rights", rightsText: "You can ask to access, correct or delete your personal data at any time.", privacy: "Privacy policy", terms: "Terms",
+    reportTitle: "Found a vulnerability?", reportText: "Write to us and we'll reply within one business day. We welcome responsible reports and take no action against anyone reporting in good faith.",
+    ctaTitle: "Need it in writing?", ctaText: "If your company sends a security questionnaire or a confidentiality agreement, we complete it before we start.",
+  },
+}[lang];
+const privacyMail = inbox("privacidad");
+---
+<Base lang={lang} title={copy.title} description={copy.description}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{copy.title}</h1>
+      <p class="lead">{copy.lead}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="areas balance">
+        {copy.sections.map((section) => (
+          <article class="card area reveal">
+            <span class="icon"><Icon name={section.icon} /></span>
+            <h2>{section.title}</h2>
+            <p class="muted">{section.text}</p>
+            <ul class="check-list">{section.items.map((item) => <li><span>{item}</span></li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section soft">
+    <div class="wrap pair">
+      <div class="card side reveal">
+        <span class="icon"><Icon name="user-check" /></span>
+        <h2>{copy.rightsTitle}</h2>
+        <p class="text">{copy.rightsText}</p>
+        <p class="links"><a href={`mailto:${privacyMail}`}><Icon name="mail" />{privacyMail}</a><a href={path("privacy", lang)}>{copy.privacy}</a><a href={path("terms", lang)}>{copy.terms}</a></p>
+      </div>
+      <div class="card side reveal">
+        <span class="icon"><Icon name="bug" /></span>
+        <h2>{copy.reportTitle}</h2>
+        <p class="text">{copy.reportText}</p>
+        <p class="links"><a href={`mailto:${site.email}`}><Icon name="shield-alert" />{site.email}</a></p>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+<style>
+  .area { display: flex; flex-direction: column; gap: 0.5rem; }
+  .area h2 { font-size: 1.25rem; margin: 0.5rem 0 0; }
+  .area > p { margin: 0 0 0.5rem; }
+  .area .check-list { font-size: 0.95rem; }
+  .icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--primary); }
+  .icon :global(svg) { width: 22px; height: 22px; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .side { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .side h2 { font-size: clamp(1.25rem, 2.2vw, 1.5rem); margin: 0.9rem 0 0.4rem; }
+  .side .text { margin: 0; max-width: 34rem; }
+  .side .links { justify-content: center; margin-top: auto; padding-top: 1rem; }
+  .text { color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 1rem 0 0; }
+  .links a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; overflow-wrap: anywhere; }
+  .links :global(svg) { width: 16px; height: 16px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

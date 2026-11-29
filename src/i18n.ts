@@ -1,5 +1,6 @@
 // Routes and shared interface text in both languages. Page content lives next to each view.
 import { withBase, withoutBase } from "./lib/url.ts";
+import { industries } from "./industries.ts";
 
 export type Lang = "es" | "en";
 export const languages: Lang[] = ["es", "en"];
@@ -26,6 +27,9 @@ export const routes = {
   offers: { es: "/beneficios/", en: "/en/offers/" },
   partners: { es: "/socios/", en: "/en/partners/" },
   diagnosis: { es: "/diagnostico/", en: "/en/diagnosis/" },
+  security: { es: "/seguridad/", en: "/en/security/" },
+  industries: { es: "/rubros/", en: "/en/industries/" },
+  talks: { es: "/charlas/", en: "/en/talks/" },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -34,9 +38,10 @@ export const ui = {
   es: {
     tagline: "Ingeniería de software a medida",
     skip: "Saltar al contenido",
-    nav: { services: "Servicios", work: "Casos", pricing: "Presupuestos", process: "Cómo trabajamos", resources: "Recursos", hire: "Equipo para el exterior", about: "Nosotros", contact: "Contacto", audit: "Auditoría gratis", estimate: "Estimar mi proyecto", roi: "Calcular el retorno", book: "Agendar llamada", firstVersion: "Primera versión gratis", news: "Novedades", offers: "Beneficios", partners: "Programa de socios", diagnosis: "Diagnóstico gratis", guide: "Guía para vender en línea" },
+    nav: { services: "Servicios", work: "Casos", pricing: "Presupuestos", process: "Cómo trabajamos", resources: "Recursos", hire: "Equipo para el exterior", about: "Nosotros", contact: "Contacto", audit: "Auditoría gratis", estimate: "Estimar mi proyecto", roi: "Calcular el retorno", book: "Agendar llamada", firstVersion: "Primera versión gratis", news: "Novedades", offers: "Beneficios", partners: "Programa de socios", diagnosis: "Diagnóstico gratis", guide: "Guía para vender en línea", industries: "Soluciones por rubro", talks: "Charlas y talleres" },
     quote: "Cotizar",
     ctaKicker: "Siguiente paso",
+    ctaNext: "Próximo horario libre en la agenda: {when}",
     ctaLaunch: "Lanzamiento",
     seeItWorking: "Quiero verlo funcionando",
     menu: "Menú",
@@ -49,6 +54,7 @@ export const ui = {
     footer: {
       rights: "Todos los derechos reservados.",
       privacy: "Privacidad",
+      security: "Seguridad",
       terms: "Términos",
       cookies: "Sin cookies de seguimiento",
       company: "Empresa",
@@ -58,6 +64,7 @@ export const ui = {
       legal: "Legal",
       blurb: "Estudio de ingeniería de software con base en Uruguay. Sitios, apps y sistemas a medida, con alcance y precio por escrito.",
       meta: "Uruguay · Trabajo remoto · Español e inglés",
+      newsTitle: "Novedades por correo", newsText: "Guías y lanzamientos, como mucho una vez al mes. Se da de baja cuando quiera.", newsEmail: "Su correo", newsSend: "Suscribirme", newsDone: "¡Listo! Le escribimos con la próxima novedad.", newsDrafted: "Se abrió su correo con la suscripción: solo tiene que enviarlo.", newsInvalid: "Escriba un correo válido.",
     },
     whatsapp: "Escribir por WhatsApp",
     whatsappShort: "WhatsApp",
@@ -68,9 +75,10 @@ export const ui = {
   en: {
     tagline: "Custom software engineering",
     skip: "Skip to content",
-    nav: { services: "Services", work: "Work", pricing: "Pricing", process: "How we work", resources: "Resources", hire: "Hire developers", about: "About", contact: "Contact", audit: "Free audit", estimate: "Estimate my project", roi: "Calculate the return", book: "Book a call", firstVersion: "Free first version", news: "News", offers: "Offers", partners: "Partner program", diagnosis: "Free diagnosis", guide: "Guide to selling online in Uruguay (Spanish)" },
+    nav: { services: "Services", work: "Work", pricing: "Pricing", process: "How we work", resources: "Resources", hire: "Hire developers", about: "About", contact: "Contact", audit: "Free audit", estimate: "Estimate my project", roi: "Calculate the return", book: "Book a call", firstVersion: "Free first version", news: "News", offers: "Offers", partners: "Partner program", diagnosis: "Free diagnosis", guide: "Guide to selling online in Uruguay (Spanish)", industries: "Solutions by industry", talks: "Talks and workshops" },
     quote: "Get a quote",
     ctaKicker: "Next step",
+    ctaNext: "Next opening in the agenda: {when}",
     ctaLaunch: "Launch",
     seeItWorking: "I want to see it working",
     menu: "Menu",
@@ -83,6 +91,7 @@ export const ui = {
     footer: {
       rights: "All rights reserved.",
       privacy: "Privacy",
+      security: "Security",
       terms: "Terms",
       cookies: "No tracking cookies",
       company: "Company",
@@ -92,6 +101,7 @@ export const ui = {
       legal: "Legal",
       blurb: "A software engineering studio based in Uruguay. Custom sites, apps and systems, with scope and price in writing.",
       meta: "Uruguay · Remote · Spanish and English",
+      newsTitle: "News by email", newsText: "Guides and launches, at most once a month. Unsubscribe any time.", newsEmail: "Your email", newsSend: "Subscribe", newsDone: "Done! We'll write with the next update.", newsDrafted: "Your email app opened with the sign-up: just send it.", newsInvalid: "Please enter a valid email.",
     },
     whatsapp: "Message us on WhatsApp",
     whatsappShort: "WhatsApp",
@@ -112,6 +122,14 @@ export function alternate(pathname: string, lang: Lang): string {
   const normalized = local.endsWith("/") ? local : `${local}/`;
   // Posts have their own slug in each language: the switch leads to the other language's news.
   if (normalized.startsWith(routes.news[lang]) && normalized !== routes.news[lang]) return withBase(routes.news[other]);
+  // Industry pages translate their slug; demos keep theirs.
+  if (normalized.startsWith(routes.industries[lang]) && normalized !== routes.industries[lang]) {
+    const slug = normalized.slice(routes.industries[lang].length).replace(/\/$/, "");
+    const match = industries.find((item) => item.slug[lang] === slug);
+    return withBase(match ? `${routes.industries[other]}${match.slug[other]}/` : routes.industries[other]);
+  }
+  const demos = { es: "/demos/", en: "/en/demos/" };
+  if (normalized.startsWith(demos[lang])) return withBase(normalized.replace(demos[lang], demos[other]));
   for (const key of Object.keys(routes) as RouteKey[]) {
     if (routes[key][lang] === normalized) return withBase(routes[key][other]);
   }

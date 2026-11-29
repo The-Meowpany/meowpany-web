@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { path, type Lang } from "../i18n";
-import { launch } from "../pricing";
+import { site } from "../site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,20 +13,22 @@ const copy = {
   es: {
     title: "Casos", description: "Proyectos de The Meowpany: el problema del cliente, lo que construimos y el resultado medido.",
     lead: "Cada caso va a mostrar el problema del cliente, lo que construimos y el resultado medido. Solo publicamos casos con permiso del cliente.",
-    emptyTitle: "Los primeros casos se están construyendo", emptyText: "Estamos empezando y todavía no hay casos publicados. No mostramos proyectos inventados ni logos de clientes que no tenemos.",
+    emptyTitle: "Casos en preparación", emptyText: "Publicamos cada caso cuando el proyecto ya tiene resultados medidos y el cliente lo aprueba. No mostramos proyectos inventados ni logos de clientes que no tenemos.",
     includeTitle: "Qué va a encontrar en cada caso",
     include: [["flag", "La situación de partida y el problema concreto."], ["hammer", "Lo que construimos y por qué lo hicimos así."], ["calendar-range", "El plazo comprometido y el real."], ["trending-up", "Un resultado medido: ventas, horas ahorradas, errores evitados o velocidad."], ["quote", "La opinión del cliente, con su nombre y su empresa."]],
-    launchTitle: "Sea uno de los primeros", launchText: `Los primeros ${launch.clients} clientes reciben un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de permitirnos publicar su caso y un testimonio.`, offers: "Ver los beneficios",
-    ctaTitle: "¿Quiere ser uno de los primeros casos?", ctaText: "Vea su proyecto funcionando en 72 horas y acceda a las condiciones de lanzamiento.",
+    launchTitle: "Postule su proyecto al caso del mes", launchText: "Cada mes elegimos un proyecto nuevo para publicarlo como caso: recibe un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de su caso y un testimonio.", offers: "Ver los beneficios",
+    reviewsTitle: "Opiniones en Google", reviewsText: "Lo que dicen nuestros clientes, sin filtros, en nuestra ficha de Google.", reviewsCta: "Leer las reseñas",
+    ctaTitle: "¿Quiere que su proyecto sea el caso del mes?", ctaText: "Vea su proyecto funcionando en 72 horas y pregunte si el cupo de este mes sigue libre.",
   },
   en: {
     title: "Work", description: "The Meowpany projects: the client's problem, what we built and the measured result.",
     lead: "Each case will show the client's problem, what we built and the measured result. We only publish cases with the client's permission.",
-    emptyTitle: "The first cases are being built", emptyText: "We are just starting and there are no published cases yet. We don't show made-up projects or logos of clients we don't have.",
+    emptyTitle: "Cases in progress", emptyText: "We publish each case once the project has measured results and the client approves it. We don't show made-up projects or logos of clients we don't have.",
     includeTitle: "What each case will include",
     include: [["flag", "The starting point and the concrete problem."], ["hammer", "What we built and why we built it that way."], ["calendar-range", "The committed timeline and the real one."], ["trending-up", "A measured result: sales, hours saved, errors avoided or speed."], ["quote", "The client's own words, with their name and company."]],
-    launchTitle: "Be one of the first", launchText: `Our first ${launch.clients} clients get a discount on their quote and the first month of support free, in exchange for letting us publish their case and a testimonial.`, offers: "See the offers",
-    ctaTitle: "Want to be one of the first?", ctaText: "See your project working within 72 hours and get the launch terms.",
+    launchTitle: "Put your project up for case of the month", launchText: "Every month we pick one new project to publish as a case: it gets a discount on its quote and the first month of support free, in exchange for its case and a testimonial.", offers: "See the offers",
+    reviewsTitle: "Reviews on Google", reviewsText: "What our clients say, unfiltered, on our Google profile.", reviewsCta: "Read the reviews",
+    ctaTitle: "Want your project to be the case of the month?", ctaText: "See your project working within 72 hours and ask whether this month's spot is still open.",
   },
 }[lang];
 ---
@@ -63,6 +65,17 @@ const copy = {
       </a>
     </div>
   </section>
+  {site.googleReviews && (
+    <section class="section soft">
+      <div class="wrap">
+        <a class="card reviews reveal" href={site.googleReviews} rel="noopener" target="_blank">
+          <span class="icon big"><Icon name="star" /></span>
+          <span><strong>{copy.reviewsTitle}</strong><span class="muted">{copy.reviewsText}</span></span>
+          <span class="go">{copy.reviewsCta}<Icon name="arrow-up-right" /></span>
+        </a>
+      </div>
+    </section>
+  )}
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
 </Base>
 <style>
@@ -79,6 +92,8 @@ const copy = {
   .include li { display: flex; align-items: center; gap: 0.9rem; color: var(--ink-2); }
   .icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); flex: none; }
   .icon :global(svg) { width: 20px; height: 20px; }
+  .reviews { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; max-width: 980px; margin: 0 auto; text-decoration: none; color: inherit; }
+  .reviews strong { display: block; font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.3rem; }
   .launch { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; max-width: 980px; margin: 0 auto; text-decoration: none; color: inherit; }
   .launch strong { display: block; font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 0.3rem; }
   .icon.big { width: 52px; height: 52px; border-radius: 14px; }

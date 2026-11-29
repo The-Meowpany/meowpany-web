@@ -11,10 +11,12 @@ import type { Lang } from "../i18n";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = {
-  es: { title: "Novedades", description: "Novedades de The Meowpany: lanzamientos, método de trabajo y guías para pymes.", lead: "Lanzamientos, cómo trabajamos y guías prácticas para pymes.", all: "Todas", rss: "RSS", read: "Leer la nota", minutes: (n: number) => `${n} min de lectura`, filter: "Filtrar por tema" },
-  en: { title: "News", description: "News from The Meowpany: launches, how we work and practical guides.", lead: "Launches, how we work and practical guides.", all: "All", rss: "RSS", read: "Read the story", minutes: (n: number) => `${n} min read`, filter: "Filter by topic" },
+  es: { title: "Novedades", description: "Novedades de The Meowpany: lanzamientos, método de trabajo y guías para pymes.", lead: "Lanzamientos, cómo trabajamos y guías prácticas para pymes.", all: "Todas", rss: "RSS", read: "Leer la nota", minutes: (n: number) => `${n} min de lectura`, filter: "Filtrar por tema", pinned: "Fijada" },
+  en: { title: "News", description: "News from The Meowpany: launches, how we work and practical guides.", lead: "Launches, how we work and practical guides.", all: "All", rss: "RSS", read: "Read the story", minutes: (n: number) => `${n} min read`, filter: "Filter by topic", pinned: "Pinned" },
 }[lang];
-const list = await Promise.all(posts(lang).map(async (post) => ({ ...post, minutes: readingMinutes(await post.html()) })));
+// A pinned story leads the page whatever its date; the rest follow newest first.
+const list = (await Promise.all(posts(lang).map(async (post) => ({ ...post, minutes: readingMinutes(await post.html()) }))))
+  .sort((a, b) => Number(b.pinned) - Number(a.pinned));
 const [lead, ...rest] = list;
 const topics = [...new Map(list.map((post) => [post.topic, post.tag])).entries()];
 const feed = withBase(lang === "es" ? "/novedades/rss.xml" : "/en/news/rss.xml");
@@ -42,7 +44,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
         <a class="featured reveal" href={newsPath(lang, lead.slug)} data-item={lead.topic}>
           <NewsCover topic={lead.topic} size="lg" label={lead.tag} />
           <div>
-            <p class="meta"><span class="tag">{lead.tag}</span><time datetime={iso(lead.date)}>{formatDate(lead.date, lang)}</time><span>{copy.minutes(lead.minutes)}</span></p>
+            <p class="meta">{lead.pinned && <span class="pin"><Icon name="pin" />{copy.pinned}</span>}<span class="tag">{lead.tag}</span><time datetime={iso(lead.date)}>{formatDate(lead.date, lang)}</time><span>{copy.minutes(lead.minutes)}</span></p>
             <h2>{lead.title}</h2>
             <p class="summary">{lead.summary}</p>
             <span class="go">{copy.read}<Icon name="arrow-right" /></span>
@@ -91,6 +93,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .chip { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.45rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); cursor: pointer; transition: background-color 150ms, color 150ms, border-color 150ms; }
   .chip:hover { border-color: var(--brand-line); color: var(--ink); }
   .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .pin { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--button); color: var(--primary-ink); font-size: 0.78rem; font-weight: 700; }
+  .pin :global(svg) { width: 13px; height: 13px; }
   .rss { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; color: var(--muted); text-decoration: none; }
   .rss:hover { color: var(--primary); }
   .rss :global(svg) { width: 15px; height: 15px; }
@@ -102,6 +106,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .featured .summary { font-size: 1.08rem; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin: 0; font-size: 0.86rem; color: var(--muted); }
   .meta > * + *::before { content: "·"; margin-right: 0.9rem; color: var(--line-strong); }
+  .meta > .pin + *::before { content: none; }
   .tag { color: var(--primary); font-weight: 700; }
   .go { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1.25rem; color: var(--primary); font-weight: 650; }
   .go :global(svg) { width: 16px; height: 16px; transition: transform 200ms var(--ease); }

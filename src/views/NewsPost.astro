@@ -20,7 +20,7 @@ const url = new URL(Astro.url.pathname, Astro.site).toString();
 const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
 const schema = { "@context": "https://schema.org", "@type": "Article", headline: post.title, datePublished: post.date.toISOString(), description: post.summary, author: { "@type": "Organization", name: "The Meowpany" } };
 ---
-<Base lang={lang} title={post.title} description={post.summary}>
+<Base lang={lang} title={post.title} description={post.summary} ogId={`${lang}-news-${post.slug}`}>
   <article>
     <header class="page-head story-head">
       <div class="wrap">

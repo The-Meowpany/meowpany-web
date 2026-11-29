@@ -5,6 +5,7 @@
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import { path } from "../../i18n";
+import { withBase } from "../../lib/url";
 import { chapters, reviewed } from "../../guide";
 
 const date = reviewed.toLocaleDateString("es-UY", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -45,7 +46,7 @@ const sources = [
           <strong>Contenido</strong>
           <ol>{chapters.map((chapter, index) => <li><a href={`#${chapter.id}`} data-toc={chapter.id}><span>{String(index + 1).padStart(2, "0")}</span>{chapter.title}</a></li>)}</ol>
         </nav>
-        <button type="button" class="btn btn-ghost btn-sm print" data-print><Icon name="printer" />Guardar en PDF</button>
+        <a class="btn btn-ghost btn-sm print" href={withBase("/guia/como-vender-en-linea-uruguay.pdf")} download><Icon name="download" />Descargar en PDF</a>
       </aside>
       <article class="body">
 
@@ -147,7 +148,6 @@ const sources = [
 </Base>
 
 <script>
-  document.querySelector("[data-print]")?.addEventListener("click", () => window.print());
   // The contents highlight the chapter being read.
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-toc]")].map((a) => [a.dataset.toc!, a]));
   const observer = new IntersectionObserver((entries) => {
@@ -199,5 +199,7 @@ const sources = [
     :global(.site-header), :global(.site-footer), :global(.wa-float), .no-print { display: none !important; }
     .guide h2 { break-after: avoid; }
     .card { box-shadow: none; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .body { max-width: none; }
   }
 </style>

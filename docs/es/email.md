@@ -26,6 +26,9 @@ Están definidos en `src/site.ts` (`inbox(...)`). Si se agrega uno, se agrega ta
 | `themeowpany+socios@gmail.com` | Postulaciones al programa de socios (contadores, vendedores, cámaras) | `Web/Socios` |
 | `themeowpany+guias@gmail.com` | Descargas de la guía para vender en línea | `Web/Guías` |
 | `themeowpany+diagnosticos@gmail.com` | Resultados del diagnóstico que el visitante decide enviar | `Web/Diagnósticos` |
+| `themeowpany+novedades@gmail.com` | Suscripciones a las novedades por correo (pie de página) | `Web/Novedades` |
+| `themeowpany+referidos@gmail.com` | Enlaces de recomendación creados en Beneficios | `Web/Referidos` |
+| `themeowpany+charlas@gmail.com` | Avisos de próximas charlas y talleres | `Web/Charlas` |
 | `themeowpany+web@gmail.com` | Cuenta de Web3Forms (ver abajo) | `Web/Formularios` |
 
 Alias recomendados para el resto de la operación (no los usa el sitio):

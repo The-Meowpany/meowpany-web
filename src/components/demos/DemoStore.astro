@@ -1,0 +1,329 @@
+---
+// Demo: a clothing store. The shopper searches, filters, opens a product, picks colour and size
+// against real stock, fills the cart and checks out in three steps; the business sees sales, orders
+// with their status and stock that drops with each sale. Made-up products and prices.
+import Icon from "../Icon.astro";
+import type { Lang } from "../../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    tabs: { shop: "Vista del cliente", admin: "Panel de la tienda" },
+    brand: "Su marca", search: "Buscar productos", all: "Todo", sort: { featured: "Destacados", low: "Menor precio", high: "Mayor precio" },
+    cats: { tops: "Remeras", hoodies: "Buzos", pants: "Pantalones", jackets: "Camperas" },
+    products: [
+      ["remera-basica", "tops", "Remera básica", 690], ["remera-rayada", "tops", "Remera rayada", 790], ["buzo-canguro", "hoodies", "Buzo canguro", 1890], ["buzo-cuello", "hoodies", "Buzo cuello redondo", 1690],
+      ["jean-recto", "pants", "Jean recto", 2290], ["jogger", "pants", "Jogger de algodón", 1590], ["campera-liviana", "jackets", "Campera liviana", 3190], ["campera-jean", "jackets", "Campera de jean", 3490],
+    ],
+    colors: { black: "Negro", rose: "Rosa", grey: "Gris", navy: "Azul" },
+    lastUnits: "Últimas unidades", soldOut: "Sin stock", isNew: "Nuevo", size: "Talle", color: "Color", qty: "Cantidad", add: "Agregar al carrito", added: "Agregado al carrito", left: "quedan",
+    cart: "Carrito", empty: "Su carrito está vacío.", subtotal: "Subtotal", freeFrom: "Le faltan {n} para el envío gratis", freeOk: "¡Tiene envío gratis!", checkout: "Finalizar compra",
+    steps: ["Sus datos", "Envío", "Pago"], name: "Nombre", email: "Correo", zones: [["pickup", "Retiro en el local", 0, "Hoy desde las 16 h"], ["capital", "Envío en la capital", 190, "Mañana"], ["interior", "Envío al interior", 290, "2 a 3 días hábiles"]],
+    pay: [["mp", "Mercado Pago o tarjeta"], ["transfer", "Transferencia bancaria"]], installments: "Cuotas", one: "1 pago", n: "{n} cuotas sin interés",
+    back: "Atrás", next: "Continuar", place: "Pagar", total: "Total", shipping: "Envío", free: "Gratis",
+    paid: "¡Gracias por su compra!", order: "Pedido", sent: "Le enviamos la confirmación y el e-ticket por correo.", track: ["Pagado", "Preparando", "Enviado", "Entregado"],
+    kpis: { sales: "Ventas de hoy", orders: "Pedidos de hoy", ticket: "Ticket promedio", low: "Productos con poco stock" },
+    ordersTitle: "Pedidos", stockTitle: "Stock por talle", topTitle: "Más vendidos", customer: "Cliente", items: "Productos", status: "Estado", product: "Producto",
+    newOrder: "Nuevo pedido recibido", required: "Complete nombre y un correo válido.",
+    seedCustomers: ["Ana P.", "Jorge L.", "Valentina S.", "Lucía F."],
+  },
+  en: {
+    tabs: { shop: "Shopper view", admin: "Store dashboard" },
+    brand: "Your brand", search: "Search products", all: "All", sort: { featured: "Featured", low: "Lowest price", high: "Highest price" },
+    cats: { tops: "Tees", hoodies: "Hoodies", pants: "Trousers", jackets: "Jackets" },
+    products: [
+      ["remera-basica", "tops", "Basic tee", 690], ["remera-rayada", "tops", "Striped tee", 790], ["buzo-canguro", "hoodies", "Pullover hoodie", 1890], ["buzo-cuello", "hoodies", "Crewneck sweatshirt", 1690],
+      ["jean-recto", "pants", "Straight jeans", 2290], ["jogger", "pants", "Cotton joggers", 1590], ["campera-liviana", "jackets", "Light jacket", 3190], ["campera-jean", "jackets", "Denim jacket", 3490],
+    ],
+    colors: { black: "Black", rose: "Pink", grey: "Grey", navy: "Navy" },
+    lastUnits: "Last units", soldOut: "Sold out", isNew: "New", size: "Size", color: "Colour", qty: "Quantity", add: "Add to cart", added: "Added to cart", left: "left",
+    cart: "Cart", empty: "Your cart is empty.", subtotal: "Subtotal", freeFrom: "{n} more for free shipping", freeOk: "You get free shipping!", checkout: "Check out",
+    steps: ["Your details", "Shipping", "Payment"], name: "Name", email: "Email", zones: [["pickup", "In-store pick-up", 0, "Today from 4 pm"], ["capital", "Local delivery", 190, "Tomorrow"], ["interior", "Nationwide shipping", 290, "2 to 3 business days"]],
+    pay: [["mp", "Card or online wallet"], ["transfer", "Bank transfer"]], installments: "Instalments", one: "Single payment", n: "{n} interest-free instalments",
+    back: "Back", next: "Continue", place: "Pay", total: "Total", shipping: "Shipping", free: "Free",
+    paid: "Thank you for your order!", order: "Order", sent: "We emailed you the confirmation and the invoice.", track: ["Paid", "Preparing", "Shipped", "Delivered"],
+    kpis: { sales: "Sales today", orders: "Orders today", ticket: "Average order", low: "Products low on stock" },
+    ordersTitle: "Orders", stockTitle: "Stock by size", topTitle: "Best sellers", customer: "Customer", items: "Items", status: "Status", product: "Product",
+    newOrder: "New order received", required: "Please add a name and a valid email.",
+    seedCustomers: ["Anna P.", "George L.", "Valerie S.", "Lucy F."],
+  },
+}[lang];
+---
+<div class="demo store" data-store data-text={JSON.stringify(copy)} data-locale={lang === "es" ? "es-UY" : "en-US"}>
+  <div class="demo-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="shop" aria-selected="true"><Icon name="shopping-bag" />{copy.tabs.shop}</button>
+    <button type="button" role="tab" data-tab="admin" aria-selected="false"><Icon name="layout-dashboard" />{copy.tabs.admin}<span class="dot" data-dot></span></button>
+  </div>
+
+  <section data-view="shop" class="shop">
+    <div class="topbar">
+      <strong class="logo">{copy.brand}</strong>
+      <label class="search"><Icon name="search" /><input data-search placeholder={copy.search} aria-label={copy.search} /></label>
+      <button type="button" class="cart-button" data-open-cart><Icon name="shopping-bag" /><span data-count>0</span></button>
+    </div>
+    <div class="demo-bar">
+      <div class="demo-chips" data-cats></div>
+      <select data-sort aria-label="Sort">{Object.entries(copy.sort).map(([v, l]) => <option value={v}>{l}</option>)}</select>
+    </div>
+    <div class="demo-cols">
+      <div class="grid" data-grid></div>
+      <aside class="demo-panel soft cart" data-cart></aside>
+    </div>
+  </section>
+
+  <section data-view="admin" hidden class="admin">
+    <div class="demo-kpis" data-kpis></div>
+    <div class="demo-cols">
+      <div class="demo-panel"><p class="demo-title"><Icon name="receipt" />{copy.ordersTitle}</p><div class="demo-scroll"><table class="demo-table" data-orders></table></div></div>
+      <div class="demo-panel"><p class="demo-title"><Icon name="trending-up" />{copy.topTitle}</p><div class="bars" data-top></div></div>
+    </div>
+    <div class="demo-panel"><p class="demo-title"><Icon name="package" />{copy.stockTitle}</p><div class="demo-scroll"><table class="demo-table" data-stock></table></div></div>
+  </section>
+  <div class="demo-toasts" data-toasts></div>
+  <div data-modal-host></div>
+</div>
+
+<script>
+  import { esc, html, moneyFormat, tabs, toast } from "./ui";
+
+  const SIZES = ["S", "M", "L", "XL"];
+  const HEX: Record<string, string> = { black: "#2b282d", rose: "#ca678e", grey: "#b9b4bb", navy: "#34456b" };
+  const FREE_FROM = 3000;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-store]")) {
+    const text = JSON.parse(root.dataset.text!);
+    const money = moneyFormat(root.dataset.locale!);
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const show = tabs(root);
+    const host = $("[data-modal-host]");
+    const close = () => host.replaceChildren();
+
+    type Product = { id: string; cat: string; name: string; price: number; colors: string[]; stock: Record<string, number>; sold: number; isNew: boolean };
+    const products: Product[] = text.products.map(([id, cat, name, price]: [string, string, string, number], i: number) => {
+      const colors = ["black", "rose", "grey", "navy"].filter((_, c) => (i + c) % 3 !== 2).slice(0, 3);
+      const stock: Record<string, number> = {};
+      colors.forEach((c, ci) => SIZES.forEach((s, si) => (stock[`${c}-${s}`] = (i * 3 + ci * 2 + si * 5) % 9)));
+      return { id, cat, name, price, colors, stock, sold: (i * 7) % 11 + 2, isNew: i % 4 === 1 };
+    });
+    const total = (p: Product) => Object.values(p.stock).reduce((a, b) => a + b, 0);
+    type Line = { id: string; color: string; size: string; qty: number };
+    const cart: Line[] = [];
+    type Order = { n: number; customer: string; items: number; total: number; zone: string; status: number; isNew?: boolean };
+    const orders: Order[] = text.seedCustomers.map((customer: string, i: number) => ({ n: 1036 + i, customer, items: (i % 3) + 1, total: [2580, 1890, 4870, 690][i], zone: text.zones[i % 3][1], status: [3, 2, 1, 0][i] }));
+    let category = "all";
+    let query = "";
+    let sort = "featured";
+
+    // ---------- Shop ----------
+    const photo = (p: Product, color = p.colors[0], big = false) =>
+      `<div class="photo${big ? " big" : ""}" style="--tint:${HEX[color]}"><span class="garment g-${p.cat}"></span></div>`;
+    const renderCats = () => {
+      $("[data-cats]").replaceChildren(html([["all", text.all], ...Object.entries(text.cats)].map(([v, l]) => `<button type="button" class="demo-chip${category === v ? " on" : ""}" data-cat="${v}">${esc(l)}</button>`).join("")));
+    };
+    const renderGrid = () => {
+      let list = products.filter((p) => (category === "all" || p.cat === category) && p.name.toLowerCase().includes(query.toLowerCase()));
+      if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
+      if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
+      $("[data-grid]").replaceChildren(html(list.map((p) => {
+        const left = total(p);
+        const badge = left === 0 ? `<span class="demo-badge bad">${esc(text.soldOut)}</span>` : left < 25 ? `<span class="demo-badge warn">${esc(text.lastUnits)}</span>` : p.isNew ? `<span class="demo-badge brand">${esc(text.isNew)}</span>` : "";
+        return `<button type="button" class="product" data-product="${p.id}">${photo(p)}<span class="badges">${badge}</span><strong>${esc(p.name)}</strong><span class="price">${money(p.price)}</span><span class="swatches">${p.colors.map((c) => `<i style="background:${HEX[c]}"></i>`).join("")}</span></button>`;
+      }).join("") || `<p class="demo-muted">—</p>`));
+    };
+    const renderCart = () => {
+      const subtotal = cart.reduce((s, l) => s + l.qty * products.find((p) => p.id === l.id)!.price, 0);
+      $("[data-count]").textContent = String(cart.reduce((s, l) => s + l.qty, 0));
+      const missing = Math.max(0, FREE_FROM - subtotal);
+      $("[data-cart]").replaceChildren(html(`<p class="demo-title">${esc(text.cart)}</p>
+        ${cart.length ? `<ul class="lines">${cart.map((l, i) => { const p = products.find((x) => x.id === l.id)!; return `<li>${photo(p, l.color)}<span><strong>${esc(p.name)}</strong><small>${esc(text.colors[l.color])} · ${l.size}</small><span class="qty"><button type="button" data-dec="${i}" aria-label="-">−</button>${l.qty}<button type="button" data-inc="${i}" aria-label="+">+</button></span></span><b>${money(l.qty * p.price)}</b></li>`; }).join("")}</ul>
+        <div class="free"><span style="width:${Math.min(100, (subtotal / FREE_FROM) * 100)}%"></span></div>
+        <p class="free-note">${esc(missing ? text.freeFrom.replace("{n}", money(missing)) : text.freeOk)}</p>
+        <p class="row"><span>${esc(text.subtotal)}</span><strong>${money(subtotal)}</strong></p>
+        <button type="button" class="btn btn-primary" data-checkout>${esc(text.checkout)}</button>` : `<p class="demo-muted">${esc(text.empty)}</p>`}`));
+    };
+    const openProduct = (id: string) => {
+      const p = products.find((x) => x.id === id)!;
+      let color = p.colors[0];
+      let size = SIZES.find((s) => p.stock[`${color}-${s}`] > 0);
+      const draw = () => {
+        host.replaceChildren(html(`<div class="demo-modal"><div role="dialog" aria-label="${esc(p.name)}" class="pd">
+          <button type="button" class="demo-close" data-close>×</button>
+          ${photo(p, color, true)}
+          <div><h3>${esc(p.name)}</h3><p class="price big">${money(p.price)}</p>
+          <p class="demo-title">${esc(text.color)}: ${esc(text.colors[color])}</p>
+          <div class="demo-chips">${p.colors.map((c) => `<button type="button" class="swatch${c === color ? " on" : ""}" data-color="${c}" style="background:${HEX[c]}" aria-label="${esc(text.colors[c])}"></button>`).join("")}</div>
+          <p class="demo-title">${esc(text.size)}</p>
+          <div class="demo-chips">${SIZES.map((s) => { const n = p.stock[`${color}-${s}`]; return `<button type="button" class="demo-chip${s === size ? " on" : ""}" data-size="${s}" ${n ? "" : "disabled"}>${s}${n && n <= 2 ? ` · ${n} ${esc(text.left)}` : ""}</button>`; }).join("")}</div>
+          <button type="button" class="btn btn-primary add" data-add ${size ? "" : "disabled"}>${esc(text.add)}</button></div>
+        </div></div>`));
+        host.querySelector("[data-close]")!.addEventListener("click", close);
+        host.querySelector(".demo-modal")!.addEventListener("click", (e) => { if (e.target === e.currentTarget) close(); });
+        host.querySelectorAll<HTMLButtonElement>("[data-color]").forEach((b) => b.addEventListener("click", () => { color = b.dataset.color!; size = SIZES.find((s) => p.stock[`${color}-${s}`] > 0); draw(); }));
+        host.querySelectorAll<HTMLButtonElement>("[data-size]").forEach((b) => b.addEventListener("click", () => { size = b.dataset.size!; draw(); }));
+        host.querySelector("[data-add]")!.addEventListener("click", () => {
+          const line = cart.find((l) => l.id === p.id && l.color === color && l.size === size);
+          if (line) line.qty += 1; else cart.push({ id: p.id, color, size: size!, qty: 1 });
+          close(); renderCart(); toast(root, text.added);
+        });
+      };
+      draw();
+    };
+    const openCheckout = () => {
+      let step = 0;
+      const data = { name: "", email: "", zone: "capital", pay: "mp", installments: 1 };
+      const subtotal = () => cart.reduce((s, l) => s + l.qty * products.find((p) => p.id === l.id)!.price, 0);
+      const shipping = () => (subtotal() >= FREE_FROM ? 0 : text.zones.find((z: [string]) => z[0] === data.zone)[2]);
+      const draw = (error = "") => {
+        const body = step === 0
+          ? `<div class="demo-grid2"><label class="demo-field">${esc(text.name)}<input name="name" value="${esc(data.name)}" maxlength="60" /></label><label class="demo-field">${esc(text.email)}<input name="email" type="email" value="${esc(data.email)}" maxlength="80" /></label></div>`
+          : step === 1
+          ? text.zones.map(([id, label, cost, eta]: [string, string, number, string]) => `<label class="option"><input type="radio" name="zone" value="${id}" ${data.zone === id ? "checked" : ""} /><span><strong>${esc(label)}</strong><small>${esc(eta)}</small></span><b>${cost && subtotal() < FREE_FROM ? money(cost) : esc(text.free)}</b></label>`).join("")
+          : `${text.pay.map(([id, label]: [string, string]) => `<label class="option"><input type="radio" name="pay" value="${id}" ${data.pay === id ? "checked" : ""} /><span><strong>${esc(label)}</strong></span></label>`).join("")}
+             ${data.pay === "mp" ? `<label class="demo-field">${esc(text.installments)}<select name="installments">${[1, 3, 6].map((n) => `<option value="${n}" ${data.installments === n ? "selected" : ""}>${n === 1 ? esc(text.one) : esc(text.n.replace("{n}", String(n)))}${n > 1 ? ` · ${money(Math.ceil((subtotal() + shipping()) / n))}` : ""}</option>`).join("")}</select></label>` : ""}`;
+        host.replaceChildren(html(`<div class="demo-modal"><div role="dialog" aria-label="${esc(text.checkout)}">
+          <button type="button" class="demo-close" data-close>×</button>
+          <ol class="demo-steps">${text.steps.map((s: string, i: number) => `<li class="${i === step ? "on" : i < step ? "done" : ""}">${esc(s)}</li>`).join("")}</ol>
+          <form class="co" novalidate>${body}</form>
+          <p class="row"><span>${esc(text.subtotal)}</span><span>${money(subtotal())}</span></p>
+          <p class="row"><span>${esc(text.shipping)}</span><span>${step ? (shipping() ? money(shipping()) : esc(text.free)) : "—"}</span></p>
+          <p class="row total"><span>${esc(text.total)}</span><strong>${money(subtotal() + (step ? shipping() : 0))}</strong></p>
+          ${error ? `<p class="err">${esc(error)}</p>` : ""}
+          <div class="demo-actions">${step ? `<button type="button" class="btn btn-ghost btn-sm" data-prev>${esc(text.back)}</button>` : ""}<button type="button" class="btn btn-primary btn-sm" data-go>${esc(step === 2 ? text.place : text.next)}</button></div>
+        </div></div>`));
+        const form = host.querySelector<HTMLFormElement>("form.co")!;
+        const read = () => {
+          const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null);
+          if (v("name")) data.name = v("name")!.value.trim();
+          if (v("email")) data.email = v("email")!.value.trim();
+          const zone = form.querySelector<HTMLInputElement>("input[name=zone]:checked"); if (zone) data.zone = zone.value;
+          const pay = form.querySelector<HTMLInputElement>("input[name=pay]:checked"); if (pay) data.pay = pay.value;
+          const inst = form.querySelector<HTMLSelectElement>("select[name=installments]"); if (inst) data.installments = Number(inst.value);
+        };
+        form.addEventListener("change", () => { read(); draw(); });
+        host.querySelector("[data-close]")!.addEventListener("click", close);
+        host.querySelector("[data-prev]")?.addEventListener("click", () => { read(); step -= 1; draw(); });
+        host.querySelector("[data-go]")!.addEventListener("click", () => {
+          read();
+          if (step === 0 && (!data.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))) return draw(text.required);
+          if (step < 2) { step += 1; return draw(); }
+          // Paid: stock drops, the order reaches the dashboard, the cart empties.
+          const amount = subtotal() + shipping();
+          const n = 1040 + orders.length;
+          for (const l of cart) { const p = products.find((x) => x.id === l.id)!; p.stock[`${l.color}-${l.size}`] = Math.max(0, p.stock[`${l.color}-${l.size}`] - l.qty); p.sold += l.qty; }
+          orders.unshift({ n, customer: data.name, items: cart.reduce((s, l) => s + l.qty, 0), total: amount, zone: text.zones.find((z: [string]) => z[0] === data.zone)[1], status: 0, isNew: true });
+          cart.length = 0;
+          host.replaceChildren(html(`<div class="demo-modal"><div role="dialog">
+            <button type="button" class="demo-close" data-close>×</button>
+            <div class="demo-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><div><strong>${esc(text.paid)}</strong><p>${esc(text.order)} #${n} · ${money(amount)}</p><p class="demo-muted">${esc(text.sent)}</p></div></div>
+            <ol class="track">${text.track.map((s: string, i: number) => `<li class="${i === 0 ? "on" : ""}">${esc(s)}</li>`).join("")}</ol>
+          </div></div>`));
+          host.querySelector("[data-close]")!.addEventListener("click", close);
+          renderAll();
+          $("[data-dot]").classList.add("on");
+          toast(root, text.newOrder);
+        });
+      };
+      draw();
+    };
+
+    root.addEventListener("click", (event) => {
+      const t = event.target as HTMLElement;
+      const cat = t.closest<HTMLElement>("[data-cat]"); if (cat) { category = cat.dataset.cat!; renderCats(); renderGrid(); }
+      const prod = t.closest<HTMLElement>("[data-product]"); if (prod) openProduct(prod.dataset.product!);
+      const inc = t.closest<HTMLElement>("[data-inc]"); if (inc) { cart[Number(inc.dataset.inc)].qty += 1; renderCart(); }
+      const dec = t.closest<HTMLElement>("[data-dec]"); if (dec) { const i = Number(dec.dataset.dec); cart[i].qty -= 1; if (!cart[i].qty) cart.splice(i, 1); renderCart(); }
+      if (t.closest("[data-checkout]")) openCheckout();
+      if (t.closest("[data-open-cart]")) $("[data-cart]").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (t.closest("[data-tab='admin']")) $("[data-dot]").classList.remove("on");
+    });
+    $<HTMLInputElement>("[data-search]").addEventListener("input", (e) => { query = (e.target as HTMLInputElement).value; renderGrid(); });
+    $<HTMLSelectElement>("[data-sort]").addEventListener("change", (e) => { sort = (e.target as HTMLSelectElement).value; renderGrid(); });
+
+    // ---------- Dashboard ----------
+    const renderAdmin = () => {
+      const sales = orders.reduce((s, o) => s + o.total, 0);
+      const low = products.filter((p) => Object.values(p.stock).some((n) => n > 0 && n <= 2) || total(p) === 0).length;
+      $("[data-kpis]").replaceChildren(html([[text.kpis.sales, money(sales)], [text.kpis.orders, String(orders.length)], [text.kpis.ticket, money(Math.round(sales / orders.length))], [text.kpis.low, String(low)]].map(([l, v]) => `<div class="demo-kpi"><small>${esc(l)}</small><strong>${esc(v)}</strong></div>`).join("")));
+      $("[data-orders]").replaceChildren(html(`<thead><tr><th>#</th><th>${esc(text.customer)}</th><th>${esc(text.items)}</th><th>${esc(text.total)}</th><th>${esc(text.status)}</th></tr></thead><tbody>${orders.map((o, i) => `<tr class="${o.isNew ? "new" : ""}"><td>${o.n}</td><td>${esc(o.customer)}<br/><small class="demo-muted">${esc(o.zone)}</small></td><td>${o.items}</td><td>${money(o.total)}</td><td><select data-order="${i}">${text.track.map((s: string, si: number) => `<option value="${si}" ${o.status === si ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></td></tr>`).join("")}</tbody>`));
+      const top = [...products].sort((a, b) => b.sold - a.sold).slice(0, 5);
+      const max = top[0].sold;
+      $("[data-top]").replaceChildren(html(top.map((p) => `<div class="bar"><span>${esc(p.name)}</span><i style="width:${(p.sold / max) * 100}%"></i><b>${p.sold}</b></div>`).join("")));
+      $("[data-stock]").replaceChildren(html(`<thead><tr><th>${esc(text.product)}</th><th>${esc(text.color)}</th>${SIZES.map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${products.flatMap((p) => p.colors.map((c) => `<tr><td>${esc(p.name)}</td><td><i class="sw" style="background:${HEX[c]}"></i>${esc(text.colors[c])}</td>${SIZES.map((s) => { const n = p.stock[`${c}-${s}`]; return `<td><span class="demo-badge ${n === 0 ? "bad" : n <= 2 ? "warn" : ""}">${n}</span></td>`; }).join("")}</tr>`)).join("")}</tbody>`));
+      orders.forEach((o) => (o.isNew = false));
+    };
+    root.addEventListener("change", (event) => {
+      const sel = (event.target as HTMLElement).closest<HTMLSelectElement>("[data-order]");
+      if (sel) orders[Number(sel.dataset.order)].status = Number(sel.value);
+    });
+    const renderAll = () => { renderGrid(); renderCart(); renderAdmin(); };
+
+    renderCats();
+    renderAll();
+    show("shop");
+  }
+</script>
+
+<style>
+  .shop, .admin { display: grid; gap: 0.9rem; }
+  .topbar { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+  .logo { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: -0.01em; }
+  .search { flex: 1; display: flex; align-items: center; gap: 0.5rem; max-width: 360px; margin-left: auto; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 999px; }
+  .search :global(svg) { width: 16px; height: 16px; color: var(--muted); }
+  .search input { border: 0; box-shadow: none; min-height: 38px; padding: 0; }
+  .cart-button { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .cart-button :global(svg) { width: 18px; height: 18px; }
+  .cart-button span { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--button); color: var(--primary-ink); font-size: 0.7rem; font-weight: 700; display: grid; place-items: center; }
+  [data-sort] { width: auto; min-height: 36px; padding: 0.3rem 0.6rem; font-size: 0.86rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+  .grid :global(.product) { position: relative; display: grid; gap: 0.25rem; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+  .grid :global(.product:hover .photo) { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .grid :global(.badges) { position: absolute; top: 8px; left: 8px; }
+  .grid :global(.price) { color: var(--ink-2); font-size: 0.9rem; }
+  .grid :global(.swatches) { display: flex; gap: 4px; }
+  .grid :global(.swatches i) { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line-strong); }
+  :global(.store .photo) { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--tint) 22%, #ffffff), color-mix(in srgb, var(--tint) 40%, #f0eef0)); overflow: hidden; transition: transform 250ms var(--ease), box-shadow 250ms var(--ease); }
+  :global(.store .photo.big) { aspect-ratio: 4 / 5; }
+  /* A simple garment silhouette, tinted with the chosen colour. */
+  :global(.store .garment) { position: absolute; inset: 18% 22% 14%; background: var(--tint); border-radius: 18% 18% 8% 8%; box-shadow: inset 0 -12px 18px rgb(0 0 0 / 12%); }
+  :global(.store .garment::before), :global(.store .garment::after) { content: ""; position: absolute; top: 4%; width: 34%; height: 46%; background: var(--tint); border-radius: 30%; }
+  :global(.store .garment::before) { left: -26%; transform: rotate(18deg); }
+  :global(.store .garment::after) { right: -26%; transform: rotate(-18deg); }
+  :global(.store .g-pants) { inset: 12% 30% 8%; border-radius: 10% 10% 4% 4%; }
+  :global(.store .g-pants::before), :global(.store .g-pants::after) { display: none; }
+  :global(.store .g-jackets) { border-radius: 14% 14% 6% 6%; }
+  .cart { position: sticky; top: 96px; }
+  :global(.store .lines) { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.6rem; }
+  :global(.store .lines li) { display: grid; grid-template-columns: 44px 1fr auto; gap: 0.6rem; align-items: center; }
+  :global(.store .lines .photo) { aspect-ratio: 1; border-radius: 8px; }
+  :global(.store .lines strong) { display: block; font-size: 0.86rem; }
+  :global(.store .lines small) { color: var(--muted); font-size: 0.78rem; }
+  :global(.store .qty) { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem; font-size: 0.82rem; }
+  :global(.store .qty button) { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; line-height: 1; }
+  :global(.store .free) { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  :global(.store .free span) { display: block; height: 100%; background: var(--brand); transition: width 400ms var(--ease); }
+  :global(.store .free-note) { margin: 0.35rem 0 0.6rem; font-size: 0.8rem; color: var(--muted); }
+  :global(.store .row) { display: flex; justify-content: space-between; margin: 0.3rem 0; }
+  :global(.store .row.total) { padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 1.05rem; }
+  :global(.store .cart .btn) { width: 100%; margin-top: 0.5rem; }
+  :global(.store .pd) { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1.25rem; }
+  :global(.store .pd h3) { margin: 0; font-size: 1.3rem; }
+  :global(.store .price.big) { font-size: 1.2rem; font-weight: 700; margin: 0.25rem 0 0.75rem; }
+  :global(.store .swatch) { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; padding: 0; }
+  :global(.store .swatch.on) { box-shadow: 0 0 0 2px var(--primary); }
+  :global(.store .pd .add) { width: 100%; margin-top: 1rem; }
+  :global(.store .pd .demo-title) { margin-top: 0.9rem; }
+  :global(.store .option) { display: grid; grid-template-columns: auto 1fr auto; gap: 0.7rem; align-items: center; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 0.5rem; cursor: pointer; }
+  :global(.store .option:has(input:checked)) { border-color: var(--primary); background: var(--brand-soft); }
+  :global(.store .option small) { display: block; color: var(--muted); font-size: 0.8rem; }
+  :global(.store .co) { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+  :global(.store .err) { color: var(--error); font-size: 0.86rem; margin: 0.4rem 0 0; }
+  :global(.store .track) { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; gap: 0.35rem; }
+  :global(.store .track li) { flex: 1; text-align: center; font-size: 0.78rem; font-weight: 650; color: var(--muted); padding-top: 0.6rem; border-top: 3px solid var(--line); }
+  :global(.store .track li.on) { color: var(--primary); border-color: var(--brand); }
+  :global(.store .bars) { display: grid; gap: 0.5rem; }
+  :global(.store .bar) { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 0.5rem; align-items: center; font-size: 0.84rem; }
+  :global(.store .bar i) { display: block; height: 8px; border-radius: 8px; background: var(--brand); }
+  :global(.store .sw) { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-strong); margin-right: 0.35rem; vertical-align: -1px; }
+  @media (max-width: 860px) { .cart { position: static; } :global(.store .pd) { grid-template-columns: minmax(0, 1fr); } :global(.store .pd .photo.big) { max-width: 240px; } }
+</style>

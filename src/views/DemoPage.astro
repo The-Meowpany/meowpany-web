@@ -1,0 +1,96 @@
+---
+// A live demo: a small app that runs entirely in the browser with made-up data, framed as a
+// browser window and clearly labelled. Nothing is charged, booked or sent.
+import Base from "../layouts/Base.astro";
+import "../styles/demo.css";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import DemoClinic from "../components/demos/DemoClinic.astro";
+import DemoStore from "../components/demos/DemoStore.astro";
+import DemoRestaurant from "../components/demos/DemoRestaurant.astro";
+import { type Lang } from "../i18n";
+import { industries, industryPath, type DemoKey } from "../industries";
+import { withBase } from "../lib/url";
+
+interface Props { lang: Lang; demo: DemoKey }
+const { lang, demo } = Astro.props;
+const industry = industries.find((item) => item.demo === demo)!;
+const copy = {
+  es: {
+    titles: { clinica: "Demostración: turnos para una clínica", tienda: "Demostración: tienda de ropa", restaurante: "Demostración: pedidos para un restaurante" },
+    leads: {
+      clinica: "Reserve un turno como lo haría un paciente y vea cómo aparece en la agenda del consultorio.",
+      tienda: "Elija talle y color, arme el carrito y complete una compra como lo haría un cliente.",
+      restaurante: "Arme un pedido como un cliente y siga su estado como lo vería la cocina.",
+    },
+    banner: "Demostración con datos ficticios: no se cobra, no se reserva y no se envía nada.",
+    domain: { clinica: "turnos.suclinica.uy", tienda: "tienda.sumarca.uy", restaurante: "pedidos.sulocal.uy" },
+    note: "Así de concreta es la primera versión que le mostramos en 72 horas, pero con su marca, sus servicios y sus reglas.",
+    back: "Volver a la solución", reset: "Reiniciar la demostración",
+    ctaTitle: "¿Lo quiere con su marca?", ctaText: "En 72 horas le mostramos una primera versión hecha para su negocio, sin costo.",
+  },
+  en: {
+    titles: { clinica: "Demo: clinic booking", tienda: "Demo: clothing store", restaurante: "Demo: restaurant ordering" },
+    leads: {
+      clinica: "Book an appointment as a patient would and watch it appear on the practice's calendar.",
+      tienda: "Pick a size and colour, fill the cart and complete a purchase as a customer would.",
+      restaurante: "Place an order as a customer and follow it as the kitchen would see it.",
+    },
+    banner: "Demo with made-up data: nothing is charged, booked or sent.",
+    domain: { clinica: "booking.yourclinic.com", tienda: "shop.yourbrand.com", restaurante: "order.yourplace.com" },
+    note: "This is how concrete the first version we show you within 72 hours is, but with your brand, your services and your rules.",
+    back: "Back to the solution", reset: "Restart the demo",
+    ctaTitle: "Want it with your brand?", ctaText: "Within 72 hours we show you a first version made for your business, at no cost.",
+  },
+}[lang];
+const back = withBase(industryPath(lang, industry.slug[lang]));
+---
+<Base lang={lang} title={copy.titles[demo]} description={copy.leads[demo]} whatsapp={industry[lang].whatsapp}>
+  <header class="page-head">
+    <div class="wrap">
+      <h1>{copy.titles[demo]}</h1>
+      <p class="lead">{copy.leads[demo]}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="window reveal">
+        <div class="chrome">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="address"><Icon name="lock" />{copy.domain[demo]}</span>
+          <button type="button" class="reset" data-reset title={copy.reset} aria-label={copy.reset}><Icon name="rotate-ccw" /></button>
+        </div>
+        <p class="banner"><Icon name="info" />{copy.banner}</p>
+        <div class="app">
+          {demo === "clinica" && <DemoClinic lang={lang} />}
+          {demo === "tienda" && <DemoStore lang={lang} />}
+          {demo === "restaurante" && <DemoRestaurant lang={lang} />}
+        </div>
+      </div>
+      <p class="note">{copy.note}</p>
+      <p class="back"><a href={back}><Icon name="arrow-left" />{copy.back}</a></p>
+    </div>
+  </section>
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+<script>
+  document.querySelector("[data-reset]")?.addEventListener("click", () => location.reload());
+</script>
+<style>
+  .window { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--bg); box-shadow: 0 30px 60px -30px rgb(43 40 45 / 30%), var(--shadow-sm); }
+  .chrome { display: flex; align-items: center; gap: 0.9rem; padding: 0.65rem 0.9rem; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .dots { display: flex; gap: 0.35rem; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); }
+  .address { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; max-width: 420px; margin: 0 auto; padding: 0.3rem 0.8rem; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: 0.82rem; }
+  .address :global(svg) { width: 12px; height: 12px; }
+  .reset { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+  .reset:hover { color: var(--primary); border-color: var(--brand-line); }
+  .reset :global(svg) { width: 15px; height: 15px; }
+  .banner { display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin: 0; padding: 0.5rem 1rem; background: var(--brand-soft); color: var(--primary); font-size: 0.85rem; font-weight: 600; text-align: center; }
+  .banner :global(svg) { width: 15px; height: 15px; flex: none; }
+  .app { padding: clamp(1rem, 3vw, 2rem); }
+  .note { text-align: center; color: var(--ink-2); max-width: 46rem; margin: 2rem auto 0; }
+  .back { text-align: center; margin: 1rem 0 0; }
+  .back a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; text-decoration: none; }
+  .back :global(svg) { width: 16px; height: 16px; }
+</style>

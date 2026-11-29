@@ -1,0 +1,126 @@
+---
+// One quiet card in a corner, never a pop-up. It picks the single most useful next step for the
+// visitor, in this order:
+//   1. a returning visitor with a recent diagnosis is offered the call it recommended;
+//   2. a quote request left half done can be resumed;
+//   3. a first-time reader halfway down a page is offered the free guide (Spanish) or the diagnosis.
+// It reads only what this device stored (src/lib/memory.ts), shows at most once per visit, and a
+// dismissal is respected for days.
+import Icon from "./Icon.astro";
+import { path, type Lang } from "../i18n";
+import { withBase, withoutBase } from "../lib/url";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    close: "Cerrar",
+    needs: { website: "un sitio web institucional", store: "una tienda en línea", custom: "software a medida", support: "un plan de soporte", hours: "sumar desarrolladores a su equipo" },
+    resumeTitle: "Su diagnóstico recomendó {need}", resumeText: "¿Lo conversamos? En 30 minutos vemos qué incluiría su primera versión.", resumeCta: "Agendar llamada",
+    draftTitle: "Tiene una cotización sin terminar", draftText: "Guardamos sus respuestas en este dispositivo para que no empiece de cero.", draftCta: "Retomar la cotización",
+    leadTitle: "Guía gratis: cómo vender en línea en Uruguay", leadText: "Cobros, envíos, facturación electrónica y lo que pide la ley, paso a paso.", leadCta: "Descargar la guía",
+  },
+  en: {
+    close: "Dismiss",
+    needs: { website: "a business website", store: "an online store", custom: "custom software", support: "a support plan", hours: "adding developers to your team" },
+    resumeTitle: "Your diagnosis recommended {need}", resumeText: "Shall we talk it through? In 30 minutes we can see what your first version would include.", resumeCta: "Book a call",
+    draftTitle: "You have an unfinished quote request", draftText: "We kept your answers on this device so you don't start from scratch.", draftCta: "Resume the quote",
+    leadTitle: "Not sure where to start?", leadText: "Five questions, two minutes, and a concrete recommendation for your business.", leadCta: "Take the diagnosis",
+  },
+}[lang];
+const here = withoutBase(Astro.url.pathname);
+// Tool and form pages are already the next step.
+const quiet = (["book", "quote", "diagnosis", "estimate", "audit", "roi"] as const).some((key) => withoutBase(path(key, lang)) === here) || here.startsWith("/guia/");
+const links = {
+  resume: `${path("book", lang)}?for=prototype`,
+  draft: path("quote", lang),
+  lead: lang === "es" ? withBase("/guia/") : path("diagnosis", lang),
+};
+---
+{!quiet && (
+  <aside class="nudge" data-nudge data-text={JSON.stringify(copy)} data-links={JSON.stringify(links)} hidden>
+    <span class="icon"><Icon name="sparkles" /></span>
+    <div class="body">
+      <strong data-title></strong>
+      <p data-text></p>
+      <a class="go" data-go><span data-cta></span><Icon name="arrow-right" /></a>
+    </div>
+    <button type="button" class="close" data-close aria-label={copy.close}><Icon name="x" /></button>
+  </aside>
+)}
+<script>
+  import { isFresh, recall, remember } from "../lib/memory";
+
+  const card = document.querySelector<HTMLElement>("[data-nudge]");
+  const seen = (() => { try { return sessionStorage.getItem("mp:nudged"); } catch { return null; } })();
+  if (card && !seen) {
+    const text = JSON.parse(card.dataset.text!);
+    const links = JSON.parse(card.dataset.links!);
+    const nudges = recall("nudges") ?? {};
+    const quietFor = (kind: string, days: number) => isFresh(nudges[kind], days);
+    const diagnosis = recall("diagnosis");
+    const draft = recall("quoteDraft");
+
+    let kind: "resume" | "draft" | "lead" | null = null;
+    if (diagnosis && isFresh(diagnosis.at, 30) && !quietFor("resume", 3)) kind = "resume";
+    else if (draft && isFresh(draft.at, 30) && !quietFor("draft", 3)) kind = "draft";
+    else if (!recall("guide") && !quietFor("lead", 14)) kind = "lead";
+
+    const mark = () => {
+      remember("nudges", { ...nudges, [kind!]: Date.now() });
+      try { sessionStorage.setItem("mp:nudged", "1"); } catch { /* fine without */ }
+    };
+    const show = () => {
+      if (!kind || !card.hidden) return;
+      card.querySelector("[data-title]")!.textContent = text[`${kind}Title`].replace("{need}", text.needs[diagnosis?.need ?? ""] ?? "");
+      card.querySelector("[data-text]")!.textContent = text[`${kind}Text`];
+      card.querySelector("[data-cta]")!.textContent = text[`${kind}Cta`];
+      card.querySelector<HTMLAnchorElement>("[data-go]")!.href = links[kind];
+      card.hidden = false;
+      try { sessionStorage.setItem("mp:nudged", "1"); } catch { /* fine without */ }
+    };
+    card.querySelector("[data-close]")?.addEventListener("click", () => { mark(); card.hidden = true; });
+    card.querySelector("[data-go]")?.addEventListener("click", mark);
+
+    if (kind === "resume" || kind === "draft") {
+      // Returning visitors see it after a short pause.
+      setTimeout(show, 2500);
+    } else if (kind === "lead") {
+      // New readers only once they are halfway down the page, i.e. actually reading.
+      const onScroll = () => {
+        const depth = (scrollY + innerHeight) / document.documentElement.scrollHeight;
+        if (depth > 0.55) { show(); removeEventListener("scroll", onScroll); }
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+    }
+  }
+</script>
+<style>
+  .nudge {
+    position: fixed; left: clamp(1rem, 3vw, 1.75rem); bottom: calc(clamp(1rem, 3vw, 1.75rem) + env(safe-area-inset-bottom)); z-index: 44;
+    width: min(360px, calc(100vw - 2rem)); display: grid; grid-template-columns: auto 1fr auto; gap: 0.85rem; align-items: start;
+    padding: 1rem 0.85rem 1rem 1rem; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--bg); box-shadow: var(--shadow-lg);
+    animation: nudge-in 450ms var(--ease) both;
+  }
+  .nudge[hidden] { display: none; }
+  .icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--primary); }
+  .icon :global(svg) { width: 18px; height: 18px; }
+  .body strong { display: block; font-size: 0.95rem; line-height: 1.3; }
+  .body p { margin: 0.3rem 0 0.6rem; font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+  .go { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 650; font-size: 0.9rem; text-decoration: none; }
+  .go :global(svg) { width: 15px; height: 15px; transition: transform 200ms var(--ease); }
+  .go:hover :global(svg) { transform: translateX(3px); }
+  .close { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+  .close:hover { background: var(--soft); color: var(--ink); }
+  .close :global(svg) { width: 15px; height: 15px; }
+  /* On phones it sits above the sticky call-to-action bar. */
+  @media (max-width: 720px) {
+    :global(.has-sticky) .nudge { bottom: calc(78px + env(safe-area-inset-bottom)); }
+    /* Leaves room on the right for the WhatsApp button. */
+    .nudge { left: 1rem; width: min(360px, calc(100vw - 6.5rem)); }
+  }
+  @keyframes nudge-in { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) { .nudge { animation-name: nudge-fade; } }
+  @keyframes nudge-fade { from { opacity: 0; } }
+  @media print { .nudge { display: none !important; } }
+</style>
