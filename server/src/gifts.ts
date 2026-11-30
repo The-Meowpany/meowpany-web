@@ -35,10 +35,19 @@ export function earned(gift: Pick<Gift, "at" | "event_id" | "needed">, certifica
 
 export async function listGifts(env: Env, tokens: string[], now: number) {
   const certificates = await held(env, tokens, now);
-  if (!certificates.length) return [];
+  if (!certificates.length) return { gifts: [], badges: [], organizer: "", special: null };
+  const { results: events } = await env.DB.prepare(`SELECT e.id, e.title_es, e.title_en, e.theme, e.icon, e.starts_at, e.time_zone, o.name FROM events e
+    JOIN organizers o ON o.id = e.organizer_id WHERE e.organizer_id = ? AND e.starts_at + e.retention_days * 86400000 > ? ORDER BY e.starts_at`)
+    .bind(certificates[0].organizer_id, now).all<{ id: number; title_es: string; title_en: string; theme: string; icon: string; starts_at: number; time_zone: string; name: string }>();
+  // Every event gives its badge; having been to all of them gives the special one.
+  const badges = events.map((event) => ({
+    title: { es: event.title_es, en: event.title_en }, theme: event.theme, icon: event.icon, startsAt: event.starts_at, timeZone: event.time_zone,
+    earned: certificates.some((c) => c.event_id === event.id),
+  }));
+  const have = new Set(certificates.filter((c) => c.status === "verified").map((c) => c.event_id)).size;
   const { results } = await env.DB.prepare(`SELECT ${COLUMNS} FROM gifts g WHERE g.organizer_id = ? ORDER BY g.id`).bind(certificates[0].organizer_id).all<Gift>();
   // Another event's gifts stay out, unless they are part of the set, where what is missing is shown.
-  return results.filter((gift) => gift.collectible || gift.event_id === null || certificates.some((c) => c.event_id === gift.event_id)).map((gift) => {
+  const gifts = results.filter((gift) => gift.collectible || gift.event_id === null || certificates.some((c) => c.event_id === gift.event_id)).map((gift) => {
     const got = earned(gift, certificates);
     return {
       id: gift.id, kind: gift.kind, title: { es: gift.title_es, en: gift.title_en }, author: gift.author, license: gift.license,
@@ -46,6 +55,7 @@ export async function listGifts(env: Env, tokens: string[], now: number) {
       ...(got ? { url: gift.url, file: gift.file } : {}),
     };
   });
+  return { gifts, badges, organizer: events[0]?.name ?? "", special: events.length > 1 ? { have, total: events.length } : null };
 }
 
 export async function readGift(env: Env, tokens: string[], id: number, now: number): Promise<Response | null> {

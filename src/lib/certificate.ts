@@ -1,5 +1,6 @@
 // Shows a certificate in its card (src/components/CertificateCard.astro).
 import qrcode from "qrcode-generator";
+import { imagePdf } from "./pdf.ts";
 import type { WorkshopCopy } from "../workshops.ts";
 import { ApiError, errorText, formatDate, formatLength, groupCode, request, type Certificate } from "./workshops.ts";
 
@@ -7,7 +8,7 @@ export type Cell = [label: string, value: string];
 export type Sheet = {
   heading: string; given: string; name: string; took: string; title: string; status: string; statusText: string;
   cells: Cell[]; code: string; scan: string; mark: string; verifyUrl: string; qr: boolean[][];
-  logos: string[];
+  logos: string[]; theme: string; icon: string; kind: string; organizer: string;
 };
 
 export function qrMatrix(text: string): boolean[][] {
@@ -35,11 +36,8 @@ export function sheetOf(cert: Certificate, text: WorkshopCopy, lang: "es" | "en"
     mark: cert.status === "provisional" ? copy.draftMark : cert.status === "observed" ? text.status.observed.toUpperCase() : "",
     verifyUrl, qr: qrMatrix(verifyUrl),
     logos: [event.organizer.logo, event.organizer.sponsorLogo].filter((logo): logo is string => Boolean(logo)),
+    theme: event.theme, icon: event.icon, kind: text.kind[event.kind], organizer: event.organizer.name,
   };
-}
-
-function qrPath(matrix: boolean[][]): string {
-  return matrix.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 }
 
 export function showCertificate(root: HTMLElement, cert: Certificate, token: string) {
@@ -48,7 +46,7 @@ export function showCertificate(root: HTMLElement, cert: Certificate, token: str
   const language = lang === "en" ? "en" : "es";
   const at = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
   const verifyPage = new URL(verify, location.href).href;
-  const draw = (current: Certificate) => {
+  const write = (current: Certificate) => {
     const sheet = sheetOf(current, text, language, verifyPage);
     root.dataset.status = current.status;
     at("name").textContent = sheet.name;
@@ -56,24 +54,22 @@ export function showCertificate(root: HTMLElement, cert: Certificate, token: str
     at("title").textContent = sheet.title;
     at("status-label").textContent = sheet.status;
     at("status-text").textContent = sheet.statusText;
-    at("code").textContent = sheet.code;
-    at("cells").replaceChildren(...sheet.cells.map(([label, value]) => {
+    at("cells").replaceChildren(...[...sheet.cells, [text.certificate.code, sheet.code] as Cell].map(([label, value]) => {
       const cell = document.createElement("div");
-      const term = document.createElement("dt");
-      const detail = document.createElement("dd");
-      term.textContent = label;
-      detail.textContent = value;
-      cell.append(term, detail);
+      cell.append(Object.assign(document.createElement("dt"), { textContent: label }), Object.assign(document.createElement("dd"), { textContent: value }));
       return cell;
     }));
-    at("logos").replaceChildren(...sheet.logos.map((src) => Object.assign(new Image(), { src, alt: "" })));
-    const svg = at("qr") as unknown as SVGElement;
-    svg.setAttribute("viewBox", `-2 -2 ${sheet.qr.length + 4} ${sheet.qr.length + 4}`);
-    svg.querySelector("path")!.setAttribute("d", qrPath(sheet.qr));
     at("pdf").hidden = current.status === "void";
     return sheet;
   };
-  draw(cert);
+  const draw = async (sheet: Sheet, pixels: number) => (await import("./art/certificate.ts")).drawCertificate(sheet, pixels);
+  const show = (current: Certificate) => {
+    const sheet = write(current);
+    // The text is already there; the drawing joins it when it is ready.
+    draw(sheet, 1754).then((canvas) => at("art").replaceChildren(canvas)).catch(() => { at("art").hidden = true; });
+    return sheet;
+  };
+  show(cert);
   root.hidden = false;
   import("./gifts.ts").then(({ showGifts }) => showGifts(root, token)).catch(() => {});
 
@@ -88,16 +84,22 @@ export function showCertificate(root: HTMLElement, cert: Certificate, token: str
     }
   };
   const button = at("pdf") as HTMLButtonElement;
+  let shown = cert.status;
   button.onclick = async () => {
     button.disabled = true;
     note.textContent = text.certificate.pdfMaking;
     try {
       // The status is asked again: one voided a minute ago must not be downloaded as valid.
       const current = await request<Certificate>(api, "/certificate", { headers: { Authorization: `Bearer ${token}` } });
-      const sheet = draw(current);
+      const sheet = current.status === shown ? write(current) : show(current);
+      shown = current.status;
       if (current.status === "void") { note.textContent = sheet.statusText; return; }
-      const { certificatePdf } = await import("./certificatePdf.ts");
-      const url = URL.createObjectURL(await certificatePdf(sheet, language));
+      const canvas = await draw(sheet, 2339);
+      const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      if (!jpeg) throw new Error("The page could not be drawn");
+      const lines = [sheet.heading, sheet.given, sheet.name, sheet.took, sheet.title, ...sheet.cells.map(([label, value]) => `${label}: ${value}`), sheet.status, sheet.statusText, sheet.code, sheet.verifyUrl];
+      const pdf = imagePdf(new Uint8Array(await jpeg.arrayBuffer()), canvas, lines, `${sheet.heading}: ${sheet.title}`, language);
+      const url = URL.createObjectURL(pdf);
       Object.assign(document.createElement("a"), { href: url, download: `${language === "es" ? "certificado" : "certificate"}-${current.publicCode}.pdf` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       note.textContent = "";

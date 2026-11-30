@@ -65,7 +65,7 @@ const es = {
   },
   gifts: {
     title: "Sus regalos", lead: "Son un agradecimiento por participar. Son opcionales y no cambian su certificado.",
-    set: "Colección", progress: "Tiene {got} de {total}.", download: "Descargar", open: "Abrir", locked: "Falta",
+    set: "Insignias", progress: "Tiene {got} de {total}", special: "Colección completa", specialWon: "Participó de todos los encuentros.", download: "Descargar", open: "Abrir", locked: "Falta",
     downloading: "Descargando...", failed: "No se pudo descargar. Intente de nuevo.",
     credit: "Autoría: {author} · Licencia: {license}", onClaim: "Se recibe al registrarse en ese evento.", onVerified: "Se recibe cuando se verifica su asistencia.", needs: "Se recibe con {n} asistencias verificadas.",
     github: "GitHub pide tener 13 años o más para crear una cuenta. Mirar el repositorio no la necesita.",
@@ -140,7 +140,7 @@ const en: typeof es = {
   },
   gifts: {
     title: "Your gifts", lead: "A thank-you for taking part. They are optional and don't change your certificate.",
-    set: "Collection", progress: "You have {got} of {total}.", download: "Download", open: "Open", locked: "Missing",
+    set: "Badges", progress: "You have {got} of {total}", special: "Full collection", specialWon: "You took part in every event.", download: "Download", open: "Open", locked: "Missing",
     downloading: "Downloading...", failed: "It couldn't be downloaded. Please try again.",
     credit: "By {author} · License: {license}", onClaim: "You get it by registering at that event.", onVerified: "You get it when your attendance is verified.", needs: "You get it with {n} verified attendances.",
     github: "GitHub asks you to be 13 or older to create an account. You don't need one to look at the repository.",

@@ -21,12 +21,12 @@ export interface Env {
 type EventRow = {
   event_id: number; code: string; kind: string; title_es: string; title_en: string; place: string; starts_at: number;
   minutes: number; time_zone: string; capacity: number; opens_at: number; closes_at: number; retention_days: number;
-  organizer: string; logo: string | null; contact: string; sponsor: string | null; sponsor_logo: string | null;
+  theme: string; icon: string; organizer: string; logo: string | null; contact: string; sponsor: string | null; sponsor_logo: string | null;
 };
 type CertificateRow = EventRow & { name: string; number: number; status: Status; public_code: string };
 
 const EVENT = `e.id AS event_id, e.code, e.kind, e.title_es, e.title_en, e.place, e.starts_at, e.minutes, e.time_zone,
-  e.capacity, e.opens_at, e.closes_at, e.retention_days, o.name AS organizer, o.logo, o.contact, o.sponsor, o.sponsor_logo`;
+  e.capacity, e.opens_at, e.closes_at, e.retention_days, e.theme, e.icon, o.name AS organizer, o.logo, o.contact, o.sponsor, o.sponsor_logo`;
 const CERTIFICATE = `SELECT r.name, r.number, r.status, r.public_code, ${EVENT} FROM registrations r
   JOIN events e ON e.id = r.event_id JOIN organizers o ON o.id = e.organizer_id`;
 const NOT_EXPIRED = "e.starts_at + e.retention_days * 86400000 > ?";
@@ -36,7 +36,7 @@ const fail = (error: string, status: number, extra: object = {}) => Response.jso
 const describe = (event: EventRow) => ({
   code: event.code, kind: event.kind, title: { es: event.title_es, en: event.title_en }, place: event.place,
   startsAt: event.starts_at, minutes: event.minutes, timeZone: event.time_zone, opensAt: event.opens_at,
-  closesAt: event.closes_at, deletedAt: expiryOf(event),
+  closesAt: event.closes_at, deletedAt: expiryOf(event), theme: event.theme, icon: event.icon,
   organizer: { name: event.organizer, logo: event.logo, contact: event.contact, sponsor: event.sponsor, sponsorLogo: event.sponsor_logo },
 });
 const certificate = (row: CertificateRow) => ({
@@ -124,7 +124,7 @@ async function gifts(env: Env, request: Request, id: string, ip: string, now: nu
   const { tokens } = data;
   if (!Array.isArray(tokens) || !tokens.length || tokens.length > 30 || !tokens.every(isToken)) return fail("validation", 400);
   if (!(await allow(env, "gifts", ip, now))) return fail("too_many_requests", 429);
-  if (!id) return Response.json({ gifts: await listGifts(env, tokens, now) });
+  if (!id) return Response.json(await listGifts(env, tokens, now));
   return (await readGift(env, tokens, Number(id), now)) ?? fail("not_found", 404);
 }
 

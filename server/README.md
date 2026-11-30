@@ -8,6 +8,18 @@ It is made for the **Workers Free** plan. On that plan, going over a daily limit
 until 00:00 UTC; nothing is charged. Never subscribe the account to Workers Paid for this, and do not
 enable R2: the gifts' files are static assets of the Worker.
 
+## The manager
+
+Double-click `manager.cmd` (or run `npm run admin`). It opens a page that only this computer can reach, to
+create and edit events, show their QR code, compare the attendance list, confirm or void certificates and
+add gifts. Saving publishes at once. It uses the Cloudflare session of whoever runs it and asks to sign in
+when there is none. `npm run admin -- --local` works on the local data instead.
+
+Each event gives its own badge, drawn from its color and emblem (`src/lib/art` in the site). The files of
+other gifts only live on the computer that added them and on the server; add them from the same one.
+
+The rest of this page is what the manager does underneath.
+
 ## Local
 
 ```sh

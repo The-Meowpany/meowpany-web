@@ -43,6 +43,19 @@ test("the set shows what is missing without giving it away", async () => {
   for (const g of missing) assert.ok(!("file" in g) && !("url" in g));
 });
 
+test("each event gives its badge and all of them, verified, give the special one", async () => {
+  const { post, db, app } = withGifts();
+  const [a, b] = [person(), person({ code: "CCCCCCCC" })];
+  await post(a);
+  const first = (await ask(app, [a.token])).body;
+  assert.deepEqual(first.badges.map((x: any) => x.earned), [true, false]);
+  assert.deepEqual(first.special, { have: 0, total: 2 });
+  await post(b);
+  db.exec("UPDATE registrations SET status = 'verified'");
+  const both = (await ask(app, [a.token, b.token])).body;
+  assert.deepEqual([both.badges.every((x: any) => x.earned), both.special], [true, { have: 2, total: 2 }]);
+});
+
 test("someone else's certificate does not add up, and a void one earns nothing", async () => {
   const { post, db, earned } = withGifts();
   const a = person();

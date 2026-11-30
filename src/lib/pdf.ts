@@ -1,6 +1,6 @@
-// A one-page A4 PDF holding a full-page JPEG, with its text underneath so it can be selected and read
+// A one-page A4 landscape PDF holding a full-page JPEG, with its text underneath so it can be selected and read
 // aloud. Written by hand because a PDF library would weigh more than the rest of the page.
-export const A4 = { width: 595.28, height: 841.89 };
+export const A4 = { width: 841.89, height: 595.28 };
 
 /** Text as a PDF string in the standard encoding; what that encoding lacks becomes a question mark. */
 export function pdfText(text: string): string {
@@ -15,7 +15,7 @@ export function pdfText(text: string): string {
 const pdfTitle = (text: string) => `<feff${[...Array(text.length).keys()].map((i) => text.charCodeAt(i).toString(16).padStart(4, "0")).join("")}>`;
 
 export function imagePdf(jpeg: Uint8Array<ArrayBuffer>, size: { width: number; height: number }, lines: string[], title: string, lang: string): Blob {
-  const hidden = lines.map((line, i) => `BT 3 Tr /F1 12 Tf 60 ${780 - i * 22} Td ${pdfText(line)} Tj ET`).join("\n");
+  const hidden = lines.map((line, i) => `BT 3 Tr /F1 12 Tf 60 ${550 - i * 22} Td ${pdfText(line)} Tj ET`).join("\n");
   const content = `q ${A4.width} 0 0 ${A4.height} 0 0 cm /Im1 Do Q\n${hidden}`;
   const objects: (string | [string, Uint8Array<ArrayBuffer>])[] = [
     `<< /Type /Catalog /Pages 2 0 R /Lang (${lang}) /ViewerPreferences << /DisplayDocTitle true >> >>`,

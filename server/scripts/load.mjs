@@ -47,6 +47,7 @@ export function statements(data, readLogo, code = () => randomCode(8), publish =
       title_es: event.title.es, title_en: event.title.en, place: event.place, starts_at: starts, minutes: event.minutes,
       time_zone: event.timeZone ?? "America/Montevideo", capacity: event.capacity, opens_at: opens,
       closes_at: opens + (event.windowMinutes ?? 180) * 60_000, retention_days: event.retentionDays,
+      theme: event.theme ?? "rose", icon: event.icon ?? "box",
     }, ["organizer_id", "slug"], ["code"]));
   }
   for (const gift of data.gifts ?? []) {

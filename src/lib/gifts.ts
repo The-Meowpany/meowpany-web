@@ -1,12 +1,14 @@
 // The gifts below a certificate. They load after it and never hold it back. A phone can remember its
 // certificates, only if its owner asks, so that gifts for several events add up without accounts.
 import type { WorkshopCopy } from "../workshops.ts";
-import { errorText, fill, request } from "./workshops.ts";
+import { errorText, fill, formatDate, request } from "./workshops.ts";
 
 type Gift = {
   id: number; kind: keyof WorkshopCopy["gifts"]["kind"]; title: { es: string; en: string }; author: string; license: string;
   at: "claim" | "verified" | "events"; needed: number; collectible: boolean; earned: boolean; url?: string | null; file?: string | null;
 };
+type Badge = { title: { es: string; en: string }; theme: string; icon: string; startsAt: number; timeZone: string; earned: boolean };
+type Answer = { gifts: Gift[]; badges: Badge[]; organizer: string; special: { have: number; total: number } | null };
 const KEY = "mp:certificates";
 const MAX = 30;
 
@@ -38,7 +40,7 @@ export async function showGifts(card: HTMLElement, token: string) {
   const text = JSON.parse(card.dataset.text!) as WorkshopCopy;
   const copy = text.gifts;
   const list = root.querySelector<HTMLElement>("[data-gift-list]")!;
-  const set = root.querySelector<HTMLElement>("[data-gift-set]")!;
+  const badges = root.querySelector<HTMLElement>("[data-badges]")!;
   const status = root.querySelector<HTMLElement>("[data-gift-status]")!;
   const keep = root.querySelector<HTMLInputElement>("[data-remember]")!;
   const ask = (path: string) => [path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tokens: tokensFor(token) }) }] as const;
@@ -86,17 +88,39 @@ export async function showGifts(card: HTMLElement, token: string) {
     return row;
   }
 
+  async function badgeItem(title: string, note: string, theme: string, icon: string, organizer: string, won: boolean, special = false) {
+    const { badgeCanvas } = await import("./art/badge.ts");
+    const badge = { title, organizer, theme, icon, locked: !won, special };
+    const row = element("li", `badge-item${won ? " won" : ""}`, "");
+    const art = await badgeCanvas(badge, 480);
+    art.setAttribute("aria-hidden", "true");
+    row.append(art, element("p", "badge-name", title), element("p", "badge-note", note));
+    if (won) {
+      const button = element("button", "", copy.download);
+      button.type = "button";
+      button.setAttribute("aria-label", `${copy.download}: ${title}`);
+      button.onclick = async () => {
+        const png = await new Promise<Blob | null>(async (resolve) => (await badgeCanvas(badge, 1024)).toBlob(resolve, "image/png"));
+        if (!png) { status.textContent = copy.failed; return; }
+        const url = URL.createObjectURL(png);
+        Object.assign(document.createElement("a"), { href: url, download: `${title}.png` }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      };
+      row.append(button);
+    }
+    return row;
+  }
+
   async function load() {
     try {
-      const { gifts } = await request<{ gifts: Gift[] }>(api, ...ask("/gifts"));
-      const collection = gifts.filter((gift) => gift.collectible);
-      const rest = gifts.filter((gift) => !gift.collectible);
-      root.hidden = !gifts.length;
-      list.replaceChildren(...rest.map(item));
-      list.hidden = !rest.length;
-      set.hidden = !collection.length;
-      set.querySelector("[data-gift-progress]")!.textContent = fill(copy.progress, { got: collection.filter((gift) => gift.earned).length, total: collection.length });
-      set.querySelector("ul")!.replaceChildren(...collection.map(item));
+      const { gifts, badges: earned, organizer, special } = await request<Answer>(api, ...ask("/gifts"));
+      root.hidden = !gifts.length && !earned.length;
+      root.querySelector<HTMLElement>("[data-gift-box]")!.hidden = !gifts.length;
+      list.replaceChildren(...gifts.map(item));
+      root.querySelector("[data-gift-progress]")!.textContent = fill(copy.progress, { got: earned.filter((badge) => badge.earned).length, total: earned.length });
+      const items = earned.map((badge) => badgeItem(badge.title[language], badge.earned ? formatDate(badge.startsAt, language, badge.timeZone) : copy.onClaim, badge.theme, badge.icon, organizer, badge.earned));
+      if (special) items.push(badgeItem(copy.special, special.have >= special.total ? copy.specialWon : fill(copy.needs, { n: special.total }), "graphite", "crown", organizer, special.have >= special.total, true));
+      badges.replaceChildren(...await Promise.all(items));
       status.textContent = "";
     } catch (error) {
       // Without the list there is nothing to show; the certificate is already on screen.

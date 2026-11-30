@@ -4,7 +4,7 @@ import type { WorkshopCopy } from "../workshops.ts";
 export type Status = "provisional" | "verified" | "observed" | "void";
 export type WorkshopEvent = {
   code: string; kind: "workshop" | "talk"; title: { es: string; en: string }; place: string; startsAt: number; minutes: number;
-  timeZone: string; opensAt: number; closesAt: number; deletedAt: number;
+  timeZone: string; opensAt: number; closesAt: number; deletedAt: number; theme: string; icon: string;
   organizer: { name: string; logo: string | null; contact: string; sponsor: string | null; sponsorLogo: string | null };
 };
 export type Certificate = { name: string; number: number; status: Status; publicCode: string; event: WorkshopEvent };

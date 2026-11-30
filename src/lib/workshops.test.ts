@@ -10,7 +10,7 @@ afterEach(() => { globalThis.fetch = realFetch; });
 
 const cert: Certificate = {
   name: "Ana Paz", number: 3, status: "provisional", publicCode: "ABCDEFGHJKMNPQRS",
-  event: { code: "AAAAAAAA", kind: "workshop", title: { es: "Taller", en: "Workshop" }, place: "Canelones", startsAt: Date.parse("2026-12-05T23:30:00-03:00"), minutes: 90, timeZone: "America/Montevideo", opensAt: 0, closesAt: 1, deletedAt: 2, organizer: { name: "Org", logo: null, contact: "a@b.c", sponsor: null, sponsorLogo: null } },
+  event: { code: "AAAAAAAA", kind: "workshop", title: { es: "Taller", en: "Workshop" }, place: "Canelones", startsAt: Date.parse("2026-12-05T23:30:00-03:00"), minutes: 90, timeZone: "America/Montevideo", opensAt: 0, closesAt: 1, deletedAt: 2, theme: "rose", icon: "box", organizer: { name: "Org", logo: null, contact: "a@b.c", sponsor: null, sponsorLogo: null } },
 };
 
 test("a dropped connection is tried again, a refusal is not", async () => {
