@@ -20,7 +20,7 @@ const guide = withBase("/guia/");
       <p class="meta">{copy.footer.meta}</p>
       <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
       {newsletter && <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
-        data-text={JSON.stringify({ done: copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
+        data-text={JSON.stringify({ done: services.backend ? copy.footer.newsConfirm : copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
         <label for="subscribe-email"><strong>{copy.footer.newsTitle}</strong><span>{copy.footer.newsText}</span></label>
         <div class="row">
           <input id="subscribe-email" name="email" type="email" autocomplete="email" placeholder={copy.footer.newsEmail} required maxlength="254" />

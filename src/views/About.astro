@@ -95,11 +95,7 @@ const copy = {
   <section class="section">
     <div class="wrap">
       <div class="section-head"><h2>{copy.valuesTitle}</h2></div>
-      <div class="values balance">
-        {copy.values.map(([icon, name, text]) => (
-          <article class="card reveal"><span class="icon"><Icon name={icon} /></span><h3>{name}</h3><p class="muted">{text}</p></article>
-        ))}
-      </div>
+      <ol class="editorial">{copy.values.map(([, name, text]) => <li class="reveal"><h3>{name}</h3><p>{text}</p></li>)}</ol>
     </div>
   </section>
 
@@ -135,8 +131,6 @@ const copy = {
   .mission { padding: clamp(3rem, 7vw, 5rem) 0; background: var(--surface-dark); color: #f3f0f2; position: relative; overflow: hidden; }
   .mission::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 120% at 50% 0%, rgb(202 103 142 / 22%), transparent 70%); }
   .mission p { position: relative; max-width: 30ch; margin: 0 auto; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 3.2vw, 2.4rem); line-height: 1.25; text-wrap: balance; }
-  .values h3 { margin: 1rem 0 0.4rem; }
-  .values p { margin: 0; }
   .inside { list-style: none; margin: 0; padding: 0; gap: 1rem 2rem; }
   .inside li { display: flex; align-items: center; gap: 0.9rem; color: var(--ink-2); }
   .soft .icon { background: var(--bg); }

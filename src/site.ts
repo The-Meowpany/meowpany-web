@@ -17,6 +17,14 @@ export const site = {
 // here is public by design (each service ties it to the site's domain); none of them is a secret.
 // While a value is empty, that feature falls back to email (see src/lib/leads.ts).
 export const services = {
+  // Google Apps Script web app (integrations/google/Code.js) on the company's account: forms, agenda and
+  // newsletter, free and without other services. It takes precedence over the ones below.
+  backend: "https://script.google.com/macros/s/AKfycbxBdZqLvN3-5jmlLxoKd32NdIACypjCnYbrLBBXcVvlC8UAaStwmX1e2dIwgJhMDkU/exec",
+  // Cloudflare Web Analytics token: visits without cookies or personal identifiers (free plan).
+  analytics: "48619dd7ceb540e2b96ab49c7b9a2c1e",
+  // Codes search engines ask for to verify the site (the content of their meta tag).
+  googleVerification: "ZpYglzM-wVjEJnVsvRfkZQ8-CshTctk8p6wYuX87TQM",
+  bingVerification: "",
   // Web3Forms delivers form submissions to the company inbox (https://web3forms.com, free plan).
   web3formsKey: "",
   // Cal.com public booking link, e.g. "https://cal.com/meowpany/30min" (free plan).

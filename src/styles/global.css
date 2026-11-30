@@ -446,3 +446,12 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
   .reveal, .page-head h1, .page-head h1 ~ * { opacity: 1 !important; transform: none !important; animation: none !important; }
   body { font-size: 11pt; }
 }
+
+/* Numbered statements: the heading carries the weight and a hairline separates them. */
+.editorial { counter-reset: item; list-style: none; margin: 0 auto; padding: 0; max-width: 1000px; }
+.editorial li { counter-increment: item; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.4rem 1.75rem; align-items: baseline; padding: 1.35rem 0; border-top: 1px solid var(--line-strong); }
+.editorial li:last-child { border-bottom: 1px solid var(--line-strong); }
+.editorial li::before { content: counter(item, decimal-leading-zero); font: 800 1.5rem/1 var(--font-display); color: var(--primary); }
+.editorial h3 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
+.editorial p { margin: 0; color: var(--ink-2); }
+@media (max-width: 700px) { .editorial li { grid-template-columns: 2.75rem minmax(0, 1fr); } .editorial p { grid-column: 2; } }

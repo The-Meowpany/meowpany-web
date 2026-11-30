@@ -1,4 +1,5 @@
 ---
+seoDescription: "Qué define el precio de una tienda en línea en Uruguay, qué costos mensuales conviene prever y qué preguntar antes de contratar, sin letra chica."
 title: "Cuánto cuesta de verdad una tienda en línea"
 date: 2026-11-29
 summary: "El desarrollo es solo una parte. Los costos que conviene sumar antes de comparar presupuestos, y las preguntas que separan un presupuesto serio de uno que crece después."

@@ -7,6 +7,7 @@ import Icon from "../components/Icon.astro";
 import NewsCover from "../components/NewsCover.astro";
 import { formatDate, newsPath, posts, readingMinutes, type Post } from "../news";
 import type { Lang } from "../i18n";
+import { withBase } from "../lib/url";
 
 interface Props { lang: Lang; post: Post }
 const { lang, post } = Astro.props;
@@ -18,9 +19,10 @@ const copy = {
 const others = posts(lang).filter((p) => p.slug !== post.slug).slice(0, 2);
 const url = new URL(Astro.url.pathname, Astro.site).toString();
 const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-const schema = { "@context": "https://schema.org", "@type": "Article", headline: post.title, datePublished: post.date.toISOString(), description: post.summary, author: { "@type": "Organization", name: "The Meowpany" } };
+const organization = { "@id": new URL(withBase("/"), Astro.site).toString() + "#organization" };
+const schema = { "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, datePublished: post.date.toISOString(), dateModified: post.date.toISOString(), description: post.summary, inLanguage: lang === "es" ? "es-UY" : "en", image: new URL(withBase(`/og/${lang}-news-${post.slug}.jpg`), Astro.site).toString(), mainEntityOfPage: url, author: organization, publisher: organization };
 ---
-<Base lang={lang} title={post.title} description={post.summary} ogId={`${lang}-news-${post.slug}`}>
+<Base lang={lang} article parent={{ name: copy.news, href: newsPath(lang) }} title={post.seoTitle ?? post.title} description={post.seoDescription ?? post.summary} ogId={`${lang}-news-${post.slug}`}>
   <article>
     <header class="page-head story-head">
       <div class="wrap">

@@ -108,27 +108,17 @@ const copy = {
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal"><h2>{copy.stepsTitle}</h2></div>
-      <ol class="steps balance">
-        {copy.steps.map((step) => (
-          <li class="card step reveal">
-            <span class="icon"><Icon name={step.icon} /></span>
-            <h3>{step.title}</h3>
-            <p class="muted">{step.text}</p>
-          </li>
-        ))}
+      <ol class="path">
+        {copy.steps.map((step) => <li class="reveal"><h3>{step.title}</h3><p class="muted">{step.text}</p></li>)}
       </ol>
     </div>
   </section>
   <section class="section soft">
     <div class="wrap">
       <div class="section-head reveal"><h2>{copy.driversTitle}</h2><p class="lead">{copy.driversLead}</p></div>
-      <div class="drivers balance">
-        {copy.drivers.map((driver) => (
-          <article class="card driver reveal">
-            <span class="icon"><Icon name={driver.icon} /></span>
-            <h3>{driver.title}</h3>
-            <p class="muted">{driver.text}</p>
-          </article>
+      <div class="desk reveal">
+        {copy.drivers.map((driver, i) => (
+          <div class="channel"><span class="fader" style={`--at:${[26, 58, 44, 68, 36][i]}%`} aria-hidden="true"><i></i></span><h3>{driver.title}</h3><p>{driver.text}</p></div>
         ))}
       </div>
     </div>
@@ -188,15 +178,26 @@ const copy = {
      and the paragraphs start at different heights. Below 900px they read better as a single column. */
   @media (max-width: 940px) { .links { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .terms { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .terms > div, .terms > div + div { border-left: 0; padding: 0; } }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-  .step, .driver { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
-  .step h3, .driver h3 { margin: 0.4rem 0 0; font-size: 1.1rem; }
-  .step p, .driver p { margin: 0; }
+  .path { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 3vw, 2.5rem); }
+  .path li { counter-increment: step; position: relative; padding-top: 4.4rem; }
+  .path li:nth-child(even) { margin-top: 2.5rem; }
+  .path li::before { content: counter(step); position: absolute; top: 0; left: 0; font: 800 4.2rem/1 var(--font-display); color: transparent; -webkit-text-stroke: 2px var(--brand); }
+  .path h3 { margin: 0.6rem 0 0.35rem; font-size: 1.3rem; }
+  .path p { margin: 0; }
+  .desk { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-radius: var(--radius-lg); background: var(--surface-dark); color: #f3f0f2; overflow: hidden; }
+  .channel { display: grid; justify-items: center; align-content: start; padding: 2rem 1.1rem; text-align: center; border-left: 1px solid rgb(255 255 255 / 8%); }
+  .channel:first-child { border-left: 0; }
+  .channel h3 { margin: 1.2rem 0 0.4rem; color: #fff; font-size: 1.12rem; }
+  .channel p { margin: 0; color: #bdb6bf; font-size: 0.92rem; line-height: 1.45; }
+  .fader { position: relative; width: 6px; height: 132px; border-radius: 6px; background: linear-gradient(to top, #e878a4 calc(100% - var(--at)), rgb(255 255 255 / 14%) 0); }
+  .fader i { position: absolute; left: 50%; top: var(--at); width: 44px; height: 20px; border-radius: 6px; background: #fff; box-shadow: 0 5px 14px rgb(0 0 0 / 45%); transform: translate(-50%, -50%); animation: fader 5s ease-in-out infinite alternate; }
+  .fader i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 9px; height: 2px; background: #b14d78; }
+  .channel:nth-child(even) i { animation-delay: -2.4s; }
+  @keyframes fader { from { transform: translate(-50%, -62%); } to { transform: translate(-50%, -38%); } }
   .icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--primary); }
   .icon :global(svg) { width: 21px; height: 21px; }
   .soft .icon { background: var(--bg); }
-  .drivers { display: grid; gap: 1rem; }
-  /* The four steps are cards on their own: the shared .steps frame would draw a second card around them. */
-  .steps { gap: 1rem; border: 0; border-radius: 0; background: none; overflow: visible; }
-  .steps li { border: 1px solid var(--line); margin: 0; }
+  @media (max-width: 940px) { .path { grid-template-columns: repeat(2, minmax(0, 1fr)); } .desk { grid-template-columns: minmax(0, 1fr); } .channel { grid-template-columns: 60px minmax(0, 1fr); justify-items: start; column-gap: 1rem; padding: 1.4rem; text-align: left; border-left: 0; border-top: 1px solid rgb(255 255 255 / 8%); } .channel h3 { margin: 0; } .fader { grid-row: 1 / 3; justify-self: center; height: 84px; } }
+  @media (max-width: 560px) { .path { grid-template-columns: minmax(0, 1fr); } .path li:nth-child(even) { margin-top: 0; } .path li { padding: 0 0 0 4rem; } .path h3 { margin-top: 0.4rem; } }
+  @media (prefers-reduced-motion: reduce) { .fader i { animation: none; } }
 </style>

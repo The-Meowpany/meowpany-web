@@ -1,0 +1,31 @@
+---
+// A few cases side by side, for pages where they support a decision rather than being the subject.
+import CaseArt from "./CaseArt.astro";
+import { caseOf } from "../cases";
+import { path, type Lang, type RouteKey } from "../i18n";
+
+interface Props { lang: Lang; keys: RouteKey[]; title: string }
+const { lang, keys, title } = Astro.props;
+const all = { es: "Ver todos los casos", en: "See all cases" }[lang];
+---
+<section class="section soft">
+  <div class="wrap">
+    <div class="section-head"><h2>{title}</h2></div>
+    <div class="tiles">
+      {keys.map((key) => { const item = caseOf(key); return (
+        <a class="tile reveal" href={path(key, lang)} style={`--g1:${item.colors[0]};--g2:${item.colors[1]};--ln:${item.colors[2]}`}>
+          <CaseArt art={item.art} /><strong>{item.name}</strong><span>{item.card[lang].title}</span>
+        </a>
+      ); })}
+    </div>
+    <p class="all"><a class="btn btn-ghost" href={path("work", lang)}>{all}</a></p>
+  </div>
+</section>
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .tile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.5rem; min-height: 250px; padding: 1.6rem; border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(140deg, var(--g1), var(--g2) 80%); color: #fff; text-decoration: none; }
+  .tile strong { position: relative; color: #fff; font: 800 2rem/1 var(--font-display); }
+  .tile span { position: relative; color: rgb(255 255 255 / 88%); line-height: 1.4; }
+  .all { margin: 2rem 0 0; text-align: center; }
+  @media (max-width: 800px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 170px; } }
+</style>

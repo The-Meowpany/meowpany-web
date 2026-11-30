@@ -102,3 +102,6 @@ const cauce: Case = {
 
 export const cases: Case[] = [cedrela, cauce, sitedock, bonvia, poolpa, chronocode, favus];
 export const caseOf = (key: RouteKey) => cases.find((item) => item.key === key)!;
+
+/** Intrinsic size of the logos, so the page doesn't move while they load. */
+export const logoSize: Record<string, [width: number, height: number]> = { "bloomberg-philanthropies": [520, 162], "canelones": [302, 300], "el-abrojo": [213, 300], "xprize-gemini": [629, 176], "google": [592, 192] };

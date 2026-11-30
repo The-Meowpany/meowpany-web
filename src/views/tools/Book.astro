@@ -26,8 +26,10 @@ const copy = {
     reassure: "La llamada de 30 minutos es sin costo y sin compromiso.",
     sentTitle: "Pedido recibido", sent: "Le escribimos en menos de un día hábil para confirmar la llamada y enviarle el enlace de la videollamada. Mientras tanto, puede reservar el horario en su calendario.",
     draftedTitle: "Falta un paso", drafted: "Abrimos su correo con el pedido ya escrito: solo tiene que enviarlo. Si no se abrió, escríbanos a",
+    bookedTitle: "Llamada confirmada", booked: "El horario ya es suyo. Le enviamos por correo la invitación con el enlace de la videollamada.", taken: "Ese horario se acaba de ocupar. Elija otro, por favor.",
     google: "Agregar a Google Calendar", ics: "Descargar para otro calendario", eventTitle: "Llamada con The Meowpany (por confirmar)",
     eventText: "Videollamada de 30 minutos. Le confirmamos por correo y le enviamos el enlace.",
+    noteBooked: "Llamadas de lunes a viernes, de 10:00 a 18:00 hora de Uruguay, con al menos 24 horas de anticipación. El horario queda reservado al instante.",
     note: "Llamadas de lunes a viernes, de 10:00 a 18:00 hora de Uruguay, con al menos 24 horas de anticipación. El horario queda reservado cuando lo confirmamos por correo.",
     alt: "¿Prefiere otro canal?", altCal: "Reservar en nuestro calendario en línea", calTitle: "Calendario para agendar la llamada",
   },
@@ -44,8 +46,10 @@ const copy = {
     reassure: "The 30-minute call is free and there's no commitment.",
     sentTitle: "Request received", sent: "We'll write within one business day to confirm the call and send the video link. Meanwhile, you can hold the time in your calendar.",
     draftedTitle: "One more step", drafted: "Your email app opened with the request written out: just send it. If it didn't open, email us at",
+    bookedTitle: "Call confirmed", booked: "The time is yours. We've emailed you the invitation with the video link.", taken: "That time has just been taken. Please pick another one.",
     google: "Add to Google Calendar", ics: "Download for another calendar", eventTitle: "Call with The Meowpany (to be confirmed)",
     eventText: "30-minute video call. We'll confirm by email and send the link.",
+    noteBooked: "Calls Monday to Friday, 10:00 to 18:00 Uruguay time (1 to 2 hours ahead of US Eastern), booked at least 24 hours ahead. The time is held at once.",
     note: "Calls Monday to Friday, 10:00 to 18:00 Uruguay time (1 to 2 hours ahead of US Eastern), booked at least 24 hours ahead. The time is held once we confirm it by email.",
     alt: "Prefer another way?", altCal: "Book on our online calendar", calTitle: "Calendar to book the call",
   },
@@ -122,7 +126,7 @@ const copy = {
         </div>
       </div>
 
-      <p class="muted small note">{copy.note}</p>
+      <p class="muted small note">{services.backend ? copy.noteBooked : copy.note}</p>
       {services.bookingUrl && <p class="small">{copy.alt} <a href={services.bookingUrl} target="_blank" rel="noopener">{copy.altCal}</a></p>}
     </div>
   </section>
@@ -130,7 +134,8 @@ const copy = {
 
 <script>
   import { byDay, googleCalendarUrl, icsEvent, slots, zonedDate, type Availability } from "../../lib/slots";
-  import { isBot, isEmail, leadSink } from "../../lib/leads";
+  import { isFree } from "../../lib/backend";
+  import { bookCall, isBot, isEmail, leadSink, takenTimes, type Lead } from "../../lib/leads";
 
   const root = document.getElementById("agenda") as HTMLElement;
   const text = JSON.parse(root.dataset.text!);
@@ -146,8 +151,9 @@ const copy = {
   const preset = new URLSearchParams(location.search).get("for");
   if (preset && [...reason.options].some((o) => o.value === preset)) reason.value = preset;
 
-  const days = byDay(slots(availability, new Date()), visitorZone);
-  const dateKeys = [...days.keys()];
+  const all = slots(availability, new Date());
+  let days = byDay(all, visitorZone);
+  let dateKeys = [...days.keys()];
   const today = zonedDate(new Date(), visitorZone).date;
   let selectedDay = dateKeys[0] ?? "";
   let selectedSlot: Date | null = null;
@@ -235,7 +241,7 @@ const copy = {
     button.disabled = true;
     status.textContent = text.sending;
     const mailbox = reason.value === "prototype" ? root.dataset.emailPrototype : root.dataset.email;
-    const delivery = await leadSink({ web3formsKey: root.dataset.inbox ?? "", email: mailbox ?? "" }).send({
+    const lead: Lead = {
       kind: reason.value === "prototype" ? "prototype" : "call",
       language: root.dataset.lang ?? "es", name: value("name"), email: value("email"), company: value("company"),
       phone: value("phone"), message: value("message"),
@@ -244,15 +250,26 @@ const copy = {
         "Requested time (Uruguay)": `${teamTime.format(slot)} (${slot.toISOString()})`,
         "Requested time (visitor)": `${dayTitle.format(slot)} ${time.format(slot)} ${visitorZone}`,
       },
-    });
+    };
+    const booking = await bookCall(lead, slot);
+    if (booking === "taken") {
+      button.disabled = false;
+      selectedSlot = null;
+      hideTaken([...busy, [slot.getTime(), slot.getTime() + 1]]);
+      status.textContent = text.taken;
+      return;
+    }
+    const delivery = booking === "booked" ? "sent" : await leadSink({ web3formsKey: root.dataset.inbox ?? "", email: mailbox ?? "" }).send(lead);
     button.disabled = false;
     status.textContent = "";
     root.hidden = true;
     done.hidden = false;
     const sent = delivery === "sent";
-    done.querySelector("[data-done-title]")!.textContent = sent ? text.sentTitle : text.draftedTitle;
+    done.querySelector("[data-done-title]")!.textContent = booking === "booked" ? text.bookedTitle : sent ? text.sentTitle : text.draftedTitle;
     const doneText = done.querySelector("[data-done-text]")!;
-    doneText.textContent = sent ? text.sent : `${text.drafted} `;
+    // The invitation already puts the call in the visitor's calendar.
+    done.querySelector<HTMLElement>("[data-done-actions]")!.hidden = booking === "booked";
+    doneText.textContent = booking === "booked" ? text.booked : sent ? text.sent : `${text.drafted} `;
     if (!sent) {
       const link = Object.assign(document.createElement("a"), { href: `mailto:${mailbox}`, textContent: mailbox ?? "" });
       doneText.append(link, ".");
@@ -264,8 +281,22 @@ const copy = {
     done.focus();
   });
 
+  // Taken times disappear as soon as the calendar answers; the agenda doesn't wait for it.
+  let busy: Awaited<ReturnType<typeof takenTimes>> = [];
+  function hideTaken(periods: typeof busy) {
+    busy = periods;
+    days = byDay(all.filter((start) => isFree(start, availability.slotMinutes, busy)), visitorZone);
+    dateKeys = [...days.keys()];
+    if (!days.has(selectedDay)) selectedDay = dateKeys[0] ?? "";
+    if (selectedSlot && !isFree(selectedSlot, availability.slotMinutes, busy)) selectedSlot = null;
+    renderDays();
+    renderTimes();
+    renderChosen();
+  }
+
   renderDays();
   renderTimes();
+  takenTimes().then((periods) => { if (periods.length) hideTaken(periods); });
 </script>
 
 <style>
@@ -308,6 +339,7 @@ const copy = {
   .done-icon :global(svg) { width: 28px; height: 28px; }
   .done-when { font-weight: 650; }
   .done-when::first-letter { text-transform: uppercase; }
+  .done .actions[hidden] { display: none; }
   .done .actions { justify-content: center; }
   .note { margin: 1.5rem auto 0; max-width: 60rem; text-align: center; }
   @media (max-width: 1020px) { .agenda { grid-template-columns: 1fr 1fr; } form.pane { grid-column: 1 / -1; } }

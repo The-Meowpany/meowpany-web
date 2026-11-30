@@ -5,6 +5,9 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
 import InDevelopment from "../components/InDevelopment.astro";
+import NextCase from "../components/NextCase.astro";
+import { logoSize } from "../cases";
+import { seo } from "../seo";
 import CtaBand from "../components/CtaBand.astro";
 import { path, type Lang } from "../i18n";
 import { withBase } from "../lib/url";
@@ -72,9 +75,10 @@ const copy = {
     ctaTitle: "Got a project with sensors, data or social impact?", ctaText: "Tell us what you want to measure or improve. We'll show you a first working version within 72 hours.",
   },
 }[lang];
+const meta = seo.caseCauce![lang];
 const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
 ---
-<Base lang={lang} title={copy.title} description={copy.description} whatsapp={lang === "es" ? "Hola, vi el caso CAUCE y quiero consultar por un proyecto." : "Hi, I saw the CAUCE case and I'd like to ask about a project."}>
+<Base lang={lang} article parent={{ name: copy.back, href: path("work", lang) }} graph={[{ "@type": "CreativeWork", "@id": `${new URL(Astro.url.pathname, Astro.site)}#case`, name: "CAUCE", headline: meta.title, description: meta.description, inLanguage: lang === "es" ? "es-UY" : "en", creator: { "@id": new URL(withBase("/"), Astro.site).toString() + "#organization" } }]} title={copy.title} description={copy.description} whatsapp={lang === "es" ? "Hola, vi el caso CAUCE y quiero consultar por un proyecto." : "Hi, I saw the CAUCE case and I'd like to ask about a project."}>
   <header class="hero">
     <CaseArt art="waves" />
     <div class="wrap">
@@ -99,14 +103,14 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
       <ul class="support">
         {copy.support.map(([file, name, role, text, href]) => (
           <li class="card reveal">
-            <span class="plate"><img src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" decoding="async" /></span>
+            <span class="plate"><img width={logoSize[file][0]} height={logoSize[file][1]} src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" decoding="async" /></span>
             <p class="role">{role}</p>
             <h3><a href={href} target="_blank" rel="noopener">{name}</a></h3>
             <p class="muted">{text}</p>
           </li>
         ))}
         <li class="card reveal">
-          <span class="plate"><img class="mark" src={withBase("/brand/mark.svg")} alt="" /><img class="word" src={withBase("/brand/wordmark-dark.webp")} alt="" /></span>
+          <span class="plate"><img class="mark" width="61" height="48" src={withBase("/brand/mark.svg")} alt="" /><img class="word" width="150" height="26" src={withBase("/brand/wordmark-dark.webp")} alt="" /></span>
           <p class="role">{copy.team[1]}</p>
           <h3>{copy.team[0]}</h3>
           <p class="muted">{copy.team[2]}</p>
@@ -158,7 +162,7 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
   <section class="section">
     <div class="wrap">
       <div class="section-head"><h2>{copy.builtTitle}</h2></div>
-      <div class="balance">{copy.built.map(([icon, name, text]) => <article class="card reveal"><span class="icon"><Icon name={icon} /></span><h3>{name}</h3><p class="muted">{text}</p></article>)}</div>
+      <ol class="editorial">{copy.built.map(([, name, text]) => <li class="reveal"><h3>{name}</h3><p>{text}</p></li>)}</ol>
     </div>
   </section>
 
@@ -180,6 +184,7 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
     </div>
   </section>
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+  <NextCase lang={lang} id="caseCauce" />
 </Base>
 
 <style>

@@ -7,12 +7,47 @@ dependen de ese servicio no se muestran.
 
 | Valor en `src/site.ts` | Servicio | Qué habilita |
 | --- | --- | --- |
+| `services.backend` | Google Apps Script | Formularios, agenda, boletín y planilla, gratis y en una sola cuenta |
+| `services.analytics` | Cloudflare Web Analytics | Visitas, sin cookies |
+| `services.googleVerification` | Google Search Console | Verificación del sitio |
 | `services.web3formsKey` | [Web3Forms](https://web3forms.com) | Los formularios llegan a la bandeja sin abrir el correo del visitante |
 | `services.bookingUrl` | [Cal.com](https://cal.com) | La página Agendar muestra el calendario real en lugar de la agenda propia |
 | `services.pagespeedKey` | Google PageSpeed Insights | La auditoría gratis mide el sitio del visitante sin errores de cuota |
 | `services.newsletter` | [Buttondown](https://buttondown.com) | Suscripciones a novedades y correos de bienvenida automáticos |
 | `services.leadLog` | Google Apps Script | Cada pedido se copia a una planilla de seguimiento |
 | `site.googleReviews` | Perfil de Google Business | Bloque de reseñas en Casos, con enlace al perfil |
+
+## Google Apps Script (recomendado: todo gratis y en una sola cuenta)
+
+Un script en la cuenta de Google de la empresa recibe los formularios, avisa por correo, llena la planilla,
+reserva las llamadas en el calendario (con enlace de Meet) y lleva el boletín con doble confirmación. El código
+está en `integrations/google/Code.js` y sus pruebas en `src/lib/backend.test.ts`.
+
+1. Con la cuenta `themeowpany@gmail.com`, cree una planilla de Google llamada «Meowpany web».
+2. *Extensiones → Apps Script*: borre lo que haya y pegue el contenido de `integrations/google/Code.js`.
+3. En *Configuración del proyecto*, muestre el manifiesto y pegue `integrations/google/appsscript.json`: agrega el
+   calendario y pide solo los permisos necesarios (esa planilla, enviar correos y el calendario).
+4. *Implementar → Nueva implementación → Aplicación web*: ejecutar como «Yo», acceso «Cualquier usuario».
+   Autorice los permisos que pide.
+5. Pegue la URL que termina en `/exec` en `services.backend`.
+
+Para enviar un boletín, complete la pestaña «Envío» de la planilla (asunto en B1, texto en B2) y use su menú
+*The Meowpany*. La cuenta gratuita permite 100 correos por día. Al cambiar el script, use
+*Administrar implementaciones → Editar → Nueva versión*, para conservar la URL. Si cambia `availability` en
+`src/site.ts`, cambie también `HOURS` en el script.
+
+## Medición sin cookies
+
+En Cloudflare, *Analytics & Logs → Web Analytics → Add a site* con el dominio. Copie el token del fragmento en
+`services.analytics`. No usa cookies ni identifica visitantes, y no se carga en las páginas de participantes.
+
+## Google Search Console
+
+1. En search.google.com/search-console, agregue una propiedad de tipo *Prefijo de URL*.
+2. Elija *Etiqueta HTML* y copie solo el valor de `content` en `services.googleVerification`.
+3. Después de publicar, pulse *Verificar* y envíe `sitemap-index.xml` en *Sitemaps*.
+
+Bing Webmaster Tools funciona igual con `services.bingVerification`, o importa la propiedad desde Google.
 
 ## Web3Forms
 

@@ -13,7 +13,7 @@ const sources: Record<Lang, Record<string, Module>> = {
 /** What a post is about; it picks the cover art (NewsCover.astro). */
 export type Topic = "launch" | "method" | "company" | "guide" | "opinion";
 
-export type Post = { slug: string; title: string; date: Date; summary: string; tag: string; topic: Topic; icon?: string; pinned: boolean; html: () => Promise<string> };
+export type Post = { slug: string; title: string; date: Date; summary: string; /** Shorter versions for search results, when the originals would be cut off. */ seoTitle?: string; seoDescription?: string; tag: string; topic: Topic; icon?: string; pinned: boolean; html: () => Promise<string> };
 
 export function posts(lang: Lang): Post[] {
   return Object.entries(sources[lang])
@@ -22,6 +22,8 @@ export function posts(lang: Lang): Post[] {
       title: module.frontmatter.title,
       date: new Date(module.frontmatter.date),
       summary: module.frontmatter.summary,
+      seoTitle: module.frontmatter.seoTitle,
+      seoDescription: module.frontmatter.seoDescription,
       tag: module.frontmatter.tag,
       topic: module.frontmatter.topic ?? "company",
       icon: module.frontmatter.icon,

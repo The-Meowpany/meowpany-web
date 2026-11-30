@@ -1,0 +1,29 @@
+---
+// A case that illustrates the page it is on: its cover on one side, why it matters here on the other.
+import Icon from "./Icon.astro";
+import CaseArt from "./CaseArt.astro";
+import { caseOf } from "../cases";
+import type { Related } from "../caseLinks";
+import { path, type Lang } from "../i18n";
+
+interface Props { lang: Lang; related: Related }
+const { lang, related } = Astro.props;
+const item = caseOf(related.key);
+const copy = { es: { label: "Caso relacionado", go: "Ver el caso" }, en: { label: "Related case", go: "See the case" } }[lang];
+---
+<a class="related reveal" href={path(related.key, lang)} style={`--g1:${item.colors[0]};--g2:${item.colors[1]};--ln:${item.colors[2]}`}>
+  <CaseArt art={item.art} />
+  <span class="body"><span class="label">{copy.label}</span><strong>{item.name}</strong><span class="why">{related[lang]}</span></span>
+  <span class="go">{copy.go}<Icon name="arrow-right" /></span>
+</a>
+<style>
+  .related { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(115deg, var(--g1), var(--g2) 78%); color: #fff; text-decoration: none; }
+  .body { position: relative; display: grid; gap: 0.35rem; }
+  .label { color: var(--ln); font-size: 0.88rem; font-weight: 600; }
+  strong { color: #fff; font: 800 clamp(1.9rem, 4vw, 2.9rem)/1.05 var(--font-display); letter-spacing: -0.02em; }
+  .why { max-width: 38rem; color: rgb(255 255 255 / 86%); font-size: 1.05rem; }
+  .go { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.8rem 1.2rem; border-radius: 99px; background: #fff; color: var(--g2); font-weight: 650; transition: transform 200ms var(--ease); }
+  .related:hover .go { transform: translateX(4px); }
+  .go :global(svg) { width: 16px; height: 16px; }
+  @media (max-width: 700px) { .related { flex-direction: column; align-items: flex-start; } }
+</style>

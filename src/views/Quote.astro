@@ -3,6 +3,8 @@
 // other ways to reach the team.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import CaseTiles from "../components/CaseTiles.astro";
+import { onQuote } from "../caseLinks";
 import QuoteForm from "../components/QuoteForm.astro";
 import Guarantees from "../components/Guarantees.astro";
 import { path, type Lang } from "../i18n";
@@ -73,6 +75,7 @@ const email = inbox("cotizaciones");
       </aside>
     </div>
   </section>
+  <CaseTiles lang={lang} keys={onQuote} title={{ es: "Lo que ya construimos", en: "What we've already built" }[lang]} />
 </Base>
 <style>
   .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }

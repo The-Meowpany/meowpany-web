@@ -1,4 +1,5 @@
 ---
+seoTitle: "Owning or renting your company's website"
 title: "Online, some people hold the keys. Others hope the locks don't get changed."
 date: 2026-11-29
 summary: "The internet has owners and tenants too. Relying only on social media or a marketplace is living on rent: why your business needs a place of its own."

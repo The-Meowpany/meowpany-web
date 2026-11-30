@@ -45,7 +45,7 @@ const copy = {
 }[lang];
 const back = withBase(industryPath(lang, industry.slug[lang]));
 ---
-<Base lang={lang} title={copy.titles[demo]} description={copy.leads[demo]} whatsapp={industry[lang].whatsapp}>
+<Base lang={lang} title={copy.titles[demo]} parent={{ name: industry[lang].name, href: industryPath(lang, industry.slug[lang]) }} description={`${copy.leads[demo]} ${{ es: "Demostración interactiva con datos ficticios, gratis y sin registrarse.", en: "An interactive demo with made-up data, free and with no sign-up." }[lang]}`} whatsapp={industry[lang].whatsapp}>
   <header class="page-head">
     <div class="wrap">
       <h1>{copy.titles[demo]}</h1>

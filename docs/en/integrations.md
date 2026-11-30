@@ -7,6 +7,9 @@ stay hidden.
 
 | Value in `src/site.ts` | Service | What it enables |
 | --- | --- | --- |
+| `services.backend` | Google Apps Script | Forms, agenda, newsletter and sheet, free on one account |
+| `services.analytics` | Cloudflare Web Analytics | Visits, without cookies |
+| `services.googleVerification` | Google Search Console | Site verification |
 | `services.web3formsKey` | [Web3Forms](https://web3forms.com) | Forms reach the inbox without opening the visitor's email app |
 | `services.bookingUrl` | [Cal.com](https://cal.com) | The booking page embeds the real calendar instead of the built-in agenda |
 | `services.pagespeedKey` | Google PageSpeed Insights | The free audit measures the visitor's site without quota errors |

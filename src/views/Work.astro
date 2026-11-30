@@ -7,7 +7,7 @@ import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
 import InDevelopment from "../components/InDevelopment.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { cases } from "../cases";
+import { cases, logoSize } from "../cases";
 import { path, type Lang } from "../i18n";
 import { withBase } from "../lib/url";
 import { site } from "../site";
@@ -53,7 +53,7 @@ const copy = {
           <a class="case reveal" href={path(item.key, lang)} style={`--g1:${item.colors[0]};--g2:${item.colors[1]};--ln:${item.colors[2]}`}>
             <span class="art" aria-hidden="true">
               <CaseArt art={item.art} />
-              {item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" /><span>{item.name}</span></span> : <strong>{item.name}</strong>}
+              {item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" /><span>{item.name}</span></span> : <strong>{item.name}</strong>}
             </span>
             <span class="text">
               <span class="tags"><span class="badge brand">{item.card[lang].badge}</span>{item.inDevelopment && <InDevelopment lang={lang} />}</span>
@@ -64,7 +64,7 @@ const copy = {
             {item.logos && (
               <span class:list={["backers", item.logosOn]}>
                 <span class="with">{item.card[lang].with}</span>
-                <span class="logos">{item.logos.map((file) => <img class={file} src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" />)}</span>
+                <span class="logos">{item.logos.map((file) => <img class={file} width={logoSize[file][0]} height={logoSize[file][1]} src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" />)}</span>
               </span>
             )}
           </a>
@@ -76,8 +76,8 @@ const copy = {
   <section class="section soft">
     <div class="wrap">
       <div class="section-head"><h2>{copy.includeTitle}</h2></div>
-      <ul class="include balance">
-        {copy.include.map(([icon, text]) => <li class="card reveal"><span class="icon"><Icon name={icon} /></span><span>{text}</span></li>)}
+      <ul class="include">
+        {copy.include.map(([icon, text]) => <li class="reveal"><Icon name={icon} /><span>{text}</span></li>)}
       </ul>
     </div>
   </section>
@@ -145,7 +145,10 @@ const copy = {
   }
   @media (prefers-reduced-motion: reduce) { .case:hover, .case:hover .art strong, .case:hover .lockup { transform: none; } }
   .include { list-style: none; margin: 0; padding: 0; }
-  .include li { display: flex; align-items: center; gap: 0.9rem; color: var(--ink-2); }
+  .include { list-style: none; max-width: 760px; margin: 0 auto; padding: 0; }
+  .include li { display: flex; align-items: center; gap: 1.25rem; padding: 1.15rem 0; border-top: 1px solid var(--line-strong); color: var(--ink); font-size: 1.12rem; }
+  .include li:first-child { border-top: 0; }
+  .include :global(svg) { flex: none; width: 26px; height: 26px; color: var(--primary); }
   .icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); flex: none; }
   .icon :global(svg) { width: 20px; height: 20px; }
   .reviews { display: grid; grid-template-columns: auto 1fr auto; gap: 1.25rem; align-items: center; max-width: 980px; margin: 0 auto; text-decoration: none; color: inherit; }

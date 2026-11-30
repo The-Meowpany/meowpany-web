@@ -4,6 +4,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
+import NextCase from "../components/NextCase.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { caseOf } from "../cases";
 import { path, type Lang, type RouteKey } from "../i18n";
@@ -20,13 +21,13 @@ const shot = (file: string) => withBase(`/cases/${file}-${lang}.webp`);
 const ui = { es: { prev: "Imagen anterior", next: "Imagen siguiente" }, en: { prev: "Previous image", next: "Next image" } }[lang];
 const [from, to, line] = item.colors;
 ---
-<Base lang={lang} title={meta.title} description={meta.description} whatsapp={copy.whatsapp}>
+<Base lang={lang} title={meta.title} description={meta.description} whatsapp={copy.whatsapp} article parent={{ name: back, href: path("work", lang) }} graph={[{ "@type": "CreativeWork", "@id": `${new URL(Astro.url.pathname, Astro.site)}#case`, name: item.name, headline: meta.title, description: meta.description, inLanguage: lang === "es" ? "es-UY" : "en", creator: { "@id": new URL(withBase("/"), Astro.site).toString() + "#organization" } }]}>
   <header class:list={["hero", { tall: copy.screens }]} style={`--g1:${from};--g2:${to};--ln:${line}`}>
     <CaseArt art={item.art} />
     <div class="wrap">
       <a class="back" href={path("work", lang)}><Icon name="arrow-left" />{back}</a>
       <p class="kicker">{copy.kicker}<span class="state-badge">{copy.badge}</span></p>
-      <h1>{item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" />{item.name}</span> : item.name}</h1>
+      <h1>{item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" />{item.name}</span> : item.name}</h1>
       <p class="lead">{copy.lead}</p>
     </div>
   </header>
@@ -80,7 +81,7 @@ const [from, to, line] = item.colors;
   <section class="section soft">
     <div class="wrap">
       <div class="section-head"><h2>{copy.decisionsTitle}</h2></div>
-      <div class="balance">{copy.decisions.map(([icon, name, text]) => <article class="card reveal"><span class="icon"><Icon name={icon} /></span><h3>{name}</h3><p class="muted">{text}</p></article>)}</div>
+      <ol class="editorial">{copy.decisions.map(([, name, text]) => <li class="reveal"><h3>{name}</h3><p>{text}</p></li>)}</ol>
     </div>
   </section>
 
@@ -92,6 +93,7 @@ const [from, to, line] = item.colors;
     </div>
   </section>
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+  <NextCase lang={lang} id={id} />
 </Base>
 
 <script>

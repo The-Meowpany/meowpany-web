@@ -1,5 +1,5 @@
 ---
-// The free tools, linked from the home page and the resources page.
+// The free tools, the first thing on the resources page.
 import Icon from "./Icon.astro";
 import { tools } from "../content";
 import { path, type Lang } from "../i18n";
@@ -12,7 +12,7 @@ const open = lang === "es" ? "Abrir" : "Open";
   {tools[lang].map((tool) => (
     <a class="card tool reveal" href={path(tool.key, lang)}>
       <span class="icon"><Icon name={tool.icon} /></span>
-      <h3>{tool.title}</h3>
+      <h2>{tool.title}</h2>
       <p class="muted">{tool.text}</p>
       <span class="go">{open}<Icon name="arrow-right" /></span>
     </a>
@@ -21,6 +21,7 @@ const open = lang === "es" ? "Abrir" : "Open";
 <style>
   .tools { display: grid; gap: 1rem; }
   .tool { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .tool h2 { margin-bottom: 0.5rem; font-size: 1.25rem; }
   .tool p { font-size: 0.95rem; }
   .go { margin-top: auto; padding-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.3rem; color: var(--primary); font-weight: 600; font-size: 0.92rem; }
   .go :global(svg) { width: 15px; height: 15px; transition: transform 150ms var(--ease); }
