@@ -17,6 +17,7 @@ const copy = item.study![lang];
 const meta = seo[id]![lang];
 const back = { es: "Casos", en: "Work" }[lang];
 const shot = (file: string) => withBase(`/cases/${file}-${lang}.webp`);
+const ui = { es: { prev: "Imagen anterior", next: "Imagen siguiente" }, en: { prev: "Previous image", next: "Next image" } }[lang];
 const [from, to, line] = item.colors;
 ---
 <Base lang={lang} title={meta.title} description={meta.description} whatsapp={copy.whatsapp}>
@@ -34,11 +35,14 @@ const [from, to, line] = item.colors;
     <section class="gallery-band">
       <div class="wrap">
         <div class="gallery" data-gallery>
-          <div class="frame">
+          <div class="frame" data-frame>
             {copy.screens.map((screen, i) => <img id={`screen-${i}`} class:list={{ on: i === 0 }} src={shot(screen.file)} alt={screen.alt} width="1440" height="900" loading={i ? "lazy" : "eager"} decoding="async" />)}
+            <button type="button" class="arrow prev" data-step="-1" aria-label={ui.prev}><Icon name="chevron-left" /></button>
+            <button type="button" class="arrow next" data-step="1" aria-label={ui.next}><Icon name="chevron-right" /></button>
           </div>
-          <div class="tabs" role="group" aria-label={copy.screensTitle}>
-            {copy.screens.map((screen, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`screen-${i}`}>{screen.label}</button>)}
+          <p class="caption" aria-live="polite"><span class="count"><b data-current>1</b> / {copy.screens.length}</span><span data-label>{copy.screens[0].label}</span></p>
+          <div class="thumbs" role="group" aria-label={copy.screensTitle}>
+            {copy.screens.map((screen, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`screen-${i}`} data-name={screen.label}><img src={shot(screen.file)} alt="" width="1440" height="900" loading="lazy" decoding="async" /><span>{screen.label}</span></button>)}
           </div>
         </div>
         <p class="note">{copy.screensNote}</p>
@@ -49,6 +53,15 @@ const [from, to, line] = item.colors;
   <section class:list={copy.screens ? "section" : "figures-band"}>
     <div class="wrap"><dl class="figures">{copy.figures.map(([n, text]) => <div class="reveal"><dt>{n}</dt><dd>{text}</dd></div>)}</dl></div>
   </section>
+
+  {copy.event && (
+    <section class="event-band">
+      <div class="wrap"><div class="event reveal">
+        <img src={withBase(`/cases/${copy.event.image}.webp`)} alt={copy.event.alt} width="500" height="285" loading="lazy" />
+        <div><h2>{copy.event.title}</h2><p>{copy.event.text}</p></div>
+      </div></div>
+    </section>
+  )}
 
   <section class="section soft">
     <div class="wrap two">
@@ -83,12 +96,32 @@ const [from, to, line] = item.colors;
 
 <script>
   for (const gallery of document.querySelectorAll<HTMLElement>("[data-gallery]")) {
-    const images = [...gallery.querySelectorAll("img")];
-    const tabs = [...gallery.querySelectorAll("button")];
-    tabs.forEach((tab, i) => tab.addEventListener("click", () => {
-      images.forEach((image, n) => image.classList.toggle("on", n === i));
-      tabs.forEach((other, n) => other.setAttribute("aria-pressed", String(n === i)));
-    }));
+    const images = [...gallery.querySelectorAll<HTMLImageElement>("[data-frame] img")];
+    const thumbs = [...gallery.querySelectorAll<HTMLButtonElement>(".thumbs button")];
+    const frame = gallery.querySelector<HTMLElement>("[data-frame]")!;
+    let current = 0;
+    const show = (next: number) => {
+      current = (next + images.length) % images.length;
+      images.forEach((image, n) => image.classList.toggle("on", n === current));
+      thumbs.forEach((thumb, n) => thumb.setAttribute("aria-pressed", String(n === current)));
+      gallery.querySelector("[data-current]")!.textContent = String(current + 1);
+      gallery.querySelector("[data-label]")!.textContent = thumbs[current].dataset.name!;
+      // Only the strip scrolls, never the page.
+      const strip = thumbs[current].parentElement!;
+      strip.scrollTo({ left: thumbs[current].offsetLeft - (strip.clientWidth - thumbs[current].clientWidth) / 2, behavior: "smooth" });
+    };
+    thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => show(i)));
+    for (const arrow of gallery.querySelectorAll<HTMLElement>("[data-step]")) arrow.addEventListener("click", () => show(current + Number(arrow.dataset.step)));
+    gallery.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); show(current + (event.key === "ArrowLeft" ? -1 : 1)); }
+    });
+    let start: number | null = null;
+    frame.addEventListener("touchstart", (event) => { start = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+    frame.addEventListener("touchend", (event) => {
+      const moved = start === null ? 0 : event.changedTouches[0].clientX - start;
+      start = null;
+      if (Math.abs(moved) > 45) show(current + (moved < 0 ? 1 : -1));
+    });
   }
 </script>
 
@@ -111,15 +144,32 @@ const [from, to, line] = item.colors;
   .frame { position: relative; aspect-ratio: 1440 / 900; border-radius: 16px; overflow: hidden; background: #f3ede4; box-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 40px 90px -35px rgb(10 12 18 / 75%); }
   .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.015); visibility: hidden; transition: opacity 420ms var(--ease), transform 600ms var(--ease), visibility 420ms; }
   .frame img.on { opacity: 1; transform: none; visibility: visible; }
-  .tabs { display: flex; justify-content: center; gap: 0.35rem; margin-top: 1.1rem; overflow-x: auto; scrollbar-width: none; }
-  .tabs button { flex: none; min-height: 44px; padding: 0 1rem; border: 1px solid transparent; border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: color 160ms, background-color 160ms, border-color 160ms; }
-  .tabs button:hover { color: var(--ink); }
-  .tabs [aria-pressed="true"] { border-color: var(--brand-line); background: var(--brand-soft); color: var(--primary); }
+  .arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 54px; height: 54px; margin-top: -27px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #1b1b22; box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 8px 24px rgb(0 0 0 / 32%); cursor: pointer; transition: background-color 160ms, transform 160ms var(--ease); }
+  .arrow:hover { transform: scale(1.08); }
+  .arrow :global(svg) { width: 26px; height: 26px; }
+  .prev { left: 1rem; }
+  .next { right: 1rem; }
+  .caption { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin: 1.1rem 0 0.9rem; color: var(--ink); font-weight: 600; }
+  .count { padding: 0.12rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 99px; color: var(--muted); font-size: 0.87rem; font-variant-numeric: tabular-nums; }
+  .count b { color: var(--ink); }
+  .thumbs { position: relative; display: flex; justify-content: safe center; gap: 0.9rem; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+  .thumbs button { flex: 0 0 clamp(118px, 15.5vw, 190px); display: grid; gap: 0.45rem; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: color 160ms; }
+  .thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 9px; opacity: 0.62; box-shadow: 0 0 0 1px var(--line-strong); transition: opacity 200ms, box-shadow 200ms; }
+  .thumbs button:hover { color: var(--ink); }
+  .thumbs button:hover img { opacity: 1; }
+  .thumbs [aria-pressed="true"] { color: var(--primary); }
+  .thumbs [aria-pressed="true"] img { opacity: 1; box-shadow: 0 0 0 3px var(--primary); }
   .gallery-band .note { margin-top: 0.75rem; }
   .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--line); overflow: hidden; }
   .figures div { padding: 1.4rem; background: var(--bg); }
   .figures dt { font: 800 clamp(2rem, 4vw, 2.9rem)/1 var(--font-display); color: var(--ink); }
   .figures dd { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.4; }
+  .event-band { padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .event { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; border-radius: var(--radius-lg); overflow: hidden; background: #020409; color: #fff; }
+  .event img { display: block; width: 100%; height: auto; }
+  .event div { padding: 1.75rem clamp(1.25rem, 4vw, 3rem); }
+  .event h2 { margin: 0 0 0.6rem; color: #fff; font-size: clamp(1.35rem, 2.6vw, 1.9rem); text-align: left; }
+  .event p { margin: 0; color: rgb(255 255 255 / 78%); }
   .two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
   .two p { font-size: 1.08rem; color: var(--ink-2); }
   .facts { display: grid; gap: 1rem; margin: 0; }
@@ -144,9 +194,8 @@ const [from, to, line] = item.colors;
   .limits :global(svg) { flex: none; width: 20px; height: 20px; margin-top: 0.2rem; color: var(--primary); }
   @media (max-width: 860px) {
     .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .two { grid-template-columns: minmax(0, 1fr); }
+    .two, .event { grid-template-columns: minmax(0, 1fr); }
     .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tabs { justify-content: flex-start; }
     .timeline { grid-auto-flow: row; gap: 1.5rem; }
     .timeline li { justify-items: start; padding: 0 0 0 2.6rem; text-align: left; }
     .dot { left: 0; }
@@ -155,6 +204,9 @@ const [from, to, line] = item.colors;
   @media (max-width: 600px) {
     .modules { grid-template-columns: minmax(0, 1fr); }
     .frame { border-radius: 10px; }
+    .arrow { width: 44px; height: 44px; margin-top: -22px; }
+    .prev { left: 0.5rem; }
+    .next { right: 0.5rem; }
     .figures div { padding: 1.1rem; }
   }
   @media (prefers-reduced-motion: reduce) { .frame img { transform: none; transition: opacity 300ms, visibility 300ms; } }

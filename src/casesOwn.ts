@@ -94,16 +94,17 @@ export const sitedock: Case = {
 };
 
 export const poolpa: Case = {
-  key: "casePoolpa", name: "POOLPA", art: "fan", colors: ["#a8391f", "#2c0d0a", "#ffd0a3"],
+  key: "casePoolpa", name: "POOLPA", art: "fan", colors: ["#a8391f", "#2c0d0a", "#ffd0a3"], logos: ["xprize-gemini", "google"], logosOn: "night",
   card: {
-    es: { badge: "Tecnología propietaria · Proyecto propio", title: "Que los datos financieros digan qué tan probable es una meta", text: "Un motor que pronostica, simula y mide riesgo con estadística explicable, a través de una API." },
-    en: { badge: "Proprietary technology · Our own project", title: "Financial data that says how likely a goal is", text: "An engine that forecasts, simulates and measures risk with explainable statistics, through an API." },
+    es: { badge: "Tecnología propietaria · Proyecto propio", with: "Participamos en", title: "Que los datos financieros digan qué tan probable es una meta", text: "Un motor que pronostica, simula y mide riesgo con estadística explicable, a través de una API." },
+    en: { badge: "Proprietary technology · Our own project", with: "We took part in", title: "Financial data that says how likely a goal is", text: "An engine that forecasts, simulates and measures risk with explainable statistics, through an API." },
   },
   study: {
     es: {
       kicker: "Infraestructura financiera para instituciones", badge: "Propietario", whatsapp: "Hola, vi el caso POOLPA y quiero consultar por un proyecto.",
       lead: "Un motor financiero que recibe movimientos y devuelve probabilidades: si una meta se cumple, qué la pone en riesgo y qué conviene cambiar.",
       figures: [["P10–P90", "bandas de pronóstico, no un número suelto"], ["11", "situaciones de estrés predefinidas"], ["100 %", "centavos enteros, sin redondeos ocultos"], ["0", "cajas negras: todo es estadístico y repetible"]],
+      event: { image: "build-with-gemini-xprize", alt: "Build with Gemini XPRIZE y Google", title: "Participamos del Build with Gemini XPRIZE", text: "Presentamos POOLPA en el hackathon de XPRIZE y Google. Los logos identifican el evento y no implican un respaldo a nuestro producto." },
       problemTitle: "El problema", problem: ["Las instituciones tienen los datos de sus clientes, pero casi siempre muestran el pasado: cuánto entró y cuánto salió.", "La pregunta útil es otra: si sigue así, ¿llega? ¿Con qué probabilidad? ¿Y qué pasa si pierde un ingreso?"],
       facts: [["Para quién", "Instituciones financieras y empresas de tecnología"], ["Qué hicimos", "Modelos, motor, API y documentación"], ["Tecnología", "Python, Rust y Next.js"], ["Licencia", "Propietaria"]],
       modulesTitle: "Qué resuelve", modulesLead: "Cada respuesta trae con qué datos y qué versión se calculó.",
@@ -119,6 +120,7 @@ export const poolpa: Case = {
       kicker: "Financial infrastructure for institutions", badge: "Proprietary", whatsapp: "Hi, I saw the POOLPA case and I'd like to ask about a project.",
       lead: "A financial engine that takes transactions and answers with probabilities: whether a goal is met, what puts it at risk and what to change.",
       figures: [["P10–P90", "forecast bands, not a single number"], ["11", "preset stress situations"], ["100%", "whole cents, no hidden rounding"], ["0", "black boxes: everything is statistical and repeatable"]],
+      event: { image: "build-with-gemini-xprize", alt: "Build with Gemini XPRIZE and Google", title: "We took part in the Build with Gemini XPRIZE", text: "We entered POOLPA in the hackathon by XPRIZE and Google. The logos identify the event and don't imply an endorsement of our product." },
       problemTitle: "The problem", problem: ["Institutions have their customers' data, but they mostly show the past: what came in and what went out.", "The useful question is another one: at this pace, do they get there? How likely is it? And what if they lose an income?"],
       facts: [["Who it's for", "Financial institutions and technology companies"], ["What we did", "Models, engine, API and documentation"], ["Technology", "Python, Rust and Next.js"], ["License", "Proprietary"]],
       modulesTitle: "What it solves", modulesLead: "Every answer says which data and which version it came from.",

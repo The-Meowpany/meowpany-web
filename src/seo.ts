@@ -23,10 +23,6 @@ export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
     es: { title: "Cedrela: sistema para un salón de eventos", description: "Reservas, clientes, finanzas, plano de mesas y reportes en una aplicación de escritorio que funciona sin internet. Caso de The Meowpany en Bolivia." },
     en: { title: "Cedrela: a system for an event venue", description: "Bookings, customers, finances, seating plans and reports in a desktop application that works offline. A case by The Meowpany in Bolivia." },
   },
-  caseJustilayfe: {
-    es: { title: "Justilayfe: catálogo mayorista con carrito", description: "Catálogo interactivo para una tienda mayorista: el cliente arma su carrito, el pedido llega por WhatsApp y la tienda maneja productos y stock." },
-    en: { title: "Justilayfe: wholesale catalog with a cart", description: "An interactive catalog for a wholesale store: customers build a cart, the order lands on WhatsApp and the store manages products and stock." },
-  },
   caseFavus: {
     es: { title: "FAVUS: aprender entre pares con desafíos reales", description: "Propuesta de aprendizaje en línea inspirada en una colmena: grupos pequeños, problemas reales de comunidades y evaluación hecha por personas." },
     en: { title: "FAVUS: peer learning with real challenges", description: "An online learning proposal inspired by a beehive: small groups, real problems from communities and assessment done by people." },

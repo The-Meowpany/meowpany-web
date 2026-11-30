@@ -10,7 +10,6 @@ export const routes = {
   services: { es: "/servicios/", en: "/en/services/" },
   work: { es: "/casos/", en: "/en/work/" },
   caseCedrela: { es: "/casos/cedrela/", en: "/en/work/cedrela/" },
-  caseJustilayfe: { es: "/casos/justilayfe/", en: "/en/work/justilayfe/" },
   caseFavus: { es: "/casos/favus/", en: "/en/work/favus/" },
   caseBonvia: { es: "/casos/bonvia/", en: "/en/work/bonvia/" },
   caseSitedock: { es: "/casos/sitedock/", en: "/en/work/sitedock/" },

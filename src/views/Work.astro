@@ -59,10 +59,14 @@ const copy = {
               <span class="tags"><span class="badge brand">{item.card[lang].badge}</span>{item.inDevelopment && <InDevelopment lang={lang} />}</span>
               <strong class="name">{item.card[lang].title}</strong>
               <span class="muted">{item.card[lang].text}</span>
-              {item.card[lang].with && <span class="with">{item.card[lang].with}</span>}
-              {item.logos && <span class="logos">{item.logos.map((file) => <span><img src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" /></span>)}</span>}
               <span class="go">{copy.caseCta}<Icon name="arrow-right" /></span>
             </span>
+            {item.logos && (
+              <span class:list={["backers", item.logosOn]}>
+                <span class="with">{item.card[lang].with}</span>
+                <span class="logos">{item.logos.map((file) => <img class={file} src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" />)}</span>
+              </span>
+            )}
           </a>
         ))}
       </div>
@@ -113,13 +117,32 @@ const copy = {
   .case:hover .art strong { transform: scale(1.05); }
   .text { display: grid; align-content: center; justify-items: start; gap: 0.7rem; padding: clamp(1.5rem, 4vw, 2.75rem); }
   .name { font: 700 clamp(1.5rem, 3vw, 2.1rem)/1.15 var(--font-display); color: var(--ink); text-wrap: balance; }
-  .with { margin-top: 0.5rem; color: var(--muted); font-size: 0.88rem; }
+  .backers { order: 3; grid-column: 1 / -1; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem clamp(1.5rem, 5vw, 4rem); padding: 1.4rem clamp(1.5rem, 4vw, 2.75rem); overflow: hidden; background: #fff; color: #5f5a62; box-shadow: inset 0 1px #ece9ec; }
+  :global([data-theme="dark"]) .backers:not(.night) { background: #f1eff2; box-shadow: none; }
+  .with { position: relative; flex: none; font-size: 0.95rem; font-weight: 600; }
+  .night { background: #04060b; color: rgb(255 255 255 / 72%); box-shadow: none; }
+  .night::before, .night::after { content: ""; position: absolute; top: -60%; width: 2px; height: 130px; border-radius: 2px; background: linear-gradient(transparent, #2f8cff 80%, #8fd0ff); transform: rotate(-58deg); opacity: 0.8; }
+  .night::before { left: 27%; }
+  .night::after { left: 46%; top: 5%; height: 90px; opacity: 0.5; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .logos { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .logos span { display: grid; place-items: center; height: 70px; padding: 8px 14px; border: 1px solid #e4e1e4; border-radius: 12px; background: #fff; }
-  .logos img { max-height: 52px; max-width: 130px; width: auto; height: auto; }
+  .logos { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem clamp(2rem, 5.5vw, 4.5rem); }
+  .logos img { display: block; width: auto; height: 62px; transition: transform 300ms var(--ease); }
+  .logos .bloomberg-philanthropies { height: 58px; }
+  .logos .canelones, .logos .el-abrojo { height: 82px; }
+  .logos .google { height: 46px; }
   .case:hover .go :global(svg) { transform: translateX(3px); }
-  @media (max-width: 760px) { .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); } .art { min-height: 190px; } .case:nth-child(even) .art { order: 0; } }
+  @media (max-width: 760px) {
+    .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+    .art { min-height: 190px; }
+    .case:nth-child(even) .art { order: 0; }
+    .backers { flex-direction: column; align-items: flex-start; padding-block: 1.25rem 1.5rem; }
+    .night::before, .night::after { display: none; }
+    .logos { flex-wrap: nowrap; justify-content: space-between; gap: 1rem; width: 100%; max-width: 420px; }
+    .logos img { height: 44px; min-width: 0; object-fit: contain; }
+    .logos .bloomberg-philanthropies { height: 38px; }
+    .logos .canelones, .logos .el-abrojo { height: 62px; }
+    .logos .google { height: 32px; }
+  }
   @media (prefers-reduced-motion: reduce) { .case:hover, .case:hover .art strong, .case:hover .lockup { transform: none; } }
   .include { list-style: none; margin: 0; padding: 0; }
   .include li { display: flex; align-items: center; gap: 0.9rem; color: var(--ink-2); }

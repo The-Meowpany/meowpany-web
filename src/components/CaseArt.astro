@@ -18,7 +18,6 @@ const noise = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; retur
   {art === "fan" && range(17).map((i) => <path d={`M-20 420 C 320 410, 520 ${400 - (i - 8) * 8}, 1240 ${270 - (i - 8) * 42}`} style={`--i:${i};--o:${1 - Math.abs(i - 8) / 10}`} />)}
   {art === "stack" && range(7).map((i) => <g style={`--i:${i}`} class="window"><rect x={250 + i * 92} y={430 - i * 58} width="330" height="210" rx="14" /><path d={`M${250 + i * 92} ${464 - i * 58}h330`} /><circle cx={272 + i * 92} cy={447 - i * 58} r="4" /><circle cx={288 + i * 92} cy={447 - i * 58} r="4" /></g>)}
   {art === "commits" && range(5).map((lane) => <g><path d={`M-20 ${90 + lane * 95} H1220`} />{range(22).map((i) => noise(lane * 31 + i) > 0.42 && <circle cx={30 + i * 55} cy={90 + lane * 95} r={4 + noise(lane * 7 + i) * 6} class="dot" style={`--i:${i + lane * 3}`} />)}{lane < 4 && range(4).map((i) => <path d={`M${110 + i * 275 + lane * 30} ${90 + lane * 95} c 55 0, 55 95, 110 95`} />)}</g>)}
-  {art === "cart" && range(40).map((i) => <rect class="tile" x={-30 + (i % 8) * 160} y={-30 + Math.floor(i / 8) * 125} width="140" height="105" rx="16" style={`--i:${Math.floor(noise(i) * 30)}`} />)}
   {art === "hive" && range(70).map((i) => { const row = Math.floor(i / 10), x = (i % 10) * 138 + (row % 2) * 69, y = row * 119 - 60; return <path class="cell" d={`M${x} ${y - 76}l66 38v76l-66 38l-66 -38v-76z`} style={`--i:${Math.floor(noise(i) * 26)}`} />; })}
 </svg>
 
@@ -31,12 +30,12 @@ const noise = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; retur
   .fan path { opacity: var(--o); animation: art-drift 9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.3s); }
   .window { animation: art-lift 7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.8s); }
   .dot { transform-box: fill-box; transform-origin: center; animation: art-blink 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.17s); }
-  .tile, .cell { fill: rgb(255 255 255 / 0%); animation: art-glow 7s ease-in-out infinite; animation-delay: calc(var(--i) * -0.27s); }
+  .cell { fill: rgb(255 255 255 / 0%); animation: art-glow 7s ease-in-out infinite; animation-delay: calc(var(--i) * -0.27s); }
   @keyframes art-glow { 50% { fill: rgb(255 255 255 / 26%); } }
   @keyframes art-drift { from { transform: translateY(-13px); } to { transform: translateY(13px) translateX(14px); } }
   @keyframes art-breathe { to { transform: scale(1.05); } }
   @keyframes art-flow { to { stroke-dashoffset: -1.02; } }
   @keyframes art-lift { from { transform: translateY(-8px); } to { transform: translateY(9px); } }
   @keyframes art-blink { 50% { transform: scale(0.45); opacity: 0.45; } }
-  @media (prefers-reduced-motion: reduce) { .waves path, .rings circle, .bridge path, .fan path, .window, .dot, .tile, .cell { animation: none; } .bridge path { stroke-dasharray: none; } }
+  @media (prefers-reduced-motion: reduce) { .waves path, .rings circle, .bridge path, .fan path, .window, .dot, .cell { animation: none; } .bridge path { stroke-dasharray: none; } }
 </style>

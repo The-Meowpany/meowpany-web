@@ -1,17 +1,19 @@
 // Case studies. `cards` is what the work page lists; a case with a `study` uses the shared page
 // (src/views/CaseStudy.astro). What a case says has to be checkable in its repository, and nothing is
 // called a result until it has been measured.
-import { favus, justilayfe } from "./casesMore";
+import { favus } from "./casesMore";
 import { bonvia, chronocode, poolpa, sitedock } from "./casesOwn";
 import type { Lang, RouteKey } from "./i18n";
 
 /** The drawing behind the name (src/components/CaseArt.astro). */
-export type Art = "waves" | "rings" | "bridge" | "fan" | "stack" | "commits" | "cart" | "hive";
+export type Art = "waves" | "rings" | "bridge" | "fan" | "stack" | "commits" | "hive";
 export type Screen = { file: string; label: string; alt: string };
 export type Study = {
   kicker: string; badge: string; lead: string; whatsapp: string;
   figures: [value: string, text: string][];
   screensTitle?: string; screensNote?: string; screens?: Screen[];
+  /** A contest or event the project took part in; image is public/cases/<file>.webp. */
+  event?: { image: string; alt: string; title: string; text: string };
   problemTitle: string; problem: string[];
   /** Small facts next to the problem: who it is for, where, what we did. */
   facts: [term: string, detail: string][];
@@ -29,6 +31,8 @@ export type Case = {
   colors: [from: string, to: string, line: string];
   card: Record<Lang, { badge: string; title: string; text: string; with?: string }>;
   logos?: string[];
+  /** Background of the strip that shows them, for logos drawn in white. */
+  logosOn?: "night";
   study?: Record<Lang, Study>;
 };
 
@@ -96,5 +100,5 @@ const cauce: Case = {
   },
 };
 
-export const cases: Case[] = [cedrela, cauce, justilayfe, sitedock, bonvia, poolpa, chronocode, favus];
+export const cases: Case[] = [cedrela, cauce, sitedock, bonvia, poolpa, chronocode, favus];
 export const caseOf = (key: RouteKey) => cases.find((item) => item.key === key)!;
