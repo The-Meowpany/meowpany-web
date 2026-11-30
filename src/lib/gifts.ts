@@ -91,10 +91,13 @@ export async function showGifts(card: HTMLElement, token: string) {
   async function badgeItem(title: string, note: string, theme: string, icon: string, organizer: string, won: boolean, special = false) {
     const { badgeCanvas } = await import("./art/badge.ts");
     const badge = { title, organizer, theme, icon, locked: !won, special };
-    const row = element("li", `badge-item${won ? " won" : ""}`, "");
+    const row = element("li", `badge-item${won ? " won" : ""}${special ? " special" : ""}`, "");
     const art = await badgeCanvas(badge, 480);
     art.setAttribute("aria-hidden", "true");
-    row.append(art, element("p", "badge-name", title), element("p", "badge-note", note));
+    const pin = element("div", "pin", "");
+    pin.append(art);
+    if (won) import("./motion.ts").then(({ tilt }) => tilt(pin, 26)).catch(() => {});
+    row.append(pin, element("p", "badge-name", title), element("p", "badge-note", note));
     if (won) {
       const button = element("button", "", copy.download);
       button.type = "button";
@@ -120,7 +123,11 @@ export async function showGifts(card: HTMLElement, token: string) {
       root.querySelector("[data-gift-progress]")!.textContent = fill(copy.progress, { got: earned.filter((badge) => badge.earned).length, total: earned.length });
       const items = earned.map((badge) => badgeItem(badge.title[language], badge.earned ? formatDate(badge.startsAt, language, badge.timeZone) : copy.onClaim, badge.theme, badge.icon, organizer, badge.earned));
       if (special) items.push(badgeItem(copy.special, special.have >= special.total ? copy.specialWon : fill(copy.needs, { n: special.total }), "graphite", "crown", organizer, special.have >= special.total, true));
-      badges.replaceChildren(...await Promise.all(items));
+      const shown = await Promise.all(items);
+      for (const rows of [shown, [...list.children] as HTMLElement[]]) rows.forEach((row, i) => row.style.setProperty("--i", String(Math.min(i, 10))));
+      badges.replaceChildren(...shown);
+      const won = earned.filter((badge) => badge.earned).length;
+      requestAnimationFrame(() => root.querySelector<HTMLElement>("[data-gift-bar]")!.style.setProperty("--done", String(earned.length ? won / earned.length : 0)));
       status.textContent = "";
     } catch (error) {
       // Without the list there is nothing to show; the certificate is already on screen.

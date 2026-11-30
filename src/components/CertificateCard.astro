@@ -14,7 +14,7 @@ const text = workshopCopy[lang];
 const copy = text.certificate;
 ---
 <div class="certificate" data-certificate hidden data-lang={lang} data-api={services.workshopsApi} data-verify={path("workshopVerify", lang)} data-page={path("workshopCertificate", lang)} data-text={JSON.stringify(text)}>
-  <div class="art" data-art aria-hidden="true"></div>
+  <div class="stage"><div class="art" data-art aria-hidden="true"></div></div>
   <article class="details">
     <div class="summary">
       <p class="status"><span data-status-label></span></p>
@@ -37,12 +37,42 @@ const copy = text.certificate;
 <style>
   .certificate { max-width: 1000px; margin: 0 auto; }
   .note-line:empty { display: none; }
-  .art { position: relative; aspect-ratio: 1754 / 1240; border-radius: 10px; overflow: hidden; background: #f4efea; box-shadow: 0 2px 4px rgb(30 12 24 / 12%), 0 30px 70px -24px rgb(60 16 44 / 45%); }
+  /* The paper is laid on the table, the seal settles and light crosses it. */
+  .stage { perspective: 1400px; animation: cert-lay 900ms var(--ease) backwards; }
+  @keyframes cert-lay { from { opacity: 0; transform: translateY(46px) scale(0.94) rotateX(16deg); } }
+  .art { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 220ms ease-out, box-shadow 220ms ease-out; position: relative; aspect-ratio: 1754 / 1240; border-radius: 10px; overflow: hidden; background: #f4efea; box-shadow: 0 2px 4px rgb(30 12 24 / 12%), 0 30px 70px -24px rgb(60 16 44 / 45%); }
   .art :global(canvas) { display: block; width: 100%; height: 100%; }
+  .art:not(:has(canvas)) { background: linear-gradient(100deg, #f4efea 35%, #fffdfa 50%, #f4efea 65%) 100% 0 / 220% 100%; animation: cert-wait 1.2s linear infinite; }
+  @keyframes cert-wait { to { background-position: -120% 0; } }
+  .art :global(canvas) { animation: cert-ink 700ms var(--ease) backwards; }
+  @keyframes cert-ink { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  .art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 34%), transparent 42%); opacity: 0; transition: opacity 220ms; pointer-events: none; mix-blend-mode: soft-light; }
+  .art:hover::before { opacity: 1; }
+  .art:hover { box-shadow: 0 2px 4px rgb(30 12 24 / 12%), 0 44px 90px -26px rgb(60 16 44 / 55%); }
   /* Light passes over the paper once, as when tilting a printed one. */
-  .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 42%) 50%, transparent 60%); transform: translateX(-100%); animation: sheen 1.5s 0.4s ease-out 1 forwards; pointer-events: none; }
-  @keyframes sheen { to { transform: translateX(100%); } }
-  @media (prefers-reduced-motion: reduce) { .art::after { display: none; } }
+  .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 42%) 50%, transparent 60%); transform: translateX(-100%); animation: cert-sheen 1.5s 0.9s ease-out 1 forwards; pointer-events: none; }
+  @keyframes cert-sheen { to { transform: translateX(100%); } }
+  .summary > *, dl :global(div), .actions, .keep { animation: cert-rise 520ms var(--ease) backwards; animation-delay: calc(420ms + var(--i, 0) * 70ms); }
+  .summary > :nth-child(2), dl :global(div:nth-child(2)) { --i: 1; }
+  .summary > :nth-child(3), dl :global(div:nth-child(3)) { --i: 2; }
+  .summary > :nth-child(4), dl :global(div:nth-child(4)) { --i: 3; }
+  dl :global(div:nth-child(5)), .actions { --i: 4; }
+  dl :global(div:nth-child(n + 6)), .keep { --i: 5; }
+  @keyframes cert-rise { from { opacity: 0; transform: translateY(14px); } }
+  .status span { animation: cert-pop 420ms 620ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+  @keyframes cert-pop { from { opacity: 0; transform: scale(0.6); } }
+  .note-line:not(:empty) { animation: cert-rise 300ms var(--ease); }
+  .actions .btn:disabled { background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 35%) 50%, transparent 70%); background-size: 220% 100%; animation: cert-wait 1.1s linear infinite; }
+  /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes cert-lay { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cert-ink { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cert-rise { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes cert-pop { from { opacity: 0; } to { opacity: 1; } }
+    .art { transform: none; transition: none; }
+    .art:not(:has(canvas)), .actions .btn:disabled { animation: none; }
+    .art::after { display: none; }
+  }
   [data-status="void"] .art { filter: grayscale(1); opacity: 0.45; }
   .details { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem 3rem; margin-top: 2.25rem; }
   h2 { margin: 0.5rem 0 0.2rem; font: 400 clamp(2rem, 6vw, 2.9rem)/1.1 "Instrument Serif", Georgia, serif; letter-spacing: -0.01em; overflow-wrap: anywhere; }

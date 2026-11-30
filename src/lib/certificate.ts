@@ -40,7 +40,8 @@ export function sheetOf(cert: Certificate, text: WorkshopCopy, lang: "es" | "en"
   };
 }
 
-export function showCertificate(root: HTMLElement, cert: Certificate, token: string) {
+/** `fresh` is the moment someone gets it, which is celebrated. */
+export function showCertificate(root: HTMLElement, cert: Certificate, token: string, fresh = false) {
   const { lang = "es", api = "", verify = "", page = "" } = root.dataset;
   const text = JSON.parse(root.dataset.text!) as WorkshopCopy;
   const language = lang === "en" ? "en" : "es";
@@ -69,8 +70,15 @@ export function showCertificate(root: HTMLElement, cert: Certificate, token: str
     draw(sheet, 1754).then((canvas) => at("art").replaceChildren(canvas)).catch(() => { at("art").hidden = true; });
     return sheet;
   };
-  show(cert);
   root.hidden = false;
+  show(cert);
+  import("./motion.ts").then(async ({ confetti, tilt }) => {
+    tilt(at("art"), 8);
+    if (!fresh) return;
+    const { themeOf } = await import("./art/themes.ts");
+    const theme = themeOf(cert.event.theme);
+    confetti([theme.main, theme.light, theme.metal[1], theme.metal[0], "#ca678e"], at("art"));
+  }).catch(() => {});
   import("./gifts.ts").then(({ showGifts }) => showGifts(root, token)).catch(() => {});
 
   const link = `${new URL(page, location.href).href}#${token}`;

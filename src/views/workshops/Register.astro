@@ -225,7 +225,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
         history.replaceState(null, "", `${page}#${token}`);
         updateSwitch();
         root.hidden = true;
-        showCertificate(card, cert, token);
+        showCertificate(card, cert, token, true);
         heading.textContent = text.certificate.ready;
         lead.hidden = true;
         document.title = text.certificate.title;
@@ -255,6 +255,33 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
 </script>
 
 <style>
+  .step > * { animation: register-step 480ms var(--ease) backwards; }
+  .step > :nth-child(2) { animation-delay: 70ms; }
+  .step > :nth-child(3) { animation-delay: 140ms; }
+  .step > :nth-child(4) { animation-delay: 210ms; }
+  .step > :nth-child(n + 5) { animation-delay: 280ms; }
+  @keyframes register-step { from { opacity: 0; transform: translateY(18px); } }
+  .step [aria-invalid="true"] { animation: register-shake 360ms ease-in-out; }
+  @keyframes register-shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } 90% { transform: translateX(2px); } }
+  .error:not(:empty) { animation: register-step 260ms var(--ease); }
+  .step .btn:disabled { background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 35%) 50%, transparent 70%); background-size: 220% 100%; animation: register-wait 1.1s linear infinite; }
+  @keyframes register-wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  .step input { transition: border-color 160ms, box-shadow 160ms; }
+  .pick input { transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .pick:active input { transform: scale(0.75); }
+  .pick input:checked { animation: register-tick 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes register-tick { from { transform: scale(0.6); } }
+  .privacy { interpolate-size: allow-keywords; }
+  .privacy::details-content { height: 0; overflow: clip; transition: height 340ms var(--ease), content-visibility 340ms allow-discrete; }
+  .privacy[open]::details-content { height: auto; }
+  .privacy[open] dl > div { animation: register-step 420ms var(--ease) backwards; }
+  .privacy dl > :nth-child(2) { animation-delay: 60ms; }
+  .privacy dl > :nth-child(3) { animation-delay: 120ms; }
+  .privacy dl > :nth-child(4) { animation-delay: 180ms; }
+  .privacy dl > :nth-child(5) { animation-delay: 240ms; }
+  .privacy dl > :nth-child(6) { animation-delay: 300ms; }
+  .tile :global(svg) { transition: transform 240ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .privacy dl > div:hover .tile :global(svg) { transform: scale(1.18) rotate(-6deg); }
   .step { display: grid; gap: 1.5rem; max-width: 560px; margin: 0 auto; }
   .step > .btn { justify-self: start; }
   .field { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
@@ -287,5 +314,11 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
   .privacy dd { margin: 0.1rem 0 0 calc(36px + 0.8rem); font-size: 0.93rem; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
   .tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); }
   .tile :global(svg) { width: 18px; height: 18px; }
-  @media (prefers-reduced-motion: reduce) { .privacy, .privacy summary :global(svg:last-child) { transition: none; } }
+  /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes register-step { from { opacity: 0; } to { opacity: 1; } }
+    .step [aria-invalid="true"], .step .btn:disabled, .pick input:checked { animation: none; }
+    .pick input, .tile :global(svg), .privacy, .privacy summary :global(svg:last-child), .privacy::details-content { transition: none; }
+    .privacy dl > div:hover .tile :global(svg) { transform: none; }
+  }
 </style>

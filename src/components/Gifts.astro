@@ -11,6 +11,7 @@ const copy = workshopCopy[Astro.props.lang].gifts;
     <h2 id="gifts-title">{copy.set}</h2>
     <p data-gift-progress></p>
   </div>
+  <div class="bar" aria-hidden="true"><span data-gift-bar></span></div>
   <ul class="badges" data-badges></ul>
   <label class="remember"><input type="checkbox" data-remember /><span>{copy.remember}<small>{copy.rememberNote}</small></span></label>
   <div data-gift-box>
@@ -31,9 +32,33 @@ const copy = workshopCopy[Astro.props.lang].gifts;
   ul { list-style: none; margin: 0; padding: 0; }
   .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 2rem 1.25rem; margin: 2rem 0; }
   .badges :global(.badge-item) { display: grid; justify-items: center; align-content: start; text-align: center; }
-  .badges :global(canvas) { width: 100%; max-width: 220px; height: auto; transition: transform 260ms var(--ease); }
-  .badges :global(.badge-item.won:hover canvas) { transform: translateY(-5px) rotate(-2deg); }
-  @media (prefers-reduced-motion: reduce) { .badges :global(canvas) { transition: none; } .badges :global(.badge-item.won:hover canvas) { transform: none; } }
+  .badges :global(.badge-item) { animation: gift-arrive 620ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+  @keyframes gift-arrive { from { opacity: 0; transform: translateY(22px) scale(0.86); } }
+  .badges :global(.pin) { position: relative; width: 100%; max-width: 220px; perspective: 700px; }
+  .badges :global(canvas) { display: block; width: 100%; height: auto; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 200ms ease-out; }
+  /* Earned ones turn once, as a coin does, before they settle. */
+  .badges :global(.won canvas) { animation: gift-coin 900ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+  @keyframes gift-coin { from { transform: rotateY(-200deg) scale(0.7); } }
+  .badges :global(.won .pin::after) { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 55%) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; opacity: 0; pointer-events: none; }
+  .badges :global(.won .pin:hover::after) { animation: gift-shine 900ms ease-out; }
+  @keyframes gift-shine { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -60% 0; } }
+  .badges :global(.special.won .pin::before) { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: conic-gradient(#ff9ec7, #ffd48a, #b9f7c5, #8fd8ff, #c4a8ff, #ff9ec7); filter: blur(18px); opacity: 0.5; animation: gift-spin 7s linear infinite; }
+  @keyframes gift-spin { to { transform: rotate(1turn); } }
+  .badges :global(.special canvas) { position: relative; }
+  .list :global(.gift) { animation: gift-arrive 480ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); transition: border-color 180ms, transform 180ms var(--ease), box-shadow 180ms; }
+  .list :global(.gift:not(.locked):hover) { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .remember input { transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .remember input:active { transform: scale(0.8); }
+  .bar { height: 6px; margin-top: 0.9rem; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--brand); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 1s 200ms var(--ease); }
+  /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
+  @media (prefers-reduced-motion: reduce) {
+    @keyframes gift-arrive { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes gift-coin { from { opacity: 0; } to { opacity: 1; } }
+    .badges :global(.special.won .pin::before), .badges :global(.won .pin:hover::after) { animation: none; }
+    .badges :global(canvas), .list :global(.gift), .remember input, .bar span { transition: none; }
+    .list :global(.gift:not(.locked):hover) { transform: none; }
+  }
   .badges :global(p) { margin: 0.15rem 0 0; }
   .badges :global(.badge-name) { font-weight: 650; color: var(--ink); line-height: 1.3; }
   .badges :global(.badge-note) { font-size: 0.88rem; color: var(--muted); }
