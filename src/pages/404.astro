@@ -1,12 +1,12 @@
 ---
 import Base from "../layouts/Base.astro";
-import Logo from "../components/Logo.astro";
+import Cat from "../components/Cat.astro";
 import { path } from "../i18n";
 ---
 <Base lang="es" title="Página no encontrada" description="Esta página no existe." noindex>
   <section class="section center">
     <div class="wrap">
-      <span class="lost"><Logo size={96} withText={false} /></span>
+      <span class="lost"><span class="bubble">¿Miau?</span><Cat /></span>
       <h1>Este gato se perdió</h1>
       <p class="lead">La página que busca no existe o cambió de lugar. <span lang="en">This page doesn't exist.</span></p>
       <div class="actions" style="justify-content:center">
@@ -17,5 +17,6 @@ import { path } from "../i18n";
   </section>
 </Base>
 <style>
-  .lost { display: inline-block; animation: float 5s ease-in-out infinite; }
+  .lost { position: relative; display: inline-block; width: min(60vw, 300px); margin: 3rem 0 1.5rem; animation: float 5s ease-in-out infinite; }
+  .bubble { position: absolute; right: -8%; top: -3rem; padding: 0.7rem 1.2rem; border-radius: 18px 18px 18px 5px; background: #8f3a60; color: #fff; font: 800 1.3rem/1 var(--font-display); }
 </style>

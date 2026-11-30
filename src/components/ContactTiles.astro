@@ -1,0 +1,41 @@
+---
+// Ways to reach us, as a mosaic: the cat answers, and every channel has its own scene.
+import Cat from "./Cat.astro";
+import { path, type Lang } from "../i18n";
+import { site, whatsappLink } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { mail: "Correo", mailNote: "Menos de un día hábil", call: "Llamada de 30 minutos", callNote: "Por videollamada, sin compromiso", wa: "Hola, quiero consultar por un proyecto.", li: "Novedades de la empresa" },
+  en: { mail: "Email", mailNote: "Within one business day", call: "30-minute call", callNote: "On video, no strings attached", wa: "Hi, I'd like to ask about a project.", li: "Company news" },
+}[lang];
+const wa = whatsappLink(copy.wa);
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+<div class="channels">
+  <a class="tile mail" href={`mailto:${site.email}`}><svg viewBox="0 0 1200 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g class="soft faint">{range(13).map((i) => <path d={`M-10 ${2 + i * 22}q150-36 300 0t300 0t300 0t320 0`} />)}</g></svg><span class="peek"><Cat /></span><span class="text"><strong>{copy.mail}</strong><span class="value">{site.email}</span><small>{copy.mailNote}</small></span></a>
+  <a class="tile call" href={path("book", lang)}><svg viewBox="0 0 200 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g class="soft">{range(7).map((i) => <circle cx="170" cy="20" r={26 + i * 26} />)}</g><rect x="92" y="26" width="84" height="64" rx="14" fill="#fff" /><path d="M176 48l20-12v44l-20-12z" fill="#f0a3c2" /><circle cx="134" cy="52" r="11" fill="#ca678e" /><path d="M114 84a20 16 0 0 1 40 0z" fill="#ca678e" /></svg><span class="text"><strong>{copy.call}</strong><small>{copy.callNote}</small></span></a>
+  {wa && <a class="tile wa" href={wa} rel="noopener" target="_blank"><svg viewBox="0 0 200 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><circle cx="184" cy="20" r="92" fill="#26ad64" /><g class="typing"><path d="M98 24h62a22 22 0 0 1 22 22v20a22 22 0 0 1-22 22h-30l-22 20V88h-10a22 22 0 0 1-22-22V46a22 22 0 0 1 22-22z" fill="#fff" />{range(3).map((i) => <circle style={`--i:${i}`} cx={108 + i * 21} cy="56" r="7" fill="#1c9a55" />)}</g></svg><span class="text"><strong>WhatsApp</strong><small>{site.whatsappDisplay}</small></span></a>}
+  <a class="tile in" href={site.linkedin} rel="noopener" target="_blank"><svg viewBox="0 0 200 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g fill="none" stroke="#5aa4ea" stroke-width="2"><path d="M74 40l66 26-28-50 66 14M140 66l44 40M74 40l20 62 46-36" /></g><g fill="#fff"><circle cx="74" cy="40" r="9" /><circle cx="112" cy="16" r="6" /><circle cx="178" cy="30" r="8" /><circle cx="94" cy="102" r="7" /><circle cx="184" cy="106" r="8" /><rect x="116" y="42" width="48" height="48" rx="13" /></g><text x="140" y="78" text-anchor="middle" font-size="33" font-weight="800" fill="#0a5bab">in</text></svg><span class="text"><strong>LinkedIn</strong><small>{copy.li}</small></span></a>
+</div>
+<style>
+  .channels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 1.25rem; }
+  .tile { position: relative; grid-column: span 2; min-height: 230px; overflow: hidden; border-radius: 24px; color: #fff; text-decoration: none; transition: transform 300ms var(--ease), box-shadow 300ms var(--ease); }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -24px rgb(30 15 30 / 65%); }
+  .tile > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mail { grid-column: 1 / -1; min-height: 250px; background: #8f3a60; }
+  .call { background: #4a2140; } .wa { background: #17814a; } .in { background: #0a5bab; }
+  .soft :global(*) { fill: none; stroke: rgb(255 255 255 / 15%); stroke-width: 1.2; }
+  .faint :global(*) { stroke: rgb(255 255 255 / 9%); }
+  .peek { position: absolute; right: 5%; bottom: 0; width: min(36%, 330px); transform: translateY(16%); }
+  .text { position: absolute; left: 1.6rem; right: 1.4rem; bottom: 1.4rem; display: grid; gap: 0.3rem; }
+  .mail .text { right: 42%; }
+  .text strong { color: #fff; font: 800 clamp(1.5rem, 2.6vw, 2.1rem)/1.05 var(--font-display); }
+  .value { font-size: clamp(1rem, 1.8vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
+  .text small { font-size: 0.95rem; color: rgb(255 255 255 / 88%); }
+  .typing circle { animation: ct-dot 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.18s); }
+  @keyframes ct-dot { 30% { opacity: 0.25; } }
+  @media (max-width: 720px) { .tile { grid-column: 1 / -1; min-height: 190px; } .mail { min-height: 300px; } .mail .text { right: 1.4rem; bottom: auto; top: 1.4rem; } .peek { width: 56%; } }
+  @media (prefers-reduced-motion: reduce) { .tile:hover { transform: none; } }
+</style>

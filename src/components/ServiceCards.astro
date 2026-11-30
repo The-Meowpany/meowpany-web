@@ -23,7 +23,7 @@ const anchor = (key: string) => (key === "hours" ? "exterior" : key);
 <div class:list={["services", "balance", { detailed }]}>
   {list.map((s) => (
     <article class="card service reveal" id={detailed ? anchor(s.key) : undefined}>
-      <div class="scene"><ServiceArt kind={s.key} /><span class="badge"><Icon name="clock" />{s.time}</span></div>
+      <div class:list={["scene", `on-${s.key}`]}><ServiceArt kind={s.key} /><span class="badge"><Icon name="clock" />{s.time}</span></div>
       <Title>{s.title}</Title>
       <p class="muted summary">{s.summary}</p>
       {detailed && <p class="for"><strong>{copy.forWho}:</strong> {s.forWho}</p>}
@@ -51,8 +51,13 @@ const anchor = (key: string) => (key === "hours" ? "exterior" : key);
   .summary { margin-bottom: 1.25rem; }
   .for { font-size: 0.95rem; color: var(--ink-2); }
   h2 { margin: 0 0 0.5rem; font-size: 1.45rem; }
-  .scene { position: relative; height: 150px; margin: calc(1.6rem * -1) calc(1.6rem * -1) 1.25rem; overflow: hidden; background: linear-gradient(160deg, var(--brand-soft), transparent 85%), var(--soft); border-bottom: 1px solid var(--line); }
-  .scene .badge { position: absolute; top: 0.8rem; right: 0.8rem; background: var(--bg); }
+  .scene { position: relative; height: 170px; margin: -1.6rem -1.6rem 1.35rem; padding-top: 14px; overflow: hidden; }
+  .on-website { background: #8f3a60; }
+  .on-store { background: #8a5206; }
+  .on-custom { background: #4a2140; }
+  .on-support { background: #14663f; }
+  .on-hours { background: #0a5bab; }
+  .scene .badge { position: absolute; top: 0.8rem; right: 0.8rem; border-color: transparent; background: #fff; color: #2b282d; }
   .scene .badge :global(svg) { width: 13px; height: 13px; }
   .service { overflow: hidden; }
   .proof { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.9rem; align-items: center; margin-top: auto; padding: 0.75rem 0.9rem 0.75rem 0.75rem; border-radius: 14px; background: var(--soft); color: inherit; text-decoration: none; }

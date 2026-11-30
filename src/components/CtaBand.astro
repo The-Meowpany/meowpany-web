@@ -1,15 +1,23 @@
 ---
 import Icon from "./Icon.astro";
+import Cat from "./Cat.astro";
 import Guarantees from "./Guarantees.astro";
 import { path, type Lang, t } from "../i18n";
 import { availability } from "../site";
+import { routeOf } from "../seo";
 
 interface Props { lang: Lang; title: string; text: string; note?: { text: string; href: string; label: string } }
 const { lang, title, text, note } = Astro.props;
 const copy = t(lang);
+// Where people are about to decide (prices, terms, how we work), nothing competes with the decision.
+const route = routeOf(Astro.url.pathname, lang);
+const sober = ["pricing", "process", "security", "offers", "partners", "hire", "quote", "book", "estimate", "audit", "roi", "diagnosis"].includes(route ?? "");
+// The home page already has the cat twice.
+const cat = !sober && route !== "home";
 ---
-<section class="cta">
+<section class:list={["cta", { playful: !sober, cat }]}>
   <div class="wrap">
+    {cat && <div class="peek" aria-hidden="true"><Cat /></div>}
     <div class="panel reveal">
       <div class="main">
         <div class="copy">
@@ -91,6 +99,22 @@ const copy = t(lang);
   }
   .offer a:hover { color: var(--primary); }
   .offer a :global(svg) { width: 14px; height: 14px; }
+
+  .cta .wrap { position: relative; }
+  .cta.cat { padding-top: clamp(7rem, 12vw, 9.5rem); }
+  .peek { position: absolute; right: clamp(1.5rem, 7%, 6rem); bottom: 100%; width: clamp(120px, 14vw, 178px); height: clamp(68px, 8.2vw, 104px); overflow: hidden; pointer-events: none; }
+  .playful .panel { border-color: transparent; border-radius: 28px; color: #fff; background: repeating-radial-gradient(circle at 92% -10%, transparent 0 25px, rgb(255 255 255 / 9%) 25px 26.2px), #8f3a60; }
+  .playful h2, .playful .slot, .playful .link, .playful .offer a { color: #fff; }
+  .playful .kicker, .playful .slot :global(svg), .playful .offer-label { color: #ffc9dd; }
+  .playful .lede, .playful .offer { color: rgb(255 255 255 / 90%); }
+  .playful .link { border-color: rgb(255 255 255 / 50%); }
+  .playful .link:hover { border-color: #fff; }
+  .playful .offer, .playful .seal-row { border-color: rgb(255 255 255 / 22%); }
+  .playful .btn-primary { background: #fff; color: #8f3a60; box-shadow: 0 14px 30px -14px rgb(40 5 25 / 70%); }
+  .playful .btn-primary:hover { background: #ffe9f1; }
+  .playful .seal-row :global(li) { border-color: transparent; background: rgb(255 255 255 / 14%); color: #fff; }
+  .playful .seal-row :global(.mark) { background: #fff; color: #8f3a60; }
+  .playful .seal-row :global(a) { color: #fff; }
 
   @media (max-width: 860px) {
     .main { flex-direction: column; align-items: stretch; gap: 1.5rem; }

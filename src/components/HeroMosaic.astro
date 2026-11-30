@@ -1,0 +1,108 @@
+---
+// The opening picture: the cat says hello, and around it the three things a visitor can do next, each
+// drawn as a small scene. Same idea as the email signature (scripts/email-signature.mjs).
+import Cat from "./Cat.astro";
+import { path, type Lang, t } from "../i18n";
+import { availability } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { hi: ["¡Buenos días!", "¡Buenas tardes!", "¡Buenas noches!"], pet: ["¡Miau!", "Prrr…", "¿Conversamos?"], touch: "Saludar al gato", call: "Agende una llamada", callNote: "30 minutos, sin costo", first: "72 horas", firstNote: "Su primera versión, gratis", work: "Casos", workNote: "Vea lo que ya construimos" },
+  en: { hi: ["Good morning!", "Good afternoon!", "Good evening!"], pet: ["Meow!", "Purr…", "Shall we talk?"], touch: "Say hello to the cat", call: "Book a call", callNote: "30 minutes, free", first: "72 hours", firstNote: "Your first version, free", work: "Our work", workNote: "See what we've built" },
+}[lang];
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+<div class="mosaic">
+  <button type="button" class="tile hello" data-hello data-hi={JSON.stringify(copy.hi)} data-pet={JSON.stringify(copy.pet)} aria-label={copy.touch}>
+    <svg class="lines" viewBox="0 0 520 260" preserveAspectRatio="none" aria-hidden="true">{range(12).map((i) => <path d={`M-20 ${10 + i * 24} C 130 ${-28 + i * 24}, 230 ${62 + i * 24}, 350 ${10 + i * 24} S 480 ${-14 + i * 24}, 560 ${24 + i * 24}`} style={`--i:${i}`} />)}</svg>
+    <span class="bubble" data-bubble aria-live="polite">{copy.hi[0]}</span>
+    <span class="peek"><Cat /></span>
+  </button>
+  <a class="tile call" href={`${path("book", lang)}?for=prototype`}>
+    <svg viewBox="0 0 220 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g class="rings">{range(8).map((i) => <circle cx="190" cy="16" r={28 + i * 24} />)}</g><g class="swing"><rect x="108" y="20" width="94" height="88" rx="14" fill="#fff" /><path d="M108 34a14 14 0 0 1 14-14h66a14 14 0 0 1 14 14v11h-94z" fill="#ca678e" /><path d="M131 12v16M179 12v16" stroke="#ffd9e7" stroke-width="7" stroke-linecap="round" />{range(12).map((i) => <rect class={i === 6 ? "today" : undefined} x={118 + (i % 4) * 19.5} y={55 + Math.floor(i / 4) * 16} width="13" height="11" rx="3" fill={i === 6 ? "#8f3a60" : "#f3d9e3"} />)}</g></svg>
+    <strong>{copy.call}</strong>
+    <small data-cta-slot data-next="{when}" data-locale={lang === "es" ? "es-UY" : "en-US"} data-availability={JSON.stringify(availability)}><span>{copy.callNote}</span></small>
+  </a>
+  <a class="tile first" href={path("firstVersion", lang)}>
+    <svg viewBox="0 0 220 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g class="window"><rect x="84" y="18" width="122" height="82" rx="11" fill="#fff" stroke="#e3a9c1" stroke-width="1.5" /><path d="M84 37h122" stroke="#e3a9c1" stroke-width="1.5" /><g fill="#ca678e"><circle cx="96" cy="27.5" r="3" /><circle cx="107" cy="27.5" r="3" /><circle cx="118" cy="27.5" r="3" /><rect x="97" y="50" width="54" height="9" rx="4.5" /><rect x="97" y="79" width="34" height="12" rx="6" /></g><rect x="97" y="65" width="42" height="5" rx="2.5" fill="#f0c6d7" /><g class="bars" fill="#ca678e">{[18, 30, 24, 40].map((h, i) => <rect x={160 + i * 10} y={91 - h} width="7" height={h} rx="2" style={`--i:${i}`} />)}</g></g></svg>
+    <strong>{copy.first}</strong><small>{copy.firstNote}</small>
+  </a>
+  <a class="tile work" href={path("work", lang)}>
+    <svg viewBox="0 0 520 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <clipPath id="hm-a"><path d="M0 0h196l-46 120H0z" /></clipPath><clipPath id="hm-b"><path d="M196 0h170l-46 120H150z" /></clipPath><clipPath id="hm-c"><path d="M366 0h154v120H320z" /></clipPath>
+      <path d="M0 0h196l-46 120H0z" fill="#3a4354" /><path d="M196 0h170l-46 120H150z" fill="#0f6f5c" /><path d="M366 0h154v120H320z" fill="#a8391f" />
+      <g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"><g clip-path="url(#hm-a)" class="rings">{range(9).map((i) => <circle cx="60" cy="30" r={12 + i * 17} />)}</g><g clip-path="url(#hm-b)" class="drift">{range(8).map((i) => <path d={`M140 ${4 + i * 17}q30-20 60 0t60 0 60 0 60 0`} />)}</g><g clip-path="url(#hm-c)">{range(9).map((i) => <path d={`M320 100Q420 92 530 ${-10 + i * 17}`} />)}</g></g>
+    </svg>
+    <span><strong>{copy.work}</strong><small>{copy.workNote}</small></span>
+  </a>
+</div>
+
+<script>
+  // The greeting goes with the visitor's own clock, and changes when the cat is touched.
+  for (const tile of document.querySelectorAll<HTMLElement>("[data-hello]")) {
+    const bubble = tile.querySelector<HTMLElement>("[data-bubble]")!;
+    const hour = new Date().getHours();
+    const hi = (JSON.parse(tile.dataset.hi!) as string[])[hour >= 6 && hour < 12 ? 0 : hour >= 12 && hour < 20 ? 1 : 2];
+    const pet = JSON.parse(tile.dataset.pet!) as string[];
+    let times = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    bubble.textContent = hi;
+    tile.addEventListener("click", () => {
+      bubble.textContent = pet[times++ % pet.length];
+      tile.classList.remove("happy");
+      void tile.offsetWidth;
+      tile.classList.add("happy");
+      clearTimeout(timer);
+      timer = setTimeout(() => { bubble.textContent = hi; tile.classList.remove("happy"); }, 2600);
+    });
+  }
+</script>
+
+<style>
+  .mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile { position: relative; display: block; overflow: hidden; padding: 0; border: 0; border-radius: 24px; color: #fff; font: inherit; text-align: left; text-decoration: none; transition: transform 300ms var(--ease), box-shadow 300ms var(--ease); }
+  .tile:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -24px rgb(60 20 45 / 60%); }
+  .tile svg:not(:global(.cat)) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .call, .first { display: flex; flex-direction: column; justify-content: flex-end; gap: 0.45rem; padding: 1.15rem 1.25rem; }
+  .tile strong { position: relative; color: inherit; font: 800 clamp(1.3rem, 2vw, 1.65rem)/1.04 var(--font-display); }
+  .tile small { position: relative; font-size: 0.88rem; font-weight: 600; line-height: 1.2; opacity: 0.92; }
+  .hello { grid-column: 1 / -1; height: clamp(210px, 22vw, 270px); background: #8f3a60; cursor: pointer; }
+  .lines path { fill: none; stroke: #aa5580; stroke-width: 1.3; animation: hm-wave 9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.6s); }
+  .peek { position: absolute; left: 50%; bottom: 0; width: min(68%, 310px); transform: translate(-50%, 17%); animation: hm-breathe 5s ease-in-out infinite alternate; }
+  .bubble { position: absolute; z-index: 1; left: 7%; top: 1.25rem; padding: 0.65rem 1.1rem; border-radius: 18px 18px 18px 5px; background: #fff; color: #8f3a60; font: 800 clamp(1.05rem, 1.7vw, 1.3rem)/1 var(--font-display); }
+  .happy .peek { animation: hm-jump 620ms var(--ease); }
+  .happy .bubble { animation: hm-pop 420ms var(--ease); }
+  .call, .first { height: clamp(190px, 17.5vw, 225px); }
+  .call > svg, .first > svg { height: 80% !important; }
+  .call { background: #4a2140; }
+  .call small { color: #f3b4cd; opacity: 1; }
+  .rings circle { fill: none; stroke: #6b3a5e; }
+  .work .rings circle { stroke: #fff; }
+  .swing { transform-origin: 155px 10px; transform: rotate(8deg); transition: transform 500ms var(--ease); }
+  .call:hover .swing { transform: rotate(-5deg); }
+  .today { animation: hm-pulse 2s ease-in-out infinite; }
+  .first { background: #f9dfe9; color: #8f3a60; }
+  .window { transform-origin: 145px 60px; transform: rotate(-5deg); transition: transform 500ms var(--ease); }
+  .first:hover .window { transform: rotate(0) translateY(-3px); }
+  .bars rect { transform-box: fill-box; transform-origin: bottom; animation: hm-bar 3s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.7s); }
+  .work { grid-column: 1 / -1; height: 112px; background: #052c27; }
+  .work::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 58%), transparent 70%); }
+  .work > span { position: absolute; z-index: 1; left: 1.25rem; bottom: 1.1rem; display: grid; gap: 0.25rem; }
+  .drift { animation: hm-drift 6s ease-in-out infinite alternate; }
+  @keyframes hm-wave { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+  @keyframes hm-breathe { from { transform: translate(-50%, 18%); } to { transform: translate(-50%, 13%); } }
+  @keyframes hm-jump { 0%, 100% { transform: translate(-50%, 17%); } 35% { transform: translate(-50%, 2%) rotate(-3deg); } 70% { transform: translate(-50%, 19%) rotate(2deg); } }
+  @keyframes hm-pop { from { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.06); } }
+  @keyframes hm-pulse { 50% { opacity: 0.45; } }
+  @keyframes hm-bar { from { transform: scaleY(0.55); } }
+  @keyframes hm-drift { to { transform: translateX(-28px); } }
+  @media (max-width: 620px) { .call, .first { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lines path, .peek, .happy .peek, .bars rect, .drift { animation: none; }
+    .tile:hover, .call:hover .swing, .first:hover .window { transform: none; }
+    .call:hover .swing { transform: rotate(8deg); }
+    .happy .bubble { animation: hm-fade 300ms; }
+    @keyframes hm-fade { from { opacity: 0; } }
+  }
+</style>

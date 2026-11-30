@@ -3,7 +3,7 @@
 interface Props { kind: "website" | "store" | "custom" | "support" | "hours" }
 const { kind } = Astro.props;
 ---
-<svg class="service-art" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+<svg class:list={["service-art", kind]} viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   {kind === "website" && <><rect class="b" x="50" y="16" width="220" height="150" rx="12" /><path class="l" d="M50 42h220" /><circle class="d" cx="66" cy="29" r="4" /><circle class="d" cx="80" cy="29" r="4" /><rect class="f" x="68" y="60" width="92" height="12" rx="6" /><rect class="m" x="68" y="82" width="70" height="7" rx="3.5" /><rect class="m" x="68" y="96" width="78" height="7" rx="3.5" /><rect class="p pulse" x="68" y="116" width="54" height="18" rx="9" /><rect class="s" x="178" y="60" width="74" height="74" rx="10" /><path class="l" d="M184 124l20-24 15 15 12-11 16 20" /></>}
   {kind === "store" && <>{[0, 1, 2].map((i) => <g><rect class="b" x={32 + i * 88} y="18" width="78" height="100" rx="12" /><rect class="s" x={42 + i * 88} y="28" width="58" height="46" rx="8" /><rect class="m" x={42 + i * 88} y="84" width="40" height="7" rx="3.5" /><rect class="f" x={42 + i * 88} y="98" width="26" height="9" rx="4.5" /></g>)}<g class="bob"><circle class="p" cx="284" cy="118" r="24" /><path class="w" d="M273 109h5l4 15h12l4-11h-18" /></g></>}
   {kind === "custom" && <><path class="l dash" d="M92 45h50q18 0 18 18v24q0 18 18 18h50M92 105h50q18 0 18-18M160 63q0-18 18-18h50" />{[[38, 28], [38, 88], [228, 28], [228, 88]].map(([x, y]) => <g><rect class="b" x={x} y={y} width="54" height="34" rx="10" /><rect class="m" x={x + 11} y={y + 10} width="32" height="6" rx="3" /><rect class="m" x={x + 11} y={y + 20} width="20" height="6" rx="3" /></g>)}<circle class="p pulse" cx="160" cy="75" r="19" /><path class="w" d="M152 75l6 6 11-12" /></>}
@@ -12,14 +12,19 @@ const { kind } = Astro.props;
 </svg>
 <style>
   .service-art { display: block; width: 100%; height: 100%; }
-  .b { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.5; }
-  .l { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .website { --tint: #f0a3c2; --deep: #8f3a60; }
+  .store { --tint: #f2b54a; --deep: #8a5206; }
+  .custom { --tint: #d79ad2; --deep: #4a2140; }
+  .support { --tint: #6fd3a6; --deep: #14663f; }
+  .hours { --tint: #7fbcf7; --deep: #0a5bab; }
+  .b { fill: #fff; stroke: none; stroke-width: 1.5; }
+  .l { fill: none; stroke: var(--tint); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .dash { stroke-dasharray: 5 6; animation: service-dash 1.6s linear infinite; }
-  .d, .m { fill: var(--line-strong); }
-  .f { fill: var(--ink-2); opacity: 0.75; }
-  .s { fill: var(--brand-line); }
-  .p { fill: var(--primary); }
-  .w { fill: none; stroke: var(--bg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .d, .m { fill: color-mix(in srgb, var(--tint) 60%, #fff); }
+  .f { fill: var(--deep); }
+  .s { fill: color-mix(in srgb, var(--tint) 45%, #fff); }
+  .p { fill: var(--tint); }
+  .w { fill: none; stroke: var(--deep); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .pulse { animation: service-pulse 2.4s ease-in-out infinite; }
   .bob { animation: service-bob 3.2s ease-in-out infinite alternate; }
   @keyframes service-dash { to { stroke-dashoffset: -22; } }

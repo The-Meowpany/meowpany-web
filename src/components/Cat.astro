@@ -1,0 +1,43 @@
+---
+// The company's cat, alive: it blinks, and its eyes follow the pointer. Drawn from the brand's own
+// mark, with the eyes (a path and an ellipse each) taken out so they can move on their own.
+import mark from "../../public/brand/mark.svg?raw";
+
+interface Props { label?: string }
+const { label } = Astro.props;
+const face = mark
+  .replace(/<(ellipse cx="(57|100)|path d="M(53\.7304|99\.4896))[^>]*\/>/g, "")
+  .replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "");
+---
+<svg class="cat" viewBox="0 0 158 125" data-cat role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>
+  <g set:html={face} />
+  <g class="look"><ellipse class="eye" cx="57" cy="66.46" rx="6.27" ry="6.29" /><ellipse class="eye" cx="101" cy="66.46" rx="6.27" ry="6.29" /></g>
+</svg>
+<style>
+  .cat { display: block; width: 100%; height: auto; overflow: visible; }
+  .look { transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px)); transition: transform 140ms ease-out; }
+  .eye { fill: #fff; transform-box: fill-box; transform-origin: center; animation: cat-blink 5.2s ease-in-out infinite; }
+  @keyframes cat-blink { 0%, 90%, 94%, 100% { transform: scaleY(1); } 92%, 97% { transform: scaleY(0.08); } }
+</style>
+<script>
+  // One listener for every cat on the page. A touch screen has no pointer to follow: they just blink.
+  if (matchMedia("(hover: hover)").matches) {
+    const cats = [...document.querySelectorAll<SVGElement>("[data-cat]")];
+    let frame = 0;
+    addEventListener("pointermove", (event) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        for (const cat of cats) {
+          const box = cat.getBoundingClientRect();
+          if (box.bottom < 0 || box.top > innerHeight) continue;
+          const x = event.clientX - (box.left + box.width / 2);
+          const y = event.clientY - (box.top + box.height * 0.53);
+          const reach = Math.min(1, Math.hypot(x, y) / 160) * 5;
+          const angle = Math.atan2(y, x);
+          cat.style.setProperty("--ex", (Math.cos(angle) * reach).toFixed(2));
+          cat.style.setProperty("--ey", (Math.sin(angle) * reach * 0.8).toFixed(2));
+        }
+      });
+    }, { passive: true });
+  }
+</script>
