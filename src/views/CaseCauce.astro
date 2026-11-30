@@ -1,0 +1,279 @@
+---
+// Case study: CAUCE, an environmental sensor network. What it says comes from the project's public
+// repository; nothing is presented as a result until it has been measured in the field.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { path, type Lang } from "../i18n";
+import { withBase } from "../lib/url";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const repo = "https://github.com/The-Meowpany/CAUCE";
+const copy = {
+  es: {
+    title: "CAUCE: red abierta de estaciones ambientales", description: "Estaciones ambientales autónomas, nodo central y datos abiertos para Canelones. Un proyecto de código abierto con El Abrojo y el Fondo Juventud y Acción Climática.",
+    back: "Casos", kicker: "Ciencia abierta · Canelones, Uruguay", badge: "En desarrollo",
+    h1: "CAUCE", lead: "Una red abierta de estaciones pensadas para medir el ambiente de cada lugar, y seguir midiendo cuando la conexión se cae.",
+    code: "Ver el código en GitHub", talks: "Talleres y certificados",
+    figures: [["4", "estaciones en el piloto, más un prototipo"], ["21", "variables por estación"], ["1.432", "pruebas automáticas en el repositorio"], ["100 %", "código abierto, licencia MIT"]],
+    supportTitle: "Quiénes lo hacen posible",
+    support: [
+      ["bloomberg-philanthropies", "Bloomberg Philanthropies", "Financia", "El fondo con el que se hace el proyecto.", "https://www.bloomberg.org/"],
+      ["canelones", "Gobierno de Canelones", "Canaliza", "El financiamiento llega por medio de la Intendencia de Canelones.", "https://www.imcanelones.gub.uy/agenda-institucional/lanzamiento-del-fondo-juventud-accion-climatica"],
+      ["el-abrojo", "El Abrojo", "Patrocina", "Organización de la sociedad civil que impulsa procesos de autonomía y transformaciones creativas, con acciones concretas y en el debate público sobre políticas sociales y derechos humanos.", "https://www.elabrojo.org.uy/"],
+    ],
+    team: ["The Meowpany", "Desarrolla", "Diseño de las estaciones, firmware, servidor, tableros, documentación y certificados de los talleres."],
+    supportNote: "Los nombres y logos pertenecen a cada organización y se muestran para reconocer su apoyo. No implican que avalen otros servicios de The Meowpany.",
+    problemTitle: "El problema", problem: ["Dos barrios de la misma ciudad pueden vivir veranos muy distintos. Para saberlo hacen falta mediciones cercanas, continuas y comparables entre sí.", "Una estación barata conectada a internet no alcanza: si se corta la red, pierde datos; si un sensor se traba, nadie se entera; y si el número no trae su margen de error, parece más exacto de lo que es."],
+    howTitle: "Cómo funciona", howLead: "El nodo nunca depende de la conexión para medir. Guarda todo, lo comprueba y lo envía cuando puede.",
+    chain: [["gauge", "Medir", "Sensores de aire, suelo, luz, lluvia, viento y tormentas."], ["shield-check", "Validar", "Cada muestra se revisa: rango, saltos, sensor trabado y duplicados."], ["hard-drive", "Guardar", "Memoria interna y tarjeta, con comprobación de integridad."], ["radio-tower", "Enviar", "Radio LoRa a 915 MHz o Wi-Fi, en lotes firmados."], ["git-compare", "Comparar", "Entre estaciones, con la incertidumbre a la vista."], ["map", "Mostrar", "Tablero en tres idiomas y exportación abierta."]],
+    diagram: "Las estaciones envían sus datos por radio al nodo central, que los publica", station: "Estación", central: "Nodo central", open: "Datos abiertos",
+    varsTitle: "Qué va a medir cada estación",
+    vars: [["thermometer", "Aire", "Temperatura, humedad y presión"], ["cloud-fog", "Calidad del aire", "PM1, PM2.5, PM4, PM10 y dióxido de carbono"], ["sun", "Luz", "Iluminancia, irradiancia relativa e índice UV"], ["wind", "Viento y lluvia", "Velocidad, dirección y precipitación"], ["zap", "Tormentas", "Cantidad y distancia de descargas"], ["sprout", "Suelo y plantas", "Humedad, potencial hídrico, temperatura y mojado de hojas"]],
+    varsNote: "Energía solar y reloj propio. La irradiancia es un índice relativo y el mojado de hojas usa una placa testigo.",
+    builtTitle: "Lo que construimos, y por qué así",
+    built: [["wifi-off", "Sin conexión primero", "Si cae el nodo central, la estación sigue midiendo y se pone al día después, sin duplicar."], ["scale", "Honestidad en los datos", "Los promedios llevan su margen de error y los huecos se muestran como huecos, nunca como ceros."], ["key-round", "Seguridad", "Lotes firmados, credenciales que se revocan y actualizaciones con firma digital."], ["flask-conical", "Pruebas", "579 del firmware y 853 del servidor, más una prueba de punta a punta, documentadas en el repositorio."], ["languages", "Para cualquiera", "Interfaz en español e inglés, tablero también en portugués y documentación en dos idiomas."], ["git-branch", "Abierto", "Código, protocolo y documentación públicos, para que otra ciudad pueda repetirlo."]],
+    stateTitle: "En qué está", stateLead: "Un caso honesto dice también lo que falta.",
+    state: [["done", "Hecho", "Firmware, servidor, tablero y documentación, con sus pruebas automáticas."], ["now", "Ahora", "Compra de componentes y armado del prototipo, que tiene que aprobar sus pruebas antes de instalar."], ["next", "Después", "Calibración conjunta de las cuatro estaciones e instalación de prueba en Canelones."], ["next", "Al cierre", "Resultados medidos en campo. Los publicaremos en esta página."]],
+    limits: "Los sensores no están certificados y la exactitud en campo todavía no se midió. CAUCE ofrece datos comparables con su incertidumbre, no meteorología oficial.",
+    talksTitle: "Seis talleres abiertos", talksText: "El proyecto incluye seis talleres para unas 120 personas: se conoce por dentro una estación y se aprende a leer sus datos. Quienes participan reciben un certificado y una insignia digital hechos por The Meowpany, y pueden sumarse al código en GitHub.", talksCta: "Ver los talleres", claim: "Reclamar un certificado",
+    ctaTitle: "¿Tiene un proyecto con sensores, datos o impacto social?", ctaText: "Cuéntenos qué quiere medir o mejorar. Le mostramos una primera versión funcionando en 72 horas.",
+  },
+  en: {
+    title: "CAUCE: an open environmental sensor network", description: "Autonomous environmental stations, a central node and open data for Canelones, Uruguay. An open source project with El Abrojo and the Youth Climate Action Fund.",
+    back: "Work", kicker: "Open science · Canelones, Uruguay", badge: "In development",
+    h1: "CAUCE", lead: "An open network of stations designed to measure the environment of each place, and to keep measuring when the connection drops.",
+    code: "See the code on GitHub", talks: "Workshops and certificates",
+    figures: [["4", "stations in the pilot, plus a prototype"], ["21", "variables per station"], ["1,432", "automated checks in the repository"], ["100%", "open source, MIT licensed"]],
+    supportTitle: "Who makes it possible",
+    support: [
+      ["bloomberg-philanthropies", "Bloomberg Philanthropies", "Funds it", "The fund the project is made with.", "https://www.bloomberg.org/"],
+      ["canelones", "Government of Canelones", "Channels it", "The funding arrives through the Canelones departmental government.", "https://www.imcanelones.gub.uy/agenda-institucional/lanzamiento-del-fondo-juventud-accion-climatica"],
+      ["el-abrojo", "El Abrojo", "Sponsors it", "A civil society organization that drives growing autonomy and creative change, through concrete action and in the public debate on social policy and human rights.", "https://www.elabrojo.org.uy/"],
+    ],
+    team: ["The Meowpany", "Builds it", "Station design, firmware, server, dashboards, documentation and the workshop certificates."],
+    supportNote: "Names and logos belong to each organization and are shown to acknowledge their support. They don't imply an endorsement of The Meowpany's other services.",
+    problemTitle: "The problem", problem: ["Two neighborhoods in the same town can live very different summers. Knowing it takes measurements that are close by, continuous and comparable.", "A cheap station connected to the internet isn't enough: if the network drops, it loses data; if a sensor gets stuck, nobody notices; and a number without its margin of error looks more accurate than it is."],
+    howTitle: "How it works", howLead: "The node never depends on the connection to measure. It stores everything, checks it and sends it when it can.",
+    chain: [["gauge", "Measure", "Air, soil, light, rain, wind and storm sensors."], ["shield-check", "Validate", "Every sample is checked: range, jumps, stuck sensors and duplicates."], ["hard-drive", "Store", "Internal memory and a card, with integrity checks."], ["radio-tower", "Send", "LoRa radio at 915 MHz or Wi-Fi, in signed batches."], ["git-compare", "Compare", "Across stations, with the uncertainty in plain sight."], ["map", "Show", "A dashboard in three languages and open export."]],
+    diagram: "The stations send their data by radio to the central node, which publishes it", station: "Station", central: "Central node", open: "Open data",
+    varsTitle: "What each station will measure",
+    vars: [["thermometer", "Air", "Temperature, humidity and pressure"], ["cloud-fog", "Air quality", "PM1, PM2.5, PM4, PM10 and carbon dioxide"], ["sun", "Light", "Illuminance, relative irradiance and UV index"], ["wind", "Wind and rain", "Speed, direction and rainfall"], ["zap", "Storms", "Number and distance of lightning strikes"], ["sprout", "Soil and plants", "Moisture, water potential, temperature and leaf wetness"]],
+    varsNote: "Solar power and its own clock. Irradiance is a relative index and leaf wetness uses a reference plate.",
+    builtTitle: "What we built, and why this way",
+    built: [["wifi-off", "Offline first", "If the central node goes down, the station keeps measuring and catches up later, without duplicates."], ["scale", "Honest data", "Averages carry their margin of error, and gaps are shown as gaps, never as zeros."], ["key-round", "Security", "Signed batches, revocable credentials and digitally signed updates."], ["flask-conical", "Testing", "579 firmware and 853 server tests, plus an end-to-end one, documented in the repository."], ["languages", "For anyone", "Interface in Spanish and English, a dashboard in Portuguese too, and documentation in two languages."], ["git-branch", "Open", "Public code, protocol and documentation, so another town can repeat it."]],
+    stateTitle: "Where it stands", stateLead: "An honest case also says what's missing.",
+    state: [["done", "Done", "Firmware, server, dashboard and documentation, with their automated tests."], ["now", "Now", "Buying components and building the prototype, which has to pass its tests before anything is installed."], ["next", "Next", "Joint calibration of the four stations and a trial installation in Canelones."], ["next", "At the end", "Results measured in the field. We will publish them on this page."]],
+    limits: "The sensors aren't certified and field accuracy hasn't been measured yet. CAUCE offers comparable data with its uncertainty, not official meteorology.",
+    talksTitle: "Six open workshops", talksText: "The project includes six workshops for about 120 people: see a station from the inside and learn to read its data. Participants get a digital certificate and badge made by The Meowpany, and can join the code on GitHub.", talksCta: "See the workshops", claim: "Claim a certificate",
+    ctaTitle: "Got a project with sensors, data or social impact?", ctaText: "Tell us what you want to measure or improve. We'll show you a first working version within 72 hours.",
+  },
+}[lang];
+const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
+---
+<Base lang={lang} title={copy.title} description={copy.description} whatsapp={lang === "es" ? "Hola, vi el caso CAUCE y quiero consultar por un proyecto." : "Hi, I saw the CAUCE case and I'd like to ask about a project."}>
+  <header class="hero">
+    <svg class="field" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {Array.from({ length: 22 }, (_, i) => <path d={`M-50 ${70 + i * 22} C 220 ${-40 + i * 26}, 420 ${260 + i * 12}, 640 ${120 + i * 19} S 1010 ${-20 + i * 25}, 1260 ${110 + i * 20}`} style={`--i:${i}`} />)}
+    </svg>
+    <div class="wrap">
+      <a class="back" href={path("work", lang)}><Icon name="arrow-left" />{copy.back}</a>
+      <p class="kicker">{copy.kicker}<span class="state-badge">{copy.badge}</span></p>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="row">
+        <a class="btn light" href={repo} target="_blank" rel="noopener"><Icon name="git-branch" />{copy.code}</a>
+        <a class="btn line" href="#talks">{copy.talks}</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="figures-band">
+    <div class="wrap"><dl class="figures">{copy.figures.map(([n, text]) => <div class="reveal"><dt>{n}</dt><dd>{text}</dd></div>)}</dl></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.supportTitle}</h2></div>
+      <ul class="support">
+        {copy.support.map(([file, name, role, text, href]) => (
+          <li class="card reveal">
+            <span class="plate"><img src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" decoding="async" /></span>
+            <p class="role">{role}</p>
+            <h3><a href={href} target="_blank" rel="noopener">{name}</a></h3>
+            <p class="muted">{text}</p>
+          </li>
+        ))}
+        <li class="card reveal">
+          <span class="plate"><img class="mark" src={withBase("/brand/mark.svg")} alt="" /><img class="word" src={withBase("/brand/wordmark-dark.webp")} alt="" /></span>
+          <p class="role">{copy.team[1]}</p>
+          <h3>{copy.team[0]}</h3>
+          <p class="muted">{copy.team[2]}</p>
+        </li>
+      </ul>
+      <p class="note">{copy.supportNote}</p>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="wrap two">
+      <div class="reveal"><h2>{copy.problemTitle}</h2>{copy.problem.map((text) => <p>{text}</p>)}</div>
+      <figure class="reveal">
+        <svg viewBox="0 0 460 360" role="img" aria-label={copy.diagram}>
+          {spots.map(([x, y], i) => (
+            <g>
+              <path class="link" d={`M${x} ${y} Q ${(x + 330) / 2} ${Math.min(y, 180) - 34 + i * 12}, 330 180`} pathLength="1" style={`--i:${i}`} />
+              <circle class="ping" cx={x} cy={y} r="13" style={`--i:${i}`} />
+              <circle class="node" cx={x} cy={y} r="11" />
+              <text x={x} y={y + 30} text-anchor="middle">{copy.station} {i + 1}</text>
+            </g>
+          ))}
+          <path class="link out" d="M330 180 L 330 300" pathLength="1" />
+          <circle class="ping big" cx="330" cy="180" r="27" />
+          <circle class="hub" cx="330" cy="180" r="25" />
+          <text class="strong" x="364" y="185">{copy.central}</text>
+          <rect class="open" x="262" y="300" width="136" height="38" rx="19" />
+          <text class="on" x="330" y="324" text-anchor="middle">{copy.open}</text>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.howTitle}</h2><p class="lead">{copy.howLead}</p></div>
+      <ol class="chain">{copy.chain.map(([icon, name, text]) => <li class="reveal"><span class="icon"><Icon name={icon} /></span><strong>{name}</strong><span class="muted">{text}</span></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.varsTitle}</h2></div>
+      <ul class="vars">{copy.vars.map(([icon, name, text]) => <li class="reveal"><span class="icon"><Icon name={icon} /></span><span><strong>{name}</strong><span class="muted">{text}</span></span></li>)}</ul>
+      <p class="note">{copy.varsNote}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.builtTitle}</h2></div>
+      <div class="balance">{copy.built.map(([icon, name, text]) => <article class="card reveal"><span class="icon"><Icon name={icon} /></span><h3>{name}</h3><p class="muted">{text}</p></article>)}</div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="wrap">
+      <div class="section-head"><h2>{copy.stateTitle}</h2><p class="lead">{copy.stateLead}</p></div>
+      <ol class="timeline">{copy.state.map(([kind, name, text]) => <li class={`reveal ${kind}`}><span class="dot">{kind === "done" && <Icon name="check" />}</span><strong>{name}</strong><span class="muted">{text}</span></li>)}</ol>
+      <p class="limits reveal"><Icon name="info" />{copy.limits}</p>
+    </div>
+  </section>
+
+  <section class="section" id="talks">
+    <div class="wrap">
+      <div class="card talks reveal">
+        <span class="icon big"><Icon name="presentation" /></span>
+        <div><h2>{copy.talksTitle}</h2><p class="muted">{copy.talksText}</p></div>
+        <div class="row"><a class="btn btn-primary" href={path("talks", lang)}>{copy.talksCta}</a><a class="btn btn-ghost" href={path("workshopRegister", lang)}>{copy.claim}</a></div>
+      </div>
+    </div>
+  </section>
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>
+
+<style>
+  .hero { --g1: #0f6f5c; --g2: #052c27; position: relative; overflow: clip; color: #fff; background: linear-gradient(125deg, var(--g1), var(--g2) 72%); }
+  .hero .wrap { position: relative; padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(3.5rem, 8vw, 6rem); }
+  .field { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #8ff0d2; stroke-width: 1.1; opacity: 0.28; }
+  .field path { animation: drift 11s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.45s); }
+  @keyframes drift { from { transform: translateY(-13px); } to { transform: translateY(13px) translateX(16px); } }
+  .back { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; color: #d5f7ec; font-weight: 600; text-decoration: none; }
+  .back:hover { color: #fff; }
+  .back :global(svg) { width: 17px; height: 17px; }
+  .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: clamp(1.25rem, 4vw, 2.5rem) 0 0.5rem; color: #bff3e2; font-weight: 600; }
+  .state-badge { padding: 0.12rem 0.75rem; border-radius: 99px; background: rgb(255 255 255 / 16%); color: #fff; font-size: 0.84rem; }
+  .hero h1 { margin: 0; color: #fff; font-size: clamp(3.6rem, 12vw, 8rem); line-height: 0.95; letter-spacing: -0.03em; }
+  .hero .lead { max-width: 40rem; margin: 1.25rem 0 0; color: #e4faf3; font-size: clamp(1.15rem, 2.2vw, 1.45rem); }
+  .row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .hero .row { margin-top: 2rem; }
+  .btn.light { background: #fff; color: #06322c; }
+  .btn.line { border-color: rgb(255 255 255 / 45%); color: #fff; }
+  .btn.line:hover { border-color: #fff; }
+  .figures-band { position: relative; margin-top: -2.4rem; }
+  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--line); overflow: hidden; box-shadow: var(--shadow); }
+  .figures div { padding: 1.4rem; background: var(--bg); }
+  .figures dt { font: 800 clamp(2rem, 4vw, 2.9rem)/1 var(--font-display); color: var(--ink); }
+  .figures dd { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.4; }
+  .support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .support h3 { margin: 0.1rem 0 0.35rem; font-size: 1.25rem; }
+  .support h3 a { color: inherit; text-decoration: none; }
+  .support h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .support h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .support p { margin: 0; }
+  .role { color: var(--primary); font-weight: 650; font-size: 0.9rem; }
+  /* Logos keep their own colours, so they sit on white in both themes. */
+  .plate { display: flex; align-items: center; justify-content: center; gap: 0.6rem; height: 150px; margin-bottom: 1.1rem; padding: 1rem 1.25rem; border: 1px solid #e4e1e4; border-radius: 14px; background: #fff; }
+  .plate img { max-width: 100%; max-height: 116px; width: auto; height: auto; object-fit: contain; transition: transform 350ms var(--ease); }
+  .card:hover .plate img { transform: scale(1.04); }
+  .plate .mark { height: 48px; }
+  .plate .word { height: 26px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
+  .two p { font-size: 1.08rem; color: var(--ink-2); }
+  figure { margin: 0; }
+  figure svg { display: block; width: 100%; }
+  figure text { fill: var(--muted); font: 500 13px var(--font); }
+  figure .strong { fill: var(--ink); font-weight: 650; }
+  figure .on { fill: #fff; font-weight: 650; }
+  .node { fill: #17917a; }
+  .hub, .open { fill: #0c5b4c; }
+  .link { fill: none; stroke: #17917a; stroke-width: 2; stroke-dasharray: 0.035 0.045; animation: flow 1.6s linear infinite; opacity: 0.75; }
+  @keyframes flow { to { stroke-dashoffset: -0.08; } }
+  .ping { fill: none; stroke: #17917a; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ping 2.8s ease-out infinite; animation-delay: calc(var(--i, 0) * 0.7s); }
+  @keyframes ping { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+  .chain { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+  .chain li { display: grid; justify-items: start; gap: 0.25rem; }
+  .chain strong { font: 700 1.2rem/1.3 var(--font-display); color: var(--ink); }
+  .icon { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; margin-bottom: 0.45rem; border-radius: 13px; background: var(--brand-soft); color: var(--primary); }
+  .icon :global(svg) { width: 22px; height: 22px; }
+  .icon.big { width: 62px; height: 62px; border-radius: 18px; margin: 0; }
+  .icon.big :global(svg) { width: 29px; height: 29px; }
+  .vars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 2rem; list-style: none; margin: 0 auto; padding: 0; max-width: 940px; }
+  .vars li { display: flex; align-items: center; gap: 1rem; }
+  .vars .icon { margin: 0; background: var(--bg); }
+  .vars strong, .vars .muted { display: block; }
+  .timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; display: grid; align-content: start; gap: 0.3rem; padding: 2.4rem 1.25rem 0 0; }
+  .timeline li::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: var(--line-strong); }
+  .timeline li.done::before { background: var(--ok); }
+  .timeline li:last-child::before { display: none; }
+  .timeline strong { font: 700 1.15rem/1.3 var(--font-display); color: var(--ink); }
+  .dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg); }
+  .done .dot { border-color: var(--ok); background: var(--ok); color: var(--bg); }
+  .now .dot { border-color: var(--primary); }
+  .now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); animation: beat 1.8s ease-in-out infinite; }
+  @keyframes beat { 50% { transform: scale(0.6); opacity: 0.6; } }
+  .dot :global(svg) { width: 14px; height: 14px; }
+  .limits { display: flex; gap: 0.8rem; max-width: 760px; margin: 2.75rem auto 0; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink-2); }
+  .limits :global(svg) { flex: none; width: 20px; height: 20px; margin-top: 0.2rem; color: var(--primary); }
+  .talks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem 1.5rem; align-items: center; padding: clamp(1.5rem, 4vw, 2.5rem); }
+  .talks h2 { margin: 0 0 0.4rem; }
+  .talks p { margin: 0; }
+  .talks .row { grid-column: 2; }
+  @media (max-width: 860px) {
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .timeline { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .timeline li { padding: 0 0 0 2.6rem; }
+    .timeline li::before { left: 12px; right: auto; top: 0; bottom: -1.5rem; width: 2px; height: auto; }
+  }
+  @media (max-width: 600px) {
+    .support, .vars, .chain { grid-template-columns: minmax(0, 1fr); }
+    .hero .btn, .talks .btn { width: 100%; }
+    .figures div { padding: 1.1rem; }
+    .talks { grid-template-columns: minmax(0, 1fr); }
+    .talks .row { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .field path, .link, .ping, .now .dot::after { animation: none; } .card:hover .plate img { transform: none; } }
+</style>

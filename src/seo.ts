@@ -16,8 +16,12 @@ export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
     en: { title: "Software and website development services", description: "Custom software and apps, online stores, websites, support and developers for hire: what each service includes and how long it takes." },
   },
   work: {
-    es: { title: "Casos y proyectos de software", description: "Proyectos de The Meowpany: el problema de cada cliente, lo que construimos y el resultado medido. Solo publicamos casos con permiso del cliente." },
-    en: { title: "Software projects and case studies", description: "The Meowpany projects: each client's problem, what we built and the measured result. We only publish cases with the client's permission." },
+    es: { title: "Casos y proyectos de software", description: "Proyectos de The Meowpany: el problema de cada cliente, lo que construimos y el resultado medido. Conozca CAUCE, nuestra red abierta de estaciones ambientales." },
+    en: { title: "Software projects and case studies", description: "The Meowpany projects: each client's problem, what we built and the measured result. Meet CAUCE, our open network of environmental stations." },
+  },
+  caseCauce: {
+    es: { title: "CAUCE: red abierta de estaciones ambientales", description: "Estaciones autónomas, nodo central y datos abiertos para Canelones: código abierto, con El Abrojo, la Intendencia de Canelones y Bloomberg Philanthropies." },
+    en: { title: "CAUCE: open environmental sensor network", description: "Autonomous stations, a central node and open data for Canelones, Uruguay: open source, with El Abrojo, Canelones and Bloomberg Philanthropies." },
   },
   pricing: {
     es: { title: "Cuánto cuesta un software o sitio web", description: "Cómo cotizamos sitios, tiendas y sistemas a medida en Uruguay: precio cerrado por escrito según sus requisitos, y nada que pagar antes de ver la primera versión." },

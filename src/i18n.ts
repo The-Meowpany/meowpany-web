@@ -9,6 +9,7 @@ export const routes = {
   home: { es: "/", en: "/en/" },
   services: { es: "/servicios/", en: "/en/services/" },
   work: { es: "/casos/", en: "/en/work/" },
+  caseCauce: { es: "/casos/cauce/", en: "/en/work/cauce/" },
   pricing: { es: "/precios/", en: "/en/pricing/" },
   quote: { es: "/cotizar/", en: "/en/quote/" },
   process: { es: "/como-trabajamos/", en: "/en/how-we-work/" },
