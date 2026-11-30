@@ -4,7 +4,7 @@ import { controller } from "../../controller";
 import { inbox } from "../../site";
 ---
 <Simple lang="es" title="Política de privacidad" description="Cómo The Meowpany trata sus datos personales según la Ley 18.331.">
-  <p>The Meowpany (en adelante, "nosotros") es responsable de los datos personales que usted nos envía a través de este sitio{controller.name && controller.address && ` (${controller.name}, con domicilio en ${controller.address})`}. Los tratamos según la Ley 18.331 de Protección de Datos Personales de Uruguay.</p>
+  <p>The Meowpany (en adelante, "nosotros") es responsable de los datos personales que usted nos envía a través de este sitio{controller.name && controller.address && <span data-nosnippet>{` (${controller.name}, con domicilio en ${controller.address})`}</span>}. Los tratamos según la Ley 18.331 de Protección de Datos Personales de Uruguay.</p>
   <h2>Qué datos recogemos</h2>
   <p>Solo los que usted escribe en los formularios: nombre, empresa, correo, teléfono, la descripción de su proyecto y, en la auditoría, la dirección del sitio analizado. No usamos cookies de seguimiento ni publicidad.</p>
   <h2>Para qué los usamos</h2>

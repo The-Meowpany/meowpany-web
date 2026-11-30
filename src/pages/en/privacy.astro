@@ -4,7 +4,7 @@ import { controller } from "../../controller";
 import { inbox } from "../../site";
 ---
 <Simple lang="en" title="Privacy policy" description="How The Meowpany handles your personal data under Uruguayan Law 18,331.">
-  <p>The Meowpany ("we") is responsible for the personal data you send through this site{controller.name && controller.address && ` (${controller.name}, at ${controller.address})`}. We handle it under Uruguay's Personal Data Protection Law 18,331.</p>
+  <p>The Meowpany ("we") is responsible for the personal data you send through this site{controller.name && controller.address && <span data-nosnippet>{` (${controller.name}, at ${controller.address})`}</span>}. We handle it under Uruguay's Personal Data Protection Law 18,331.</p>
   <h2>What we collect</h2>
   <p>Only what you type into the forms: name, company, email, phone, your project description and, in the audit, the address of the site to check. We use no tracking or advertising cookies.</p>
   <h2>Why</h2>
