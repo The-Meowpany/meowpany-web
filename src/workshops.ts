@@ -1,6 +1,6 @@
 // Interface text of the workshop pages: registration, certificate and public verification.
-// The privacy notice is a draft: a lawyer has to review it before the first event. Its version is recorded
-// with each consent (src/rules.ts in meowpany-workshops).
+// The privacy notice follows articles 9 and 13 of Law 18.331. Its version is recorded with each consent
+// (src/rules.ts in meowpany-workshops): change it there whenever the notice changes.
 import type { Lang } from "./i18n";
 
 export const statuses = ["provisional", "verified", "observed", "void"] as const;
@@ -35,21 +35,25 @@ const es = {
     change: "Usar otro código", organizedBy: "Organiza {organizer}", sponsoredBy: "con el apoyo de {sponsor}",
     noticeTitle: "Ver cómo cuidamos sus datos",
     notice: [
-      ["Quién los cuida", "The Meowpany y {organizer}."],
-      ["Qué guardamos", "Su nombre y apellido, si es menor de 18, si un adulto responsable autorizó, y cuándo se registró. Nada más: ni cédula, ni teléfono, ni dirección, ni foto."],
-      ["Para qué", "Solo para hacer su certificado y compararlo con la lista de quienes asistieron."],
-      ["Cuánto tiempo", "Hasta el {deleted}. Después se borran solos; las copias de recuperación de Cloudflare duran hasta 7 días más."],
-      ["Quién los ve", "{organizer} y The Meowpany. Quien escanee el QR ve solo el estado, el evento, la fecha y sus iniciales. Se guardan en servidores de Cloudflare en Norteamérica, fuera de Uruguay."],
-      ["Sus derechos", "Puede pedir verlos, corregirlos o borrarlos, gratis y cuando quiera, escribiendo a {privacy}."],
+      ["Quién es responsable", "{controller}. Es quien decide para qué se usan sus datos y quien responde sus pedidos."],
+      ["Qué guardamos", "Su nombre y apellido, si es menor de 18, si su madre, padre o tutor autorizó, qué aceptó y cuándo se registró, en una base de datos electrónica. Para frenar abusos, también una huella de su conexión que no permite conocerla y que se borra en unas horas."],
+      ["Para qué", "Solo para hacer su certificado, compararlo con la lista de quienes asistieron y entregarle sus insignias y regalos. No se usa para publicidad ni para evaluar a nadie."],
+      ["¿Es obligatorio?", "No. Sin estos datos no podemos hacer el certificado, pero puede participar igual de la actividad. Si el nombre no es correcto, el certificado puede anularse."],
+      ["Quién los ve", "El equipo de The Meowpany. Quien escanee el QR ve solo el estado, el evento, la fecha y sus iniciales. Quien tenga su enlace privado ve el certificado completo."],
+      ["Dónde están", "En servidores de Cloudflare dentro de la Unión Europea, que Uruguay reconoce con un nivel de protección adecuado. El pedido viaja por la red mundial de Cloudflare, y la página está en GitHub, que recibe datos técnicos de la visita, como su dirección IP."],
+      ["Cuánto tiempo", "Hasta el {deleted}. Después se borran solos; las copias de recuperación duran hasta 7 días más."],
+      ["Sus derechos", "Puede pedir verlos, corregirlos, completarlos o borrarlos, y retirar su consentimiento, gratis, escribiendo a {privacy}. Respondemos en 5 días hábiles. También puede reclamar ante la URCDP (gub.uy/urcdp)."],
     ],
+    controllerAt: "The Meowpany ({name}, con domicilio en {address})", registry: "Base inscripta en la URCDP: {registry}.",
     name: "Nombre y apellido", nameHint: "Igual que en la lista de asistencia.",
     age: "¿Tiene menos de 18 años?", yes: "Sí, soy menor de 18", no: "No, tengo 18 o más",
-    guardian: "Mi madre, mi padre o un adulto responsable firmó la autorización en papel.",
+    guardian: "Mi madre, mi padre o mi tutor leyó esto y firmó la autorización en papel.",
     guardianHint: "Si todavía no la firmó, hable con quien organiza antes de seguir.",
-    consent: "Acepto que The Meowpany y {organizer} guarden mi nombre para hacer mi certificado.",
+    brief: "The Meowpany guarda su nombre para hacer su certificado, hasta el {deleted}, en servidores de la Unión Europea. Puede pedir verlo, corregirlo o borrarlo.",
+    consent: "¿Está de acuerdo?", accept: "Sí, acepto", refuse: "No acepto", refused: "Está bien: no guardamos nada. Sin su acuerdo no podemos hacer el certificado, pero su participación no cambia.",
     submit: "Ver mi certificado", sending: "Enviando...",
     nameError: "Escriba su nombre y su apellido, solo con letras.", ageError: "Indique si tiene menos de 18 años.",
-    guardianError: "Hace falta la autorización de un adulto responsable.", consentError: "Marque esta casilla para recibir su certificado.",
+    guardianError: "Hace falta la autorización firmada por su madre, padre o tutor.", consentError: "Elija si acepta o no.",
   },
   certificate: {
     title: "Mi certificado", description: "Certificado de participación en un taller o una charla.",
@@ -109,21 +113,25 @@ const en: typeof es = {
     change: "Use another code", organizedBy: "Organized by {organizer}", sponsoredBy: "with the support of {sponsor}",
     noticeTitle: "See how we look after your data",
     notice: [
-      ["Who looks after it", "The Meowpany and {organizer}."],
-      ["What we keep", "Your first and last name, whether you are under 18, whether a responsible adult agreed, and when you registered. Nothing else: no ID number, phone, address or photo."],
-      ["What for", "Only to make your certificate and compare it with the list of who attended."],
-      ["For how long", "Until {deleted}. After that it is deleted automatically; Cloudflare's recovery copies last up to 7 more days."],
-      ["Who sees it", "{organizer} and The Meowpany. Anyone who scans the QR code sees only the status, event, date and your initials. It is kept on Cloudflare servers in North America, outside Uruguay."],
-      ["Your rights", "You can ask to see, correct or delete it, free and at any time, by writing to {privacy}."],
+      ["Who is responsible", "{controller}. They decide what your data is used for and answer your requests."],
+      ["What we keep", "Your first and last name, whether you are under 18, whether your mother, father or guardian agreed, what you accepted and when you registered, in an electronic database. To stop abuse, also a fingerprint of your connection that doesn't reveal it and is deleted within hours."],
+      ["What for", "Only to make your certificate, compare it with the list of who attended and give you your badges and gifts. It isn't used for advertising or to assess anyone."],
+      ["Is it required?", "No. Without this data we can't make the certificate, but you can still take part in the activity. If the name isn't right, the certificate may be voided."],
+      ["Who sees it", "The Meowpany's team. Anyone who scans the QR code sees only the status, event, date and your initials. Anyone who has your private link sees the whole certificate."],
+      ["Where it is", "On Cloudflare servers inside the European Union, which Uruguay recognizes as having an adequate level of protection. The request travels through Cloudflare's worldwide network, and the page is on GitHub, which receives technical data about the visit, such as your IP address."],
+      ["For how long", "Until {deleted}. After that it is deleted automatically; recovery copies last up to 7 more days."],
+      ["Your rights", "You can ask to see, correct, complete or delete it, and withdraw your consent, free, by writing to {privacy}. We answer within 5 working days. You can also complain to Uruguay's data protection authority, the URCDP (gub.uy/urcdp)."],
     ],
+    controllerAt: "The Meowpany ({name}, at {address})", registry: "Database registered with the URCDP: {registry}.",
     name: "First and last name", nameHint: "The same as on the attendance list.",
     age: "Are you under 18?", yes: "Yes, I'm under 18", no: "No, I'm 18 or older",
-    guardian: "My mother, father or a responsible adult signed the paper authorization.",
+    guardian: "My mother, father or guardian read this and signed the paper authorization.",
     guardianHint: "If they haven't signed it yet, talk to the organizer before you continue.",
-    consent: "I agree that The Meowpany and {organizer} keep my name to make my certificate.",
+    brief: "The Meowpany keeps your name to make your certificate, until {deleted}, on servers in the European Union. You can ask to see, correct or delete it.",
+    consent: "Do you agree?", accept: "Yes, I agree", refuse: "I don't agree", refused: "That's fine: we keep nothing. Without your agreement we can't make the certificate, but your participation doesn't change.",
     submit: "See my certificate", sending: "Sending...",
     nameError: "Type your first and last name, using letters only.", ageError: "Tell us whether you are under 18.",
-    guardianError: "A responsible adult has to authorize you.", consentError: "Tick this box to get your certificate.",
+    guardianError: "Your mother, father or guardian has to sign the authorization.", consentError: "Choose whether you agree or not.",
   },
   certificate: {
     title: "My certificate", description: "Certificate of participation in a workshop or talk.",

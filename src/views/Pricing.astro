@@ -170,8 +170,10 @@ const copy = {
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
 </Base>
 <style>
-  .terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 5vw, 4rem); max-width: 980px; margin: 0 auto; }
-  .terms > div + div { border-left: 1px solid var(--line); padding-left: clamp(2rem, 5vw, 4rem); }
+  /* No column gap: the divider falls on the centre, with the same space on both sides. */
+  .terms { --gutter: clamp(1.5rem, 3vw, 2.5rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 980px; margin: 0 auto; }
+  .terms > div { padding-right: var(--gutter); }
+  .terms > div + div { border-left: 1px solid var(--line); padding: 0 0 0 var(--gutter); }
   .terms h3 { font-size: 1.15rem; margin-bottom: 1rem; }
   .vat { margin: 1rem 0 0; }
   .links { margin: clamp(2.5rem, 5vw, 3.5rem) auto 0; max-width: 980px; }
@@ -185,7 +187,7 @@ const copy = {
   /* Side by side the cards are too narrow for the copy: the headline wraps in one and not the other,
      and the paragraphs start at different heights. Below 900px they read better as a single column. */
   @media (max-width: 940px) { .links { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 760px) { .terms { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .terms > div + div { border-left: 0; padding-left: 0; } }
+  @media (max-width: 760px) { .terms { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .terms > div, .terms > div + div { border-left: 0; padding: 0; } }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
   .step, .driver { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
   .step h3, .driver h3 { margin: 0.4rem 0 0; font-size: 1.1rem; }

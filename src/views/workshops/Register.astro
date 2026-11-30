@@ -4,14 +4,17 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import CertificateCard from "../../components/CertificateCard.astro";
 import { path, type Lang } from "../../i18n";
+import { controller } from "../../controller";
 import { inbox, services } from "../../site";
+import { fill } from "../../lib/workshops";
 import { workshopCopy } from "../../workshops";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const text = workshopCopy[lang];
 const copy = text.register;
-const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail"];
+const responsible = controller.name && controller.address ? fill(copy.controllerAt, controller) : "The Meowpany";
+const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-pin", "clock", "mail"];
 ---
 <Base lang={lang} title={copy.title} description={copy.description} noindex plain>
   <header class="page-head">
@@ -21,7 +24,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
     </div>
   </header>
   <section class="section">
-    <div class="wrap narrow" data-register data-lang={lang} data-api={services.workshopsApi} data-privacy={inbox("privacidad")} data-page={path("workshopCertificate", lang)} data-text={JSON.stringify(text)}>
+    <div class="wrap narrow" data-register data-lang={lang} data-api={services.workshopsApi} data-privacy={inbox("privacidad")} data-controller={responsible} data-page={path("workshopCertificate", lang)} data-text={JSON.stringify(text)}>
       <noscript><p class="notice">{text.noscript}</p></noscript>
       {!services.workshopsApi ? <p class="notice">{text.unavailable}</p> : (
         <>
@@ -60,7 +63,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
               <p class="error" id="guardian-error" data-error="guardian"></p>
             </div>
             <div class="field">
-              <label class="pick"><input type="checkbox" name="consent" aria-describedby="consent-error" /><span data-template={copy.consent}></span></label>
+              <p class="brief" data-template={copy.brief}></p>
               <details class="privacy">
                 <summary><Icon name="shield-check" /><span>{copy.noticeTitle}</span><Icon name="chevron-down" /></summary>
                 <dl>
@@ -68,9 +71,18 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
                     <div><dt><span class="tile"><Icon name={noticeIcons[i]} /></span>{term}</dt><dd data-template={detail}></dd></div>
                   ))}
                 </dl>
+                {controller.registry && <p class="registry">{copy.registry.replace("{registry}", controller.registry)}</p>}
               </details>
-              <p class="error" id="consent-error" data-error="consent"></p>
             </div>
+            <fieldset class="field" aria-describedby="consent-error">
+              <legend>{copy.consent}</legend>
+              <div class="choices">
+                <label class="pick"><input type="radio" name="consent" value="yes" /><span>{copy.accept}</span></label>
+                <label class="pick"><input type="radio" name="consent" value="no" /><span>{copy.refuse}</span></label>
+              </div>
+              <p class="error" id="consent-error" data-error="consent"></p>
+            </fieldset>
+            <p class="notice" role="status" data-refused hidden>{copy.refused}</p>
             <p class="error" role="alert" data-failure></p>
             <button class="btn btn-primary" type="submit">{copy.submit}</button>
           </form>
@@ -90,7 +102,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
   const updateSwitch = keepHashOnSwitch();
 
   if (root.dataset.api) {
-    const { api = "", privacy = "", page = "" } = root.dataset;
+    const { api = "", privacy = "", page = "", controller = "" } = root.dataset;
     const lang = root.dataset.lang === "en" ? "en" : "es";
     const text = JSON.parse(root.dataset.text!) as WorkshopCopy;
     const copy = text.register;
@@ -103,6 +115,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
     const codeError = first.querySelector<HTMLElement>(".error")!;
     const failure = second.querySelector<HTMLElement>("[data-failure]")!;
     const guardian = second.querySelector<HTMLElement>("[data-guardian]")!;
+    const refused = second.querySelector<HTMLElement>("[data-refused]")!;
     let lookup: Lookup | null = null;
     let busy = false;
     let token = "";
@@ -120,7 +133,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
       second.querySelector("[data-title]")!.textContent = event.title[lang];
       second.querySelector("[data-by]")!.textContent = fill(copy.organizedBy, { organizer: organizer.name }) + (organizer.sponsor ? ` ${fill(copy.sponsoredBy, { sponsor: organizer.sponsor })}` : "");
       for (const item of second.querySelectorAll<HTMLElement>("[data-template]")) {
-        item.textContent = fill(item.dataset.template!, { organizer: organizer.name, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
+        item.textContent = fill(item.dataset.template!, { controller, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
       }
       first.hidden = true;
       second.hidden = false;
@@ -168,6 +181,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
 
     second.addEventListener("change", (event) => {
       const input = event.target as HTMLInputElement;
+      if (input.name === "consent") refused.hidden = input.value !== "no";
       if (input.name !== "minor") return;
       guardian.hidden = input.value !== "yes";
       if (guardian.hidden) guardian.querySelector("input")!.checked = false;
@@ -194,8 +208,11 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
       if (name.trim().split(/\s+/).length < 2) problems.name = copy.nameError;
       if (!minor) problems.minor = copy.ageError;
       if (minor === "yes" && !control("guardian").checked) problems.guardian = copy.guardianError;
-      if (!control("consent").checked) problems.consent = copy.consentError;
+      const consent = second.querySelector<HTMLInputElement>("[name=consent]:checked")?.value;
+      if (!consent) problems.consent = copy.consentError;
       failure.textContent = "";
+      // Someone who does not agree is told so and nothing leaves the phone.
+      if (consent === "no") { mark({}); refused.hidden = false; refused.scrollIntoView({ block: "nearest" }); return; }
       if (!mark(problems)) return;
 
       busy = true;
@@ -255,6 +272,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
 </script>
 
 <style>
+  [data-heading]:focus { outline: none; }
   .step > * { animation: register-step 480ms var(--ease) backwards; }
   .step > :nth-child(2) { animation-delay: 70ms; }
   .step > :nth-child(3) { animation-delay: 140ms; }
@@ -298,6 +316,11 @@ const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail
   .about p { margin: 0; }
   .kind { color: var(--ink-2); font-weight: 600; font-size: 0.95rem; }
   .change { min-height: 44px; padding: 0 0.5rem; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.95rem; text-decoration: underline; cursor: pointer; }
+  .brief { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .choices .pick { padding: 0.75rem 1rem; border: 1px solid var(--line-strong); border-radius: 12px; transition: border-color 160ms, background-color 160ms; }
+  .choices .pick:has(:checked) { border-color: var(--primary); background: var(--brand-soft); }
+  .registry { margin: 0; padding: 0 1rem 1.1rem; font-size: 0.88rem; color: var(--muted); }
   .privacy { margin-top: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; transition: box-shadow 200ms var(--ease); }
   .privacy[open] { box-shadow: var(--shadow); }
   .privacy summary { display: flex; align-items: center; gap: 0.7rem; min-height: 52px; padding: 0.6rem 1rem; cursor: pointer; list-style: none; font-weight: 600; font-size: 0.95rem; color: var(--ink-2); }
