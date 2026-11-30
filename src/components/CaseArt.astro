@@ -1,0 +1,42 @@
+---
+// The line drawing behind each case's name, on its card and at the top of its page. Each one says
+// something about the project. Colours come from --ln (lines) set by whoever uses it.
+import type { Art } from "../cases";
+interface Props { art: Art }
+const { art } = Astro.props;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+// Repeatable scatter for the drawings with many parts.
+const noise = (i: number) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+---
+<svg class={`case-art ${art}`} viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {art === "waves" && range(22).map((i) => <path d={`M-50 ${70 + i * 22} C 220 ${-40 + i * 26}, 420 ${260 + i * 12}, 640 ${120 + i * 19} S 1010 ${-20 + i * 25}, 1260 ${110 + i * 20}`} style={`--i:${i}`} />)}
+  {art === "rings" && range(15).map((i) => <circle cx="860" cy="250" r={40 + i * 46} style={`--i:${i}`} />)}
+  {art === "bridge" && range(26).map((i) => {
+    const a = 20 + i * 21, b = 20 + ((i * 11) % 26) * 21;
+    return <g><path d={`M120 ${a} C 480 ${a}, 720 ${b}, 1080 ${b}`} pathLength="1" style={`--i:${i}`} /><circle cx="120" cy={a} r="4" /><circle cx="1080" cy={b} r="4" /></g>;
+  })}
+  {art === "fan" && range(17).map((i) => <path d={`M-20 420 C 320 410, 520 ${400 - (i - 8) * 8}, 1240 ${270 - (i - 8) * 42}`} style={`--i:${i};--o:${1 - Math.abs(i - 8) / 10}`} />)}
+  {art === "stack" && range(7).map((i) => <g style={`--i:${i}`} class="window"><rect x={250 + i * 92} y={430 - i * 58} width="330" height="210" rx="14" /><path d={`M${250 + i * 92} ${464 - i * 58}h330`} /><circle cx={272 + i * 92} cy={447 - i * 58} r="4" /><circle cx={288 + i * 92} cy={447 - i * 58} r="4" /></g>)}
+  {art === "commits" && range(5).map((lane) => <g><path d={`M-20 ${90 + lane * 95} H1220`} />{range(22).map((i) => noise(lane * 31 + i) > 0.42 && <circle cx={30 + i * 55} cy={90 + lane * 95} r={4 + noise(lane * 7 + i) * 6} class="dot" style={`--i:${i + lane * 3}`} />)}{lane < 4 && range(4).map((i) => <path d={`M${110 + i * 275 + lane * 30} ${90 + lane * 95} c 55 0, 55 95, 110 95`} />)}</g>)}
+  {art === "cart" && range(40).map((i) => <rect class="tile" x={-30 + (i % 8) * 160} y={-30 + Math.floor(i / 8) * 125} width="140" height="105" rx="16" style={`--i:${Math.floor(noise(i) * 30)}`} />)}
+  {art === "hive" && range(70).map((i) => { const row = Math.floor(i / 10), x = (i % 10) * 138 + (row % 2) * 69, y = row * 119 - 60; return <path class="cell" d={`M${x} ${y - 76}l66 38v76l-66 38l-66 -38v-76z`} style={`--i:${Math.floor(noise(i) * 26)}`} />; })}
+</svg>
+
+<style>
+  .case-art { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--ln); stroke-width: 1.1; opacity: 0.38; }
+  .waves path { animation: art-drift 11s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.45s); }
+  .rings circle { transform-origin: 860px 250px; animation: art-breathe 8s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.5s); }
+  .bridge path { stroke-dasharray: 0.47 0.04; animation: art-flow 9s linear infinite; animation-delay: calc(var(--i) * -0.7s); }
+  .bridge circle, .dot { fill: var(--ln); stroke: none; }
+  .fan path { opacity: var(--o); animation: art-drift 9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.3s); }
+  .window { animation: art-lift 7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.8s); }
+  .dot { transform-box: fill-box; transform-origin: center; animation: art-blink 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.17s); }
+  .tile, .cell { fill: rgb(255 255 255 / 0%); animation: art-glow 7s ease-in-out infinite; animation-delay: calc(var(--i) * -0.27s); }
+  @keyframes art-glow { 50% { fill: rgb(255 255 255 / 26%); } }
+  @keyframes art-drift { from { transform: translateY(-13px); } to { transform: translateY(13px) translateX(14px); } }
+  @keyframes art-breathe { to { transform: scale(1.05); } }
+  @keyframes art-flow { to { stroke-dashoffset: -1.02; } }
+  @keyframes art-lift { from { transform: translateY(-8px); } to { transform: translateY(9px); } }
+  @keyframes art-blink { 50% { transform: scale(0.45); opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .waves path, .rings circle, .bridge path, .fan path, .window, .dot, .tile, .cell { animation: none; } .bridge path { stroke-dasharray: none; } }
+</style>

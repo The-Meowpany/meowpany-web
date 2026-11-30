@@ -1,9 +1,13 @@
 ---
+import "@fontsource/instrument-serif/latin-400.css";
 // Case studies: the ones published, what each client's case will show, and the terms for those who let
 // us publish theirs.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import CaseArt from "../components/CaseArt.astro";
+import InDevelopment from "../components/InDevelopment.astro";
 import CtaBand from "../components/CtaBand.astro";
+import { cases } from "../cases";
 import { path, type Lang } from "../i18n";
 import { withBase } from "../lib/url";
 import { site } from "../site";
@@ -14,9 +18,9 @@ const copy = {
   es: {
     title: "Casos", description: "Proyectos de The Meowpany: el problema del cliente, lo que construimos y el resultado medido.",
     lead: "El problema, lo que construimos y en qué está, con los resultados cuando ya se midieron.",
-    caseBadge: "Código abierto · En desarrollo", caseTitle: "Una red abierta de estaciones ambientales para Canelones", caseText: "Cuatro estaciones diseñadas para medir 21 variables del aire, el suelo y el clima, aunque se caiga la conexión.", caseWith: "Con el apoyo de", caseCta: "Ver el caso",
-    emptyText: "CAUCE es un proyecto propio. Los casos de clientes se publican cuando tienen resultados medidos y el cliente los aprueba: no mostramos proyectos inventados ni logos de clientes que no tenemos.",
-    includeTitle: "Qué va a encontrar en cada caso de cliente",
+    caseCta: "Ver el caso",
+    emptyText: "Cada caso dice si es propio o de un cliente, cuenta lo que ya existe y lo que falta, y los resultados se agregan cuando se miden. No mostramos proyectos inventados ni logos de clientes que no tenemos.",
+    includeTitle: "Qué va a encontrar en un caso completo",
     include: [["flag", "La situación de partida y el problema concreto."], ["hammer", "Lo que construimos y por qué lo hicimos así."], ["calendar-range", "El plazo comprometido y el real."], ["trending-up", "Un resultado medido: ventas, horas ahorradas, errores evitados o velocidad."], ["quote", "La opinión del cliente, con su nombre y su empresa."]],
     launchTitle: "Postule su proyecto al caso del mes", launchText: "Cada mes elegimos un proyecto nuevo para publicarlo como caso: recibe un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de su caso y un testimonio.", offers: "Ver los beneficios",
     reviewsTitle: "Opiniones en Google", reviewsText: "Lo que dicen nuestros clientes, sin filtros, en nuestra ficha de Google.", reviewsCta: "Leer las reseñas",
@@ -25,9 +29,9 @@ const copy = {
   en: {
     title: "Work", description: "The Meowpany projects: the client's problem, what we built and the measured result.",
     lead: "The problem, what we built and where it stands, with results once they have been measured.",
-    caseBadge: "Open source · In development", caseTitle: "An open network of environmental stations for Canelones", caseText: "Four stations designed to measure 21 variables of the air, the soil and the weather, even when the connection drops.", caseWith: "Supported by", caseCta: "See the case",
-    emptyText: "CAUCE is our own project. Client cases are published once they have measured results and the client approves them: we don't show made-up projects or logos of clients we don't have.",
-    includeTitle: "What each client case will include",
+    caseCta: "See the case",
+    emptyText: "Each case says whether it's ours or a client's, what exists and what's missing, and results are added once they are measured. We don't show made-up projects or logos of clients we don't have.",
+    includeTitle: "What a complete case includes",
     include: [["flag", "The starting point and the concrete problem."], ["hammer", "What we built and why we built it that way."], ["calendar-range", "The committed timeline and the real one."], ["trending-up", "A measured result: sales, hours saved, errors avoided or speed."], ["quote", "The client's own words, with their name and company."]],
     launchTitle: "Put your project up for case of the month", launchText: "Every month we pick one new project to publish as a case: it gets a discount on its quote and the first month of support free, in exchange for its case and a testimonial.", offers: "See the offers",
     reviewsTitle: "Reviews on Google", reviewsText: "What our clients say, unfiltered, on our Google profile.", reviewsCta: "Read the reviews",
@@ -44,20 +48,24 @@ const copy = {
   </header>
   <section class="section">
     <div class="wrap">
-      <a class="case reveal" href={path("caseCauce", lang)}>
-        <span class="art" aria-hidden="true">
-          <svg viewBox="0 0 520 420" preserveAspectRatio="xMidYMid slice">{Array.from({ length: 18 }, (_, i) => <path d={`M-20 ${30 + i * 22} C 120 ${-30 + i * 26}, 250 ${190 + i * 13}, 540 ${20 + i * 24}`} style={`--i:${i}`} />)}</svg>
-          <strong>CAUCE</strong>
-        </span>
-        <span class="text">
-          <span class="badge brand">{copy.caseBadge}</span>
-          <strong class="name">{copy.caseTitle}</strong>
-          <span class="muted">{copy.caseText}</span>
-          <span class="with">{copy.caseWith}</span>
-          <span class="logos">{["bloomberg-philanthropies", "canelones", "el-abrojo"].map((file) => <span><img src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" /></span>)}</span>
-          <span class="go">{copy.caseCta}<Icon name="arrow-right" /></span>
-        </span>
-      </a>
+      <div class="cases">
+        {cases.map((item) => (
+          <a class="case reveal" href={path(item.key, lang)} style={`--g1:${item.colors[0]};--g2:${item.colors[1]};--ln:${item.colors[2]}`}>
+            <span class="art" aria-hidden="true">
+              <CaseArt art={item.art} />
+              {item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" /><span>{item.name}</span></span> : <strong>{item.name}</strong>}
+            </span>
+            <span class="text">
+              <span class="tags"><span class="badge brand">{item.card[lang].badge}</span>{item.inDevelopment && <InDevelopment lang={lang} />}</span>
+              <strong class="name">{item.card[lang].title}</strong>
+              <span class="muted">{item.card[lang].text}</span>
+              {item.card[lang].with && <span class="with">{item.card[lang].with}</span>}
+              {item.logos && <span class="logos">{item.logos.map((file) => <span><img src={withBase(`/cases/${file}.webp`)} alt="" loading="lazy" /></span>)}</span>}
+              <span class="go">{copy.caseCta}<Icon name="arrow-right" /></span>
+            </span>
+          </a>
+        ))}
+      </div>
       <p class="note">{copy.emptyText}</p>
     </div>
   </section>
@@ -92,23 +100,27 @@ const copy = {
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
 </Base>
 <style>
+  .cases { display: grid; gap: 1.5rem; }
   .case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); color: inherit; text-decoration: none; box-shadow: var(--shadow); transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), opacity 600ms var(--ease); }
-  .case:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgb(5 60 48 / 60%); }
-  .art { position: relative; display: grid; place-items: center; min-height: 300px; overflow: hidden; background: linear-gradient(125deg, #0f6f5c, #052c27 75%); }
-  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #8ff0d2; stroke-width: 1.2; opacity: 0.32; }
-  .art path { animation: case-drift 9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.5s); }
-  @keyframes case-drift { from { transform: translateY(-11px); } to { transform: translateY(11px); } }
-  .art strong { position: relative; color: #fff; font: 800 clamp(3rem, 7vw, 5rem)/1 var(--font-display); letter-spacing: -0.03em; transition: transform 400ms var(--ease); }
+  .case:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--g2) 70%, transparent); }
+  .art { position: relative; display: grid; place-items: center; min-height: 300px; overflow: hidden; background: linear-gradient(125deg, var(--g1), var(--g2) 75%); }
+  .lockup { position: relative; display: grid; justify-items: center; gap: 1rem; color: #e8e1d1; font: 400 clamp(1.9rem, 4vw, 2.7rem)/1 "Instrument Serif", Georgia, serif; letter-spacing: 0.22em; text-indent: 0.22em; text-transform: uppercase; transition: transform 400ms var(--ease); }
+  .lockup img { width: auto; height: clamp(92px, 11vw, 136px); }
+  .case:hover .lockup { transform: scale(1.05); }
+  .case:nth-child(even) { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .case:nth-child(even) .art { order: 2; }
+  .art strong { position: relative; color: #fff; font: 800 clamp(2.6rem, 5.6vw, 4.4rem)/1 var(--font-display); letter-spacing: -0.03em; transition: transform 400ms var(--ease); }
   .case:hover .art strong { transform: scale(1.05); }
   .text { display: grid; align-content: center; justify-items: start; gap: 0.7rem; padding: clamp(1.5rem, 4vw, 2.75rem); }
   .name { font: 700 clamp(1.5rem, 3vw, 2.1rem)/1.15 var(--font-display); color: var(--ink); text-wrap: balance; }
   .with { margin-top: 0.5rem; color: var(--muted); font-size: 0.88rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .logos { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .logos span { display: grid; place-items: center; height: 70px; padding: 8px 14px; border: 1px solid #e4e1e4; border-radius: 12px; background: #fff; }
   .logos img { max-height: 52px; max-width: 130px; width: auto; height: auto; }
   .case:hover .go :global(svg) { transform: translateX(3px); }
-  @media (max-width: 760px) { .case { grid-template-columns: minmax(0, 1fr); } .art { min-height: 190px; } }
-  @media (prefers-reduced-motion: reduce) { .art path { animation: none; } .case:hover, .case:hover .art strong { transform: none; } }
+  @media (max-width: 760px) { .case, .case:nth-child(even) { grid-template-columns: minmax(0, 1fr); } .art { min-height: 190px; } .case:nth-child(even) .art { order: 0; } }
+  @media (prefers-reduced-motion: reduce) { .case:hover, .case:hover .art strong, .case:hover .lockup { transform: none; } }
   .include { list-style: none; margin: 0; padding: 0; }
   .include li { display: flex; align-items: center; gap: 0.9rem; color: var(--ink-2); }
   .icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); flex: none; }

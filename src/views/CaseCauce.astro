@@ -3,6 +3,8 @@
 // repository; nothing is presented as a result until it has been measured in the field.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import CaseArt from "../components/CaseArt.astro";
+import InDevelopment from "../components/InDevelopment.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { path, type Lang } from "../i18n";
 import { withBase } from "../lib/url";
@@ -13,7 +15,7 @@ const repo = "https://github.com/The-Meowpany/CAUCE";
 const copy = {
   es: {
     title: "CAUCE: red abierta de estaciones ambientales", description: "Estaciones ambientales autónomas, nodo central y datos abiertos para Canelones. Un proyecto de código abierto con El Abrojo y el Fondo Juventud y Acción Climática.",
-    back: "Casos", kicker: "Ciencia abierta · Canelones, Uruguay", badge: "En desarrollo",
+    back: "Casos", kicker: "Ciencia abierta · Canelones, Uruguay",
     h1: "CAUCE", lead: "Una red abierta de estaciones pensadas para medir el ambiente de cada lugar, y seguir midiendo cuando la conexión se cae.",
     code: "Ver el código en GitHub", talks: "Talleres y certificados",
     figures: [["4", "estaciones en el piloto, más un prototipo"], ["21", "variables por estación"], ["1.432", "pruebas automáticas en el repositorio"], ["100 %", "código abierto, licencia MIT"]],
@@ -42,7 +44,7 @@ const copy = {
   },
   en: {
     title: "CAUCE: an open environmental sensor network", description: "Autonomous environmental stations, a central node and open data for Canelones, Uruguay. An open source project with El Abrojo and the Youth Climate Action Fund.",
-    back: "Work", kicker: "Open science · Canelones, Uruguay", badge: "In development",
+    back: "Work", kicker: "Open science · Canelones, Uruguay",
     h1: "CAUCE", lead: "An open network of stations designed to measure the environment of each place, and to keep measuring when the connection drops.",
     code: "See the code on GitHub", talks: "Workshops and certificates",
     figures: [["4", "stations in the pilot, plus a prototype"], ["21", "variables per station"], ["1,432", "automated checks in the repository"], ["100%", "open source, MIT licensed"]],
@@ -74,12 +76,10 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
 ---
 <Base lang={lang} title={copy.title} description={copy.description} whatsapp={lang === "es" ? "Hola, vi el caso CAUCE y quiero consultar por un proyecto." : "Hi, I saw the CAUCE case and I'd like to ask about a project."}>
   <header class="hero">
-    <svg class="field" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {Array.from({ length: 22 }, (_, i) => <path d={`M-50 ${70 + i * 22} C 220 ${-40 + i * 26}, 420 ${260 + i * 12}, 640 ${120 + i * 19} S 1010 ${-20 + i * 25}, 1260 ${110 + i * 20}`} style={`--i:${i}`} />)}
-    </svg>
+    <CaseArt art="waves" />
     <div class="wrap">
       <a class="back" href={path("work", lang)}><Icon name="arrow-left" />{copy.back}</a>
-      <p class="kicker">{copy.kicker}<span class="state-badge">{copy.badge}</span></p>
+      <p class="kicker">{copy.kicker}<InDevelopment lang={lang} onDark /></p>
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
       <div class="row">
@@ -183,16 +183,12 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
 </Base>
 
 <style>
-  .hero { --g1: #0f6f5c; --g2: #052c27; position: relative; overflow: clip; color: #fff; background: linear-gradient(125deg, var(--g1), var(--g2) 72%); }
+  .hero { --g1: #0f6f5c; --g2: #052c27; --ln: #8ff0d2; position: relative; overflow: clip; color: #fff; background: linear-gradient(125deg, var(--g1), var(--g2) 72%); }
   .hero .wrap { position: relative; padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(3.5rem, 8vw, 6rem); }
-  .field { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #8ff0d2; stroke-width: 1.1; opacity: 0.28; }
-  .field path { animation: drift 11s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.45s); }
-  @keyframes drift { from { transform: translateY(-13px); } to { transform: translateY(13px) translateX(16px); } }
   .back { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; color: #d5f7ec; font-weight: 600; text-decoration: none; }
   .back:hover { color: #fff; }
   .back :global(svg) { width: 17px; height: 17px; }
   .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: clamp(1.25rem, 4vw, 2.5rem) 0 0.5rem; color: #bff3e2; font-weight: 600; }
-  .state-badge { padding: 0.12rem 0.75rem; border-radius: 99px; background: rgb(255 255 255 / 16%); color: #fff; font-size: 0.84rem; }
   .hero h1 { margin: 0; color: #fff; font-size: clamp(3.6rem, 12vw, 8rem); line-height: 0.95; letter-spacing: -0.03em; }
   .hero .lead { max-width: 40rem; margin: 1.25rem 0 0; color: #e4faf3; font-size: clamp(1.15rem, 2.2vw, 1.45rem); }
   .row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
@@ -242,13 +238,13 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
   .vars li { display: flex; align-items: center; gap: 1rem; }
   .vars .icon { margin: 0; background: var(--bg); }
   .vars strong, .vars .muted { display: block; }
-  .timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
-  .timeline li { position: relative; display: grid; align-content: start; gap: 0.3rem; padding: 2.4rem 1.25rem 0 0; }
-  .timeline li::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: var(--line-strong); }
+  .timeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+  .timeline li { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.3rem; padding: 2.4rem 0.9rem 0; text-align: center; }
+  .timeline li::before { content: ""; position: absolute; left: 50%; right: -50%; top: 12px; height: 2px; background: var(--line-strong); }
   .timeline li.done::before { background: var(--ok); }
   .timeline li:last-child::before { display: none; }
   .timeline strong { font: 700 1.15rem/1.3 var(--font-display); color: var(--ink); }
-  .dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg); }
+  .dot { position: absolute; left: calc(50% - 13px); top: 0; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--bg); }
   .done .dot { border-color: var(--ok); background: var(--ok); color: var(--bg); }
   .now .dot { border-color: var(--primary); }
   .now .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); animation: beat 1.8s ease-in-out infinite; }
@@ -264,8 +260,9 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
     .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .two { grid-template-columns: minmax(0, 1fr); }
     .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .timeline { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .timeline li { padding: 0 0 0 2.6rem; }
+    .timeline { grid-auto-flow: row; gap: 1.5rem; }
+    .timeline li { justify-items: start; padding: 0 0 0 2.6rem; text-align: left; }
+    .dot { left: 0; }
     .timeline li::before { left: 12px; right: auto; top: 0; bottom: -1.5rem; width: 2px; height: auto; }
   }
   @media (max-width: 600px) {
@@ -275,5 +272,5 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
     .talks { grid-template-columns: minmax(0, 1fr); }
     .talks .row { grid-column: 1; }
   }
-  @media (prefers-reduced-motion: reduce) { .field path, .link, .ping, .now .dot::after { animation: none; } .card:hover .plate img { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .link, .ping, .now .dot::after { animation: none; } .card:hover .plate img { transform: none; } }
 </style>

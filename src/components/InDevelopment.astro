@@ -1,0 +1,15 @@
+---
+// The "in development" label, with a dot that blinks like a camera's recording light.
+import type { Lang } from "../i18n";
+interface Props { lang: Lang; onDark?: boolean }
+const { lang, onDark } = Astro.props;
+---
+<span class:list={["rec", { dark: onDark }]}><span class="light" aria-hidden="true"></span>{{ es: "En desarrollo", en: "In development" }[lang]}</span>
+
+<style>
+  .rec { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0.65rem; border: 1px solid color-mix(in srgb, #e02d2d 35%, transparent); border-radius: 999px; background: color-mix(in srgb, #e02d2d 8%, transparent); color: var(--ink); font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .dark { border-color: rgb(255 255 255 / 26%); background: rgb(0 0 0 / 30%); color: #fff; font-size: 0.84rem; }
+  .light { width: 9px; height: 9px; border-radius: 50%; background: #f03a3a; box-shadow: 0 0 7px rgb(240 58 58 / 75%); animation: rec-blink 1.5s ease-in-out infinite; }
+  @keyframes rec-blink { 0%, 45%, 100% { opacity: 1; } 60%, 85% { opacity: 0.12; } }
+  @media (prefers-reduced-motion: reduce) { .light { animation-duration: 2.8s !important; animation-iteration-count: infinite !important; } }
+</style>

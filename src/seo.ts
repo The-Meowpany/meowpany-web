@@ -16,8 +16,36 @@ export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
     en: { title: "Software and website development services", description: "Custom software and apps, online stores, websites, support and developers for hire: what each service includes and how long it takes." },
   },
   work: {
-    es: { title: "Casos y proyectos de software", description: "Proyectos de The Meowpany: el problema de cada cliente, lo que construimos y el resultado medido. Conozca CAUCE, nuestra red abierta de estaciones ambientales." },
-    en: { title: "Software projects and case studies", description: "The Meowpany projects: each client's problem, what we built and the measured result. Meet CAUCE, our open network of environmental stations." },
+    es: { title: "Casos y proyectos de software", description: "Proyectos de The Meowpany: el problema de cada cliente, lo que construimos y el resultado medido. Conozca Cedrela, CAUCE, BONVIA y más." },
+    en: { title: "Software projects and case studies", description: "The Meowpany projects: each client's problem, what we built and the measured result. Meet Cedrela, CAUCE, BONVIA and more." },
+  },
+  caseCedrela: {
+    es: { title: "Cedrela: sistema para un salón de eventos", description: "Reservas, clientes, finanzas, plano de mesas y reportes en una aplicación de escritorio que funciona sin internet. Caso de The Meowpany en Bolivia." },
+    en: { title: "Cedrela: a system for an event venue", description: "Bookings, customers, finances, seating plans and reports in a desktop application that works offline. A case by The Meowpany in Bolivia." },
+  },
+  caseJustilayfe: {
+    es: { title: "Justilayfe: catálogo mayorista con carrito", description: "Catálogo interactivo para una tienda mayorista: el cliente arma su carrito, el pedido llega por WhatsApp y la tienda maneja productos y stock." },
+    en: { title: "Justilayfe: wholesale catalog with a cart", description: "An interactive catalog for a wholesale store: customers build a cart, the order lands on WhatsApp and the store manages products and stock." },
+  },
+  caseFavus: {
+    es: { title: "FAVUS: aprender entre pares con desafíos reales", description: "Propuesta de aprendizaje en línea inspirada en una colmena: grupos pequeños, problemas reales de comunidades y evaluación hecha por personas." },
+    en: { title: "FAVUS: peer learning with real challenges", description: "An online learning proposal inspired by a beehive: small groups, real problems from communities and assessment done by people." },
+  },
+  caseBonvia: {
+    es: { title: "BONVIA: ayuda humanitaria comprobable", description: "Coordina ayuda entre organizaciones y registra por separado lo prometido, lo enviado y lo recibido. Proyecto propio de The Meowpany, listo para un piloto." },
+    en: { title: "BONVIA: humanitarian aid you can check", description: "It coordinates aid between organizations and records what was pledged, sent and received separately. The Meowpany's own project, ready for a pilot." },
+  },
+  caseSitedock: {
+    es: { title: "SiteDock: ingresos mensuales por sitios web", description: "Publicación, copias, mantenimiento y cobros recurrentes para freelancers que hacen sitios web. Un proyecto propio de The Meowpany." },
+    en: { title: "SiteDock: monthly income from websites", description: "Publishing, backups, maintenance and recurring billing for freelancers who build websites. One of The Meowpany's own projects." },
+  },
+  casePoolpa: {
+    es: { title: "POOLPA: motor de probabilidad financiera", description: "Pronóstico, simulación y riesgo con estadística explicable, a través de una API para instituciones. Tecnología propietaria de The Meowpany." },
+    en: { title: "POOLPA: a financial probability engine", description: "Forecasting, simulation and risk with explainable statistics, through an API for institutions. The Meowpany's proprietary technology." },
+  },
+  caseChronocode: {
+    es: { title: "Chronocode: la historia de un repositorio", description: "Reproduce cómo se escribió un proyecto, línea por línea y sin inventar nada: reproductor web, terminal, mapa de arquitectura y video." },
+    en: { title: "Chronocode: a repository's history", description: "It replays how a project was written, line by line and inventing nothing: web player, terminal, architecture map and video." },
   },
   caseCauce: {
     es: { title: "CAUCE: red abierta de estaciones ambientales", description: "Estaciones autónomas, nodo central y datos abiertos para Canelones: código abierto, con El Abrojo, la Intendencia de Canelones y Bloomberg Philanthropies." },
