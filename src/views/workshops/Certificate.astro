@@ -1,0 +1,65 @@
+---
+// A person's certificate. Its key travels after the "#", which browsers never send to the web server.
+import Base from "../../layouts/Base.astro";
+import CertificateCard from "../../components/CertificateCard.astro";
+import type { Lang } from "../../i18n";
+import { services } from "../../site";
+import { workshopCopy } from "../../workshops";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const text = workshopCopy[lang];
+---
+<Base lang={lang} title={text.certificate.title} description={text.certificate.description} noindex plain>
+  <header class="page-head"><div class="wrap"><h1>{text.certificate.title}</h1></div></header>
+  <section class="section">
+    <div class="wrap">
+      <noscript><p class="notice">{text.noscript}</p></noscript>
+      <div class="message" data-message>
+        <p role="status" aria-live="polite" data-message-text>{services.workshopsApi ? text.loading : text.unavailable}</p>
+        <button type="button" class="btn btn-ghost" data-retry hidden>{text.retry}</button>
+      </div>
+      <CertificateCard lang={lang} />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { showCertificate } from "../../lib/certificate";
+  import { ApiError, errorText, keepHashOnSwitch, request, type Certificate } from "../../lib/workshops";
+  import type { WorkshopCopy } from "../../workshops";
+
+  const card = document.querySelector<HTMLElement>("[data-certificate]")!;
+  const box = document.querySelector<HTMLElement>("[data-message]")!;
+  const message = box.querySelector<HTMLElement>("[data-message-text]")!;
+  const retry = box.querySelector<HTMLButtonElement>("[data-retry]")!;
+  const { api = "", lang = "es" } = card.dataset;
+  const text = JSON.parse(card.dataset.text!) as WorkshopCopy;
+  keepHashOnSwitch();
+
+  async function load() {
+    const token = location.hash.slice(1);
+    card.hidden = true;
+    box.hidden = false;
+    retry.hidden = true;
+    if (!token) { message.textContent = text.certificate.missing; return; }
+    message.textContent = text.loading;
+    try {
+      const cert = await request<Certificate>(api, "/certificate", { headers: { Authorization: `Bearer ${token.replace(/[^\w-]/g, "")}` } });
+      box.hidden = true;
+      showCertificate(card, cert, token);
+    } catch (error) {
+      message.textContent = errorText(error, text, lang);
+      retry.hidden = error instanceof ApiError && error.code === "not_found";
+    }
+  }
+  if (api) {
+    retry.addEventListener("click", load);
+    addEventListener("hashchange", load);
+    load();
+  }
+</script>
+
+<style>
+  .message { max-width: 36rem; margin: 0 auto; text-align: center; }
+</style>

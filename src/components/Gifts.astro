@@ -1,0 +1,43 @@
+---
+// The gifts below a certificate, filled in by src/lib/gifts.ts.
+import type { Lang } from "../i18n";
+import { workshopCopy } from "../workshops";
+
+interface Props { lang: Lang }
+const copy = workshopCopy[Astro.props.lang].gifts;
+---
+<section class="gifts" data-gifts hidden aria-labelledby="gifts-title">
+  <h2 id="gifts-title">{copy.title}</h2>
+  <p class="intro">{copy.lead}</p>
+  <ul data-gift-list></ul>
+  <div data-gift-set>
+    <h3>{copy.set}</h3>
+    <p class="progress" data-gift-progress></p>
+    <ul></ul>
+  </div>
+  <label class="remember"><input type="checkbox" data-remember /><span>{copy.remember}<small>{copy.rememberNote}</small></span></label>
+  <p class="state" role="status" aria-live="polite" data-gift-status></p>
+</section>
+
+<style>
+  .gifts { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  h2 { margin-bottom: 0.4rem; text-align: center; font-size: clamp(1.4rem, 5vw, 1.8rem); }
+  h3 { margin: 2rem 0 0.2rem; }
+  .intro { text-align: center; color: var(--muted); }
+  .progress { margin: 0 0 0.75rem; color: var(--muted); }
+  ul { display: grid; gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
+  ul :global(.gift) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); }
+  ul :global(.gift.locked) { border-style: dashed; background: var(--soft); }
+  ul :global(.gift p) { margin: 0; }
+  ul :global(.gift-body) { min-width: 0; overflow-wrap: anywhere; }
+  ul :global(.gift-kind), ul :global(.gift-note) { font-size: 0.86rem; color: var(--muted); }
+  ul :global(.gift-title) { font-weight: 650; color: var(--ink); }
+  ul :global(.gift .btn) { flex: none; min-height: 44px; }
+  ul :global(.gift-locked) { flex: none; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+  .remember { display: flex; gap: 0.75rem; margin-top: 1.75rem; min-height: 44px; font-weight: 500; cursor: pointer; }
+  .remember input { flex: none; width: 22px; height: 22px; margin-top: 0.15rem; }
+  .remember small { display: block; color: var(--muted); font-weight: 400; font-size: 0.88rem; }
+  .state { margin: 0.75rem 0 0; text-align: center; }
+  .state:empty { display: none; }
+  @media (max-width: 480px) { ul :global(.gift) { flex-direction: column; align-items: stretch; gap: 0.6rem; } }
+</style>

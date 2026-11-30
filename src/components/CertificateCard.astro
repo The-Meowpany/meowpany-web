@@ -1,0 +1,70 @@
+---
+// A certificate, empty until src/lib/certificate.ts fills it in.
+import Gifts from "./Gifts.astro";
+import Logo from "./Logo.astro";
+import { path, type Lang } from "../i18n";
+import { services } from "../site";
+import { workshopCopy } from "../workshops";
+
+interface Props { lang: Lang; another?: boolean }
+const { lang, another = false } = Astro.props;
+const text = workshopCopy[lang];
+const copy = text.certificate;
+---
+<div class="certificate" data-certificate hidden data-lang={lang} data-api={services.workshopsApi} data-verify={path("workshopVerify", lang)} data-page={path("workshopCertificate", lang)} data-text={JSON.stringify(text)}>
+  <article class="sheet">
+    <div class="logos"><Logo size={26} /><span class="partners" data-logos></span></div>
+    <h2>{copy.heading}</h2>
+    <p class="given">{copy.given}</p>
+    <p class="name" data-name></p>
+    <p class="given" data-took></p>
+    <p class="event" data-title></p>
+    <dl data-cells></dl>
+    <div class="proof">
+      <svg data-qr class="qr" aria-hidden="true"><rect x="-4" y="-4" width="200" height="200" fill="#fff" /><path fill="#2b282d" /></svg>
+      <div>
+        <p class="status"><span data-status-label></span></p>
+        <p class="small" data-status-text></p>
+        <p class="code"><span class="sr">{copy.code}: </span><span data-code></span></p>
+      </div>
+    </div>
+  </article>
+  <p class="keep">{copy.keep}</p>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" data-pdf>{copy.pdf}</button>
+    <button type="button" class="btn btn-ghost" data-copy>{copy.copy}</button>
+    {another && <a class="btn btn-ghost" href={path("workshopRegister", lang)} data-another>{copy.another}</a>}
+  </div>
+  <p class="note-line" role="status" aria-live="polite" data-note></p>
+  <Gifts lang={lang} />
+</div>
+
+<style>
+  .certificate { max-width: 720px; margin: 0 auto; }
+  .note-line:empty { display: none; }
+  .sheet { border: 1px solid var(--line-strong); border-top: 5px solid var(--brand); border-radius: var(--radius-lg); padding: clamp(1.4rem, 5vw, 3rem); text-align: center; background: var(--bg); box-shadow: var(--shadow); }
+  .logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.75rem; margin-bottom: 1.75rem; }
+  .partners { display: contents; }
+  .partners :global(img) { max-height: 44px; max-width: 150px; padding: 4px; border-radius: 6px; background: #fff; }
+  h2 { margin: 0 0 1.5rem; }
+  .given { margin: 0; color: var(--muted); }
+  .name { margin: 0.25rem 0 0.75rem; font: 700 clamp(1.6rem, 6vw, 2.5rem)/1.15 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+  .event { margin: 0.25rem 0 0; font: 700 clamp(1.2rem, 4vw, 1.6rem)/1.25 var(--font-display); color: var(--ink); text-wrap: balance; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: 2rem 0; padding: 1.5rem 0; border-block: 1px solid var(--line); text-align: left; }
+  dl :global(dt) { font-size: 0.82rem; color: var(--muted); }
+  dl :global(dd) { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .proof { display: flex; align-items: center; gap: 1.25rem; text-align: left; }
+  .qr { flex: none; width: 124px; height: 124px; border-radius: 6px; }
+  .proof p { margin: 0 0 0.35rem; }
+  .status span { display: inline-block; padding: 0.15rem 0.7rem; border-radius: 999px; font-weight: 650; font-size: 0.9rem; background: var(--soft); border: 1px solid var(--line-strong); color: var(--ink); }
+  [data-status="verified"] .status span { background: var(--ok); border-color: var(--ok); color: #fff; }
+  :global([data-theme="dark"]) [data-status="verified"] .status span { color: #111013; }
+  [data-status="void"] .status span { background: #b3261e; border-color: #b3261e; color: #fff; }
+  [data-status="void"] .name { text-decoration: line-through; }
+  .code { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .keep { margin: 1.25rem auto 0; text-align: center; color: var(--muted); max-width: 36rem; font-size: 0.95rem; }
+  .actions { justify-content: center; margin-top: 1.25rem; }
+  .note-line { margin: 1rem 0 0; text-align: center; overflow-wrap: anywhere; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 0.75rem; } .proof { flex-direction: column; text-align: center; } }
+</style>

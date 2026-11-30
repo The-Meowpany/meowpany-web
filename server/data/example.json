@@ -1,0 +1,19 @@
+{
+  "slug": "example",
+  "name": "Example organization",
+  "contact": "privacy@example.org",
+  "sponsor": "Example sponsor",
+  "events": [
+    {
+      "slug": "first-steps",
+      "kind": "workshop",
+      "title": { "es": "Primeros pasos en impresión 3D", "en": "First steps in 3D printing" },
+      "place": "Canelones",
+      "start": "2026-11-30T10:00:00-03:00",
+      "minutes": 60,
+      "windowMinutes": 180,
+      "capacity": 40,
+      "retentionDays": 365
+    }
+  ]
+}

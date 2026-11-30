@@ -1,0 +1,110 @@
+// The gifts below a certificate. They load after it and never hold it back. A phone can remember its
+// certificates, only if its owner asks, so that gifts for several events add up without accounts.
+import type { WorkshopCopy } from "../workshops.ts";
+import { errorText, fill, request } from "./workshops.ts";
+
+type Gift = {
+  id: number; kind: keyof WorkshopCopy["gifts"]["kind"]; title: { es: string; en: string }; author: string; license: string;
+  at: "claim" | "verified" | "events"; needed: number; collectible: boolean; earned: boolean; url?: string | null; file?: string | null;
+};
+const KEY = "mp:certificates";
+const MAX = 30;
+
+export function remembered(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((token) => /^[\w-]{43}$/.test(token)).slice(-MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberToken(token: string, keep: boolean) {
+  const others = remembered().filter((other) => other !== token);
+  const next = keep ? [...others, token].slice(-MAX) : others;
+  try {
+    if (next.length) localStorage.setItem(KEY, JSON.stringify(next));
+    else localStorage.removeItem(KEY);
+  } catch { /* no storage: nothing is remembered */ }
+}
+
+/** This certificate first: the server adds up the others only if they are the same person's. */
+export const tokensFor = (token: string) => [token, ...remembered().filter((other) => other !== token)].slice(0, MAX);
+
+export async function showGifts(card: HTMLElement, token: string) {
+  const root = card.querySelector<HTMLElement>("[data-gifts]")!;
+  const { api = "", lang = "es" } = card.dataset;
+  const language = lang === "en" ? "en" : "es";
+  const text = JSON.parse(card.dataset.text!) as WorkshopCopy;
+  const copy = text.gifts;
+  const list = root.querySelector<HTMLElement>("[data-gift-list]")!;
+  const set = root.querySelector<HTMLElement>("[data-gift-set]")!;
+  const status = root.querySelector<HTMLElement>("[data-gift-status]")!;
+  const keep = root.querySelector<HTMLInputElement>("[data-remember]")!;
+  const ask = (path: string) => [path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tokens: tokensFor(token) }) }] as const;
+
+  async function download(gift: Gift, button: HTMLButtonElement) {
+    button.disabled = true;
+    status.textContent = copy.downloading;
+    try {
+      const response = await fetch(`${api}${ask(`/gifts/${gift.id}`)[0]}`, { ...ask("")[1], credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!response.ok) throw new Error(String(response.status));
+      const url = URL.createObjectURL(await response.blob());
+      Object.assign(document.createElement("a"), { href: url, download: `${gift.title[language]}.${gift.file!.split(".").pop()}` }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      status.textContent = "";
+    } catch {
+      status.textContent = copy.failed;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, content: string) => Object.assign(document.createElement(tag), { className, textContent: content });
+  function item(gift: Gift) {
+    const row = element("li", `gift${gift.earned ? "" : " locked"}`, "");
+    const body = element("div", "gift-body", "");
+    body.append(element("p", "gift-kind", copy.kind[gift.kind]), element("p", "gift-title", gift.title[language]));
+    const pending = gift.at === "events" ? fill(copy.needs, { n: gift.needed }) : gift.at === "verified" ? copy.onVerified : copy.onClaim;
+    body.append(element("p", "gift-note", gift.earned ? fill(copy.credit, { author: gift.author, license: gift.license }) : pending));
+    if (gift.kind === "github") body.append(element("p", "gift-note", copy.github));
+    row.append(body);
+    if (gift.earned && gift.file) {
+      const button = element("button", "btn btn-ghost btn-sm", copy.download);
+      button.type = "button";
+      button.setAttribute("aria-label", `${copy.download}: ${gift.title[language]}`);
+      button.onclick = () => download(gift, button);
+      row.append(button);
+    } else if (gift.earned && gift.url) {
+      const link = element("a", "btn btn-ghost btn-sm", copy.open);
+      Object.assign(link, { href: gift.url, target: "_blank", rel: "noopener noreferrer" });
+      link.setAttribute("aria-label", `${copy.open}: ${gift.title[language]}`);
+      row.append(link);
+    } else {
+      row.append(element("span", "gift-locked", copy.locked));
+    }
+    return row;
+  }
+
+  async function load() {
+    try {
+      const { gifts } = await request<{ gifts: Gift[] }>(api, ...ask("/gifts"));
+      const collection = gifts.filter((gift) => gift.collectible);
+      const rest = gifts.filter((gift) => !gift.collectible);
+      root.hidden = !gifts.length;
+      list.replaceChildren(...rest.map(item));
+      list.hidden = !rest.length;
+      set.hidden = !collection.length;
+      set.querySelector("[data-gift-progress]")!.textContent = fill(copy.progress, { got: collection.filter((gift) => gift.earned).length, total: collection.length });
+      set.querySelector("ul")!.replaceChildren(...collection.map(item));
+      status.textContent = "";
+    } catch (error) {
+      // Without the list there is nothing to show; the certificate is already on screen.
+      status.textContent = errorText(error, text, language);
+    }
+  }
+
+  keep.checked = remembered().includes(token);
+  keep.onchange = () => { rememberToken(token, keep.checked); load(); };
+  await load();
+}

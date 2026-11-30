@@ -1,0 +1,275 @@
+---
+// Registration at the end of a workshop or talk. The QR code carries the event's code after the "#".
+import Base from "../../layouts/Base.astro";
+import CertificateCard from "../../components/CertificateCard.astro";
+import { path, type Lang } from "../../i18n";
+import { inbox, services } from "../../site";
+import { workshopCopy } from "../../workshops";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const text = workshopCopy[lang];
+const copy = text.register;
+---
+<Base lang={lang} title={copy.title} description={copy.description} noindex plain>
+  <header class="page-head">
+    <div class="wrap">
+      <h1 data-heading tabindex="-1">{copy.title}</h1>
+      <p class="lead" data-lead>{copy.lead}</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap narrow" data-register data-lang={lang} data-api={services.workshopsApi} data-privacy={inbox("privacidad")} data-page={path("workshopCertificate", lang)} data-text={JSON.stringify(text)}>
+      <noscript><p class="notice">{text.noscript}</p></noscript>
+      {!services.workshopsApi ? <p class="notice">{text.unavailable}</p> : (
+        <>
+          <form class="step" data-step="code" novalidate>
+            <div class="field">
+              <label for="event-code">{copy.code}</label>
+              <input id="event-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="event-code-hint event-code-error" />
+              <p class="hint" id="event-code-hint">{copy.codeHint}</p>
+              <p class="error" id="event-code-error" role="alert"></p>
+            </div>
+            <button class="btn btn-primary" type="submit">{copy.next}</button>
+          </form>
+
+          <form class="step" data-step="person" novalidate hidden>
+            <div class="about">
+              <p class="kind" data-kind></p>
+              <h2 data-title></h2>
+              <p class="muted" data-by></p>
+              <button type="button" class="change" data-change>{copy.change}</button>
+            </div>
+            <section class="privacy" aria-labelledby="privacy-title">
+              <h3 id="privacy-title">{copy.noticeTitle}</h3>
+              <p class="draft">{copy.draft}</p>
+              <dl>{copy.notice.map(([term, detail]) => <div><dt>{term}</dt><dd data-template={detail}></dd></div>)}</dl>
+            </section>
+            <div class="field">
+              <label for="person-name">{copy.name}</label>
+              <input id="person-name" name="name" autocomplete="name" maxlength="100" aria-describedby="person-name-hint person-name-error" />
+              <p class="hint" id="person-name-hint">{copy.nameHint}</p>
+              <p class="error" id="person-name-error" data-error="name"></p>
+            </div>
+            <fieldset class="field" aria-describedby="person-age-error">
+              <legend>{copy.age}</legend>
+              <label class="pick"><input type="radio" name="minor" value="no" /><span>{copy.no}</span></label>
+              <label class="pick"><input type="radio" name="minor" value="yes" /><span>{copy.yes}</span></label>
+              <p class="error" id="person-age-error" data-error="minor"></p>
+            </fieldset>
+            <div class="field" data-guardian hidden>
+              <label class="pick"><input type="checkbox" name="guardian" aria-describedby="guardian-hint guardian-error" /><span>{copy.guardian}</span></label>
+              <p class="hint" id="guardian-hint">{copy.guardianHint}</p>
+              <p class="error" id="guardian-error" data-error="guardian"></p>
+            </div>
+            <div class="field">
+              <label class="pick"><input type="checkbox" name="consent" aria-describedby="consent-error" /><span>{copy.consent}</span></label>
+              <p class="error" id="consent-error" data-error="consent"></p>
+            </div>
+            <p class="error" role="alert" data-failure></p>
+            <button class="btn btn-primary" type="submit">{copy.submit}</button>
+          </form>
+        </>
+      )}
+    </div>
+    <div class="wrap"><CertificateCard lang={lang} another /></div>
+  </section>
+</Base>
+
+<script>
+  import { showCertificate } from "../../lib/certificate";
+  import { ApiError, cleanCode, errorText, fill, formatDate, keepHashOnSwitch, newToken, request, type Certificate, type Lookup } from "../../lib/workshops";
+  import type { WorkshopCopy } from "../../workshops";
+
+  const root = document.querySelector<HTMLElement>("[data-register]")!;
+  const updateSwitch = keepHashOnSwitch();
+
+  if (root.dataset.api) {
+    const { api = "", privacy = "", page = "" } = root.dataset;
+    const lang = root.dataset.lang === "en" ? "en" : "es";
+    const text = JSON.parse(root.dataset.text!) as WorkshopCopy;
+    const copy = text.register;
+    const card = document.querySelector<HTMLElement>("[data-certificate]")!;
+    const heading = document.querySelector<HTMLElement>("[data-heading]")!;
+    const lead = document.querySelector<HTMLElement>("[data-lead]")!;
+    const first = root.querySelector<HTMLFormElement>("[data-step=code]")!;
+    const second = root.querySelector<HTMLFormElement>("[data-step=person]")!;
+    const codeInput = first.querySelector("input")!;
+    const codeError = first.querySelector<HTMLElement>(".error")!;
+    const failure = second.querySelector<HTMLElement>("[data-failure]")!;
+    const guardian = second.querySelector<HTMLElement>("[data-guardian]")!;
+    let lookup: Lookup | null = null;
+    let busy = false;
+    let token = "";
+
+    const showError = (message: string) => {
+      codeError.textContent = message;
+      codeInput.setAttribute("aria-invalid", String(Boolean(message)));
+    };
+
+    function showEvent(found: Lookup) {
+      const { event } = found;
+      const { organizer } = event;
+      lookup = found;
+      second.querySelector("[data-kind]")!.textContent = `${text.kind[event.kind]} · ${formatDate(event.startsAt, lang, event.timeZone)} · ${event.place}`;
+      second.querySelector("[data-title]")!.textContent = event.title[lang];
+      second.querySelector("[data-by]")!.textContent = fill(copy.organizedBy, { organizer: organizer.name }) + (organizer.sponsor ? ` ${fill(copy.sponsoredBy, { sponsor: organizer.sponsor })}` : "");
+      for (const item of second.querySelectorAll<HTMLElement>("[data-template]")) {
+        item.textContent = fill(item.dataset.template!, { organizer: organizer.name, contact: organizer.contact, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
+      }
+      first.hidden = true;
+      second.hidden = false;
+    }
+
+    async function open(code: string) {
+      if (busy) return;
+      busy = true;
+      const button = first.querySelector("button")!;
+      button.disabled = true;
+      button.textContent = text.loading;
+      showError("");
+      try {
+        const found = await request<Lookup>(api, `/events/${code}`);
+        if (found.state === "open") {
+          history.replaceState(null, "", `#${code}`);
+          updateSwitch();
+          showEvent(found);
+        } else {
+          showError(errorText(new ApiError(found.state === "full" ? "full" : `window_${found.state}`, found.event), text, lang, found.event.timeZone));
+        }
+      } catch (error) {
+        showError(errorText(error, text, lang));
+      }
+      button.disabled = false;
+      button.textContent = copy.next;
+      busy = false;
+    }
+
+    first.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const code = cleanCode(codeInput.value);
+      if (!code) { showError(copy.codeRequired); codeInput.focus(); return; }
+      open(code);
+    });
+
+    second.querySelector("[data-change]")!.addEventListener("click", () => {
+      second.hidden = true;
+      first.hidden = false;
+      history.replaceState(null, "", location.pathname);
+      updateSwitch();
+      codeInput.value = "";
+      codeInput.focus();
+    });
+
+    second.addEventListener("change", (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.name !== "minor") return;
+      guardian.hidden = input.value !== "yes";
+      if (guardian.hidden) guardian.querySelector("input")!.checked = false;
+    });
+
+    const control = (name: string) => second.querySelector<HTMLInputElement>(`[name=${name}]`)!;
+    function mark(problems: Record<string, string>) {
+      for (const error of second.querySelectorAll<HTMLElement>("[data-error]")) {
+        const name = error.dataset.error!;
+        error.textContent = problems[name] ?? "";
+        second.querySelectorAll(`[name=${name}]`).forEach((input) => input.setAttribute("aria-invalid", String(Boolean(problems[name]))));
+      }
+      const firstName = Object.keys(problems)[0];
+      if (firstName) control(firstName).focus();
+      return !firstName;
+    }
+
+    second.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy || !lookup) return;
+      const name = control("name").value;
+      const minor = second.querySelector<HTMLInputElement>("[name=minor]:checked")?.value;
+      const problems: Record<string, string> = {};
+      if (name.trim().split(/\s+/).length < 2) problems.name = copy.nameError;
+      if (!minor) problems.minor = copy.ageError;
+      if (minor === "yes" && !control("guardian").checked) problems.guardian = copy.guardianError;
+      if (!control("consent").checked) problems.consent = copy.consentError;
+      failure.textContent = "";
+      if (!mark(problems)) return;
+
+      busy = true;
+      const button = second.querySelector<HTMLButtonElement>("button[type=submit]")!;
+      button.disabled = true;
+      button.textContent = copy.sending;
+      // Kept until the answer arrives: reloading the page after a lost answer sends the same key. It is
+      // tied to the name, so the next person on a shared phone never gets the previous certificate.
+      const pending = `mp:workshop:${lookup.event.code}`;
+      const person = name.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(pending) ?? "null");
+        token = saved?.person === person ? saved.token : newToken();
+        sessionStorage.setItem(pending, JSON.stringify({ person, token }));
+      } catch {
+        token ||= newToken();
+      }
+      try {
+        const cert = await request<Certificate>(api, "/registrations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: lookup.event.code, token, name, minor: minor === "yes", guardian: minor === "yes", consent: lookup.consentVersion }),
+        });
+        try { sessionStorage.removeItem(pending); } catch { /* no storage, nothing to clear */ }
+        const another = card.querySelector<HTMLAnchorElement>("[data-another]")!;
+        another.href = `${location.pathname}#${lookup.event.code}`;
+        history.replaceState(null, "", `${page}#${token}`);
+        updateSwitch();
+        root.hidden = true;
+        showCertificate(card, cert, token);
+        heading.textContent = text.certificate.ready;
+        lead.hidden = true;
+        document.title = text.certificate.title;
+        heading.focus({ preventScroll: true });
+        scrollTo({ top: 0 });
+        token = "";
+      } catch (error) {
+        const fields: string[] = error instanceof ApiError ? error.data.fields ?? [] : [];
+        const texts: Record<string, string> = { name: copy.nameError, minor: copy.ageError, guardian: copy.guardianError, consent: copy.consentError };
+        const known = fields.filter((field) => texts[field]);
+        if (known.length) mark(Object.fromEntries(known.map((field) => [field, texts[field]])));
+        else failure.textContent = errorText(error, text, lang, lookup.event.timeZone);
+      }
+      button.disabled = false;
+      button.textContent = copy.submit;
+      busy = false;
+    });
+
+    const start = () => {
+      const code = cleanCode(location.hash.slice(1));
+      if (code && !card.hidden) return location.reload();
+      if (code && code.length <= 12) { codeInput.value = code; open(code); }
+    };
+    addEventListener("hashchange", start);
+    start();
+  }
+</script>
+
+<style>
+  .step { display: grid; gap: 1.5rem; max-width: 560px; margin: 0 auto; }
+  .step > .btn { justify-self: start; }
+  .field { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; }
+  #event-code { font-size: 1.4rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .error { margin: 0; color: #b3261e; font-weight: 600; font-size: 0.95rem; }
+  :global([data-theme="dark"]) .error { color: #ff8f87; }
+  .error:empty { display: none; }
+  .pick { display: flex; gap: 0.75rem; align-items: flex-start; min-height: 44px; padding: 0.65rem 0; font-weight: 450; cursor: pointer; }
+  .pick input { flex: none; width: 22px; height: 22px; margin: 0.1rem 0 0; }
+  legend { margin-bottom: 0.25rem; font: 550 1rem/1.5 var(--font); }
+  .about { text-align: center; }
+  .about h2 { margin: 0.25rem 0 0.4rem; font-size: clamp(1.5rem, 5vw, 2rem); }
+  .about p { margin: 0; }
+  .kind { color: var(--ink-2); font-weight: 600; font-size: 0.95rem; }
+  .change { min-height: 44px; padding: 0 0.5rem; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.95rem; text-decoration: underline; cursor: pointer; }
+  .privacy { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+  .privacy h3 { margin: 0 0 0.4rem; }
+  .draft { margin: 0 0 1rem; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); }
+  .privacy dl { display: grid; gap: 0.7rem; margin: 0; }
+  .privacy dt { font-weight: 650; font-size: 0.95rem; }
+  .privacy dd { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+</style>

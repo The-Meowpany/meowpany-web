@@ -30,6 +30,9 @@ export const routes = {
   security: { es: "/seguridad/", en: "/en/security/" },
   industries: { es: "/rubros/", en: "/en/industries/" },
   talks: { es: "/charlas/", en: "/en/talks/" },
+  workshopRegister: { es: "/charlas/registro/", en: "/en/talks/register/" },
+  workshopCertificate: { es: "/charlas/certificado/", en: "/en/talks/certificate/" },
+  workshopVerify: { es: "/charlas/verificar/", en: "/en/talks/verify/" },
 } as const;
 
 export type RouteKey = keyof typeof routes;

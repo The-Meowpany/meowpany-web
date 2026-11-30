@@ -5,8 +5,8 @@ import { path, type Lang, t } from "../i18n";
 import { withBase } from "../lib/url";
 import { inbox, services, site, whatsappLink } from "../site";
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; newsletter?: boolean }
+const { lang, newsletter = true } = Astro.props;
 const copy = t(lang);
 const year = new Date().getFullYear();
 const whatsapp = whatsappLink(copy.whatsappText);
@@ -19,7 +19,7 @@ const guide = withBase("/guia/");
       <p class="blurb">{copy.footer.blurb}</p>
       <p class="meta">{copy.footer.meta}</p>
       <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
-      <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
+      {newsletter && <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
         data-text={JSON.stringify({ done: copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
         <label for="subscribe-email"><strong>{copy.footer.newsTitle}</strong><span>{copy.footer.newsText}</span></label>
         <div class="row">
@@ -28,7 +28,7 @@ const guide = withBase("/guia/");
         </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <p class="status" role="status" aria-live="polite"></p>
-      </form>
+      </form>}
     </div>
 
     <nav aria-label={copy.footer.services}>

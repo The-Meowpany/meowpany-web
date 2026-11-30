@@ -1,0 +1,109 @@
+---
+// Public verification, reached from a certificate's QR code.
+import Base from "../../layouts/Base.astro";
+import type { Lang } from "../../i18n";
+import { services } from "../../site";
+import { workshopCopy } from "../../workshops";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const text = workshopCopy[lang];
+const copy = text.verify;
+---
+<Base lang={lang} title={copy.title} description={copy.description} noindex plain>
+  <header class="page-head"><div class="wrap"><h1>{copy.title}</h1><p class="lead">{copy.lead}</p></div></header>
+  <section class="section">
+    <div class="wrap narrow" data-verify-page data-lang={lang} data-api={services.workshopsApi} data-text={JSON.stringify(text)}>
+      <noscript><p class="notice">{text.noscript}</p></noscript>
+      {!services.workshopsApi ? <p class="notice">{text.unavailable}</p> : (
+        <>
+          <form novalidate>
+            <label for="certificate-code">{copy.code}</label>
+            <div class="row">
+              <input id="certificate-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-describedby="certificate-error" />
+              <button class="btn btn-primary" type="submit">{copy.submit}</button>
+            </div>
+            <p class="error" id="certificate-error" role="alert"></p>
+          </form>
+          <div class="result" aria-live="polite" data-result hidden>
+            <p class="status" data-status></p>
+            <p class="muted" data-status-text></p>
+            <dl>
+              <div><dt>{copy.event}</dt><dd data-event></dd></div>
+              <div><dt>{copy.date}</dt><dd data-date></dd></div>
+              <div><dt>{copy.initials}</dt><dd data-initials></dd></div>
+            </dl>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { ApiError, cleanCode, errorText, formatDate, groupCode, keepHashOnSwitch, request, type Verification } from "../../lib/workshops";
+  import type { WorkshopCopy } from "../../workshops";
+
+  const root = document.querySelector<HTMLElement>("[data-verify-page]")!;
+  const { api = "" } = root.dataset;
+  const lang = root.dataset.lang === "en" ? "en" : "es";
+  keepHashOnSwitch();
+
+  if (api) {
+    const text = JSON.parse(root.dataset.text!) as WorkshopCopy;
+    const form = root.querySelector("form")!;
+    const input = form.querySelector("input")!;
+    const button = form.querySelector("button")!;
+    const error = form.querySelector<HTMLElement>(".error")!;
+    const result = root.querySelector<HTMLElement>("[data-result]")!;
+    const set = (name: string, value: string) => { result.querySelector(`[data-${name}]`)!.textContent = value; };
+
+    async function check(code: string) {
+      result.hidden = true;
+      error.textContent = code.length === 16 ? "" : text.verify.invalid;
+      input.setAttribute("aria-invalid", String(code.length !== 16));
+      if (code.length !== 16) return input.focus();
+      button.disabled = true;
+      try {
+        const seen = await request<Verification>(api, `/verify/${code}`);
+        result.dataset.state = seen.status;
+        set("status", text.status[seen.status]);
+        set("status-text", text.statusText[seen.status]);
+        set("event", seen.title[lang]);
+        set("date", formatDate(seen.startsAt, lang, seen.timeZone));
+        set("initials", seen.initials);
+        result.hidden = false;
+      } catch (problem) {
+        error.textContent = problem instanceof ApiError && problem.code === "not_found" ? text.verify.missing : errorText(problem, text, lang);
+      }
+      button.disabled = false;
+    }
+    form.addEventListener("submit", (event) => { event.preventDefault(); check(cleanCode(input.value)); });
+    const start = () => {
+      const code = cleanCode(location.hash.slice(1));
+      if (!code) return;
+      input.value = groupCode(code);
+      check(code);
+    };
+    addEventListener("hashchange", start);
+    start();
+  }
+</script>
+
+<style>
+  form { display: grid; gap: 0.4rem; max-width: 560px; margin: 0 auto; }
+  .row { display: flex; gap: 0.6rem; }
+  .row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .error { margin: 0; color: #b3261e; font-weight: 600; }
+  :global([data-theme="dark"]) .error { color: #ff8f87; }
+  .error:empty { display: none; }
+  .result { max-width: 560px; margin: 2rem auto 0; padding: 1.75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); text-align: center; }
+  .status { display: inline-block; margin: 0 0 0.5rem; padding: 0.3rem 1.1rem; border-radius: 999px; font: 700 1.3rem/1.4 var(--font-display); background: var(--soft); border: 1px solid var(--line-strong); color: var(--ink); }
+  [data-state="verified"] .status { background: var(--ok); border-color: var(--ok); color: #fff; }
+  :global([data-theme="dark"]) [data-state="verified"] .status { color: #111013; }
+  [data-state="void"] .status { background: #b3261e; border-color: #b3261e; color: #fff; }
+  dl { display: grid; gap: 0.75rem; margin: 1.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); text-align: left; }
+  dt { font-size: 0.85rem; color: var(--muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .row { flex-direction: column; } }
+</style>

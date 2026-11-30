@@ -6,6 +6,7 @@ import Icon from "../components/Icon.astro";
 import LeadForm from "../components/LeadForm.astro";
 import { upcoming } from "../events";
 import { path, type Lang } from "../i18n";
+import { services } from "../site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,6 +24,7 @@ const copy = {
       ["clipboard-check", "Cómo contratar software", "Qué pedir en un presupuesto, cómo comparar propuestas y qué debería ser suyo."],
     ],
     forTitle: "¿Organiza un evento o representa a una cámara?", forText: "Damos estas charlas sin costo para su comunidad. Escríbanos desde el programa de socios.", partners: "Programa de socios",
+    claim: "¿Ya participó? Reclame su certificado", verify: "Verificar un certificado",
     form: { submit: "Avisarme de la próxima charla", done: "¡Listo! Le avisamos cuando haya una fecha.", message: "¿Qué tema le interesa más? (opcional)" },
   },
   en: {
@@ -38,6 +40,7 @@ const copy = {
       ["clipboard-check", "How to hire software", "What to ask for in a quote, how to compare proposals and what should be yours."],
     ],
     forTitle: "Running an event or a business chamber?", forText: "We give these talks free for your community. Get in touch through the partner program.", partners: "Partner program",
+    claim: "Did you take part? Claim your certificate", verify: "Verify a certificate",
     form: { submit: "Tell me about the next talk", done: "Done! We'll let you know when there's a date.", message: "Which topic interests you most? (optional)" },
   },
 }[lang];
@@ -50,6 +53,12 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale, { weekday: "l
     <div class="wrap">
       <h1>{copy.title}</h1>
       <p class="lead">{copy.lead}</p>
+      {services.workshopsApi && (
+        <div class="actions">
+          <a class="btn btn-primary" href={path("workshopRegister", lang)}>{copy.claim}</a>
+          <a class="btn btn-ghost" href={path("workshopVerify", lang)}>{copy.verify}</a>
+        </div>
+      )}
     </div>
   </header>
 
