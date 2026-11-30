@@ -1,4 +1,4 @@
-// What the workshop pages share: the calls to the server (server/) and the texts built from its answers.
+// What the workshop pages share: the calls to the server (meowpany-workshops) and the texts built from its answers.
 import type { WorkshopCopy } from "../workshops.ts";
 
 export type Status = "provisional" | "verified" | "observed" | "void";

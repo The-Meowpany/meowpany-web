@@ -30,7 +30,7 @@ export const services = {
   // Google Apps Script web app URL that appends every form request to a follow-up spreadsheet
   // (docs/es/integraciones.md has the script). Empty: requests only reach the inbox.
   leadLog: "",
-  // Address of the workshops server (server/README.md), without a final slash. Empty: the registration
+  // Address of the workshops server (meowpany-workshops repository), without a final slash. Empty: the registration
   // pages say they are not available yet. In development the local server is used.
   workshopsApi: import.meta.env?.DEV ? "http://localhost:8787" : "https://meowpany-workshops.meowpany-workshops.workers.dev",
 };

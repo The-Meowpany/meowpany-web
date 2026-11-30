@@ -1,6 +1,7 @@
 ---
 // Registration at the end of a workshop or talk. The QR code carries the event's code after the "#".
 import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
 import CertificateCard from "../../components/CertificateCard.astro";
 import { path, type Lang } from "../../i18n";
 import { inbox, services } from "../../site";
@@ -10,6 +11,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const text = workshopCopy[lang];
 const copy = text.register;
+const noticeIcons = ["shield-check", "file-text", "award", "clock", "eye", "mail"];
 ---
 <Base lang={lang} title={copy.title} description={copy.description} noindex plain>
   <header class="page-head">
@@ -40,11 +42,6 @@ const copy = text.register;
               <p class="muted" data-by></p>
               <button type="button" class="change" data-change>{copy.change}</button>
             </div>
-            <section class="privacy" aria-labelledby="privacy-title">
-              <h3 id="privacy-title">{copy.noticeTitle}</h3>
-              <p class="draft">{copy.draft}</p>
-              <dl>{copy.notice.map(([term, detail]) => <div><dt>{term}</dt><dd data-template={detail}></dd></div>)}</dl>
-            </section>
             <div class="field">
               <label for="person-name">{copy.name}</label>
               <input id="person-name" name="name" autocomplete="name" maxlength="100" aria-describedby="person-name-hint person-name-error" />
@@ -63,7 +60,15 @@ const copy = text.register;
               <p class="error" id="guardian-error" data-error="guardian"></p>
             </div>
             <div class="field">
-              <label class="pick"><input type="checkbox" name="consent" aria-describedby="consent-error" /><span>{copy.consent}</span></label>
+              <label class="pick"><input type="checkbox" name="consent" aria-describedby="consent-error" /><span data-template={copy.consent}></span></label>
+              <details class="privacy">
+                <summary><Icon name="shield-check" /><span>{copy.noticeTitle}</span><Icon name="chevron-down" /></summary>
+                <dl>
+                  {copy.notice.map(([term, detail], i) => (
+                    <div><dt><span class="tile"><Icon name={noticeIcons[i]} /></span>{term}</dt><dd data-template={detail}></dd></div>
+                  ))}
+                </dl>
+              </details>
               <p class="error" id="consent-error" data-error="consent"></p>
             </div>
             <p class="error" role="alert" data-failure></p>
@@ -115,7 +120,7 @@ const copy = text.register;
       second.querySelector("[data-title]")!.textContent = event.title[lang];
       second.querySelector("[data-by]")!.textContent = fill(copy.organizedBy, { organizer: organizer.name }) + (organizer.sponsor ? ` ${fill(copy.sponsoredBy, { sponsor: organizer.sponsor })}` : "");
       for (const item of second.querySelectorAll<HTMLElement>("[data-template]")) {
-        item.textContent = fill(item.dataset.template!, { organizer: organizer.name, contact: organizer.contact, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
+        item.textContent = fill(item.dataset.template!, { organizer: organizer.name, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
       }
       first.hidden = true;
       second.hidden = false;
@@ -266,10 +271,21 @@ const copy = text.register;
   .about p { margin: 0; }
   .kind { color: var(--ink-2); font-weight: 600; font-size: 0.95rem; }
   .change { min-height: 44px; padding: 0 0.5rem; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.95rem; text-decoration: underline; cursor: pointer; }
-  .privacy { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
-  .privacy h3 { margin: 0 0 0.4rem; }
-  .draft { margin: 0 0 1rem; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); }
-  .privacy dl { display: grid; gap: 0.7rem; margin: 0; }
-  .privacy dt { font-weight: 650; font-size: 0.95rem; }
-  .privacy dd { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .privacy { margin-top: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; transition: box-shadow 200ms var(--ease); }
+  .privacy[open] { box-shadow: var(--shadow); }
+  .privacy summary { display: flex; align-items: center; gap: 0.7rem; min-height: 52px; padding: 0.6rem 1rem; cursor: pointer; list-style: none; font-weight: 600; font-size: 0.95rem; color: var(--ink-2); }
+  .privacy summary::-webkit-details-marker { display: none; }
+  .privacy summary:hover { background: var(--soft); }
+  .privacy summary:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
+  .privacy summary span { flex: 1; }
+  .privacy summary :global(svg) { flex: none; width: 19px; height: 19px; color: var(--primary); }
+  .privacy summary :global(svg:last-child) { color: var(--muted); transition: transform 220ms var(--ease); }
+  .privacy[open] summary :global(svg:last-child) { transform: rotate(180deg); }
+  .privacy dl { margin: 0; padding: 0.35rem 1rem 1.1rem; border-top: 1px solid var(--line); }
+  .privacy dl > div { padding: 0.95rem 0 0; }
+  .privacy dt { display: flex; align-items: center; gap: 0.8rem; font: 700 1.02rem/1.2 var(--font-display); color: var(--ink); }
+  .privacy dd { margin: 0.1rem 0 0 calc(36px + 0.8rem); font-size: 0.93rem; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
+  .tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); }
+  .tile :global(svg) { width: 18px; height: 18px; }
+  @media (prefers-reduced-motion: reduce) { .privacy, .privacy summary :global(svg:last-child) { transition: none; } }
 </style>

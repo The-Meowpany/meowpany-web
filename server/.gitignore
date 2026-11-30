@@ -1,8 +1,0 @@
-node_modules/
-.wrangler/
-.dev.vars
-.load.sql
-/data/*
-!/data/example.json
-/gifts/*
-!/gifts/.gitkeep
