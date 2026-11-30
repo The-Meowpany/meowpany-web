@@ -1,7 +1,7 @@
 ---
-// Support plans, laid out for comparison: every card has the same rows in the same order, aligned
-// across cards (CSS subgrid), so the differences show at a glance. Every line is a commitment the team
-// can keep and measure today: response times and improvement hours are tracked per request in Core.
+// Support plans as a comparison table: plans in columns, commitments in rows, so the differences
+// read across a single line. Every row is a commitment the team can keep and measure today:
+// response times and improvement hours are tracked per request in Core.
 import Icon from "./Icon.astro";
 import { type Lang, t } from "../i18n";
 import { offers, supportPlans } from "../pricing";
@@ -11,72 +11,101 @@ const { lang } = Astro.props;
 const ui = t(lang);
 const copy = {
   es: {
+    caption: "Comparación de los planes de soporte",
+    feature: "Qué incluye",
     names: { basic: "Básico", pro: "Profesional", premium: "Premium" },
-    for: { basic: "Sitios que cambian poco: lo importante es que estén seguros y al día.", pro: "Negocios que mejoran su sitio, tienda o app todos los meses.", premium: "Sistemas de los que depende el día a día de la empresa." },
-    rows: { response: "Le respondemos en", hours: "Horas de mejoras por mes", upkeep: "Mantenimiento", report: "Informe mensual de lo hecho", review: "Revisión mensual de rendimiento y seguridad" },
-    hours: { basic: "No incluye", pro: "2 horas", premium: "5 horas" },
-    examples: {
-      basic: "Los cambios se cotizan aparte, antes de hacerlos.",
-      pro: "Por ejemplo: actualizar textos y fotos, o sumar una sección o un producto nuevo.",
-      premium: "Por ejemplo: un informe nuevo, mejorar un formulario o ajustar un paso de un proceso.",
+    for: { basic: "Sitios que cambian poco.", pro: "Negocios que mejoran todos los meses.", premium: "Sistemas de los que depende la operación." },
+    rows: {
+      response: "Le respondemos en",
+      hours: "Horas de mejoras por mes",
+      security: "Actualizaciones de seguridad",
+      backup: "Copia de seguridad antes de cada cambio",
+      log: "Registro de cada pedido, su plazo y las horas",
+      report: "Informe mensual de lo hecho",
+      review: "Revisión mensual de rendimiento y seguridad",
     },
-    upkeep: ["Actualizaciones de seguridad", "Copia de seguridad antes de cada cambio", "Registro de cada pedido, su plazo y las horas"],
+    hours: { basic: "Se cotizan aparte", pro: "2 horas", premium: "5 horas" },
     yes: "Incluido", no: "No incluido",
     recommended: "Recomendado",
     chooseTitle: "¿Cuál le conviene?",
     choose: [["shield", "Si solo quiere tranquilidad", "Básico: su sitio seguro, al día y con respuesta en 2 días hábiles."], ["trending-up", "Si quiere ir mejorando", "Profesional: 2 horas al mes para cambios, con informe de lo hecho."], ["zap", "Si su operación depende del sistema", "Premium: respuesta en 4 horas hábiles y una revisión mensual."]],
-    hourTitle: "¿Qué es una hora de mejora?", hourText: "Tiempo de desarrollo para cambios que usted pide: textos, secciones, ajustes o funciones chicas. Los errores de lo que entregamos no consumen horas: los cubre la garantía de 60 días.",
+    hourTitle: "¿Qué es una hora de mejora?", hourText: "Tiempo de desarrollo para cambios que usted pide: textos, secciones, ajustes o funciones chicas. Por ejemplo, actualizar fotos, sumar un producto o mejorar un formulario. Los errores de lo que entregamos no consumen horas: los cubre la garantía de 60 días.",
     note: `El costo de cada plan depende del sitio o sistema que cubre y va en su propuesta. Las horas que excedan el plan se cotizan antes de usarlas. Sin permanencia mínima. Pagando el año por adelantado, ${offers.annualFreeMonths} meses son sin cargo. El proyecto elegido como caso del mes tiene además el primer mes gratis. El alojamiento y el dominio se pagan a cada proveedor.`,
   },
   en: {
+    caption: "Support plans compared",
+    feature: "What's included",
     names: { basic: "Basic", pro: "Pro", premium: "Premium" },
-    for: { basic: "Sites that rarely change: what matters is that they stay secure and up to date.", pro: "Businesses that improve their site, store or app every month.", premium: "Systems the company's day-to-day depends on." },
-    rows: { response: "We reply within", hours: "Improvement hours a month", upkeep: "Upkeep", report: "Monthly report of the work done", review: "Monthly performance and security review" },
-    hours: { basic: "Not included", pro: "2 hours", premium: "5 hours" },
-    examples: {
-      basic: "Changes are quoted separately, before we make them.",
-      pro: "For example: updating copy and photos, or adding a section or a new product.",
-      premium: "For example: a new report, improving a form or adjusting a step in a process.",
+    for: { basic: "Sites that rarely change.", pro: "Businesses that improve every month.", premium: "Systems the operation depends on." },
+    rows: {
+      response: "We reply within",
+      hours: "Improvement hours a month",
+      security: "Security updates",
+      backup: "A backup before every change",
+      log: "Every request logged, with its deadline and hours",
+      report: "Monthly report of the work done",
+      review: "Monthly performance and security review",
     },
-    upkeep: ["Security updates", "A backup before every change", "Every request logged, with its deadline and hours"],
+    hours: { basic: "Quoted separately", pro: "2 hours", premium: "5 hours" },
     yes: "Included", no: "Not included",
     recommended: "Recommended",
     chooseTitle: "Which one is for you?",
     choose: [["shield", "If you just want peace of mind", "Basic: your site secure, up to date, with replies within 2 business days."], ["trending-up", "If you want to keep improving", "Pro: 2 hours a month for changes, with a report of the work done."], ["zap", "If your operation depends on the system", "Premium: replies within 4 business hours and a monthly review."]],
-    hourTitle: "What is an improvement hour?", hourText: "Development time for changes you ask for: copy, sections, tweaks or small features. Defects in what we delivered never use hours: the 60-day warranty covers them.",
+    hourTitle: "What is an improvement hour?", hourText: "Development time for changes you ask for: copy, sections, tweaks or small features. For example, updating photos, adding a product or improving a form. Defects in what we delivered never use hours: the 60-day warranty covers them.",
     note: `The cost of each plan depends on the site or system it covers and is set in your proposal. Hours beyond the plan are quoted before they are used. No minimum term. Pay a year in advance and ${offers.annualFreeMonths} months are free. The project picked as case of the month also gets the first month free. Hosting and domain fees are paid to each provider.`,
   },
 }[lang];
-const has = (key: string, row: "report" | "review") => (row === "report" ? key !== "basic" : key === "premium");
+
+type Key = (typeof supportPlans)[number]["key"];
+// Which plans include each yes/no commitment.
+const included: Record<"security" | "backup" | "log" | "report" | "review", Key[]> = {
+  security: ["basic", "pro", "premium"],
+  backup: ["basic", "pro", "premium"],
+  log: ["basic", "pro", "premium"],
+  report: ["pro", "premium"],
+  review: ["premium"],
+};
 ---
-<div class="plans">
-  {supportPlans.map((plan) => (
-    <article class:list={["card", "plan", "reveal", { featured: plan.key === "pro" }]}>
-      <header>
-        <div class="name"><h3>{copy.names[plan.key]}</h3>{plan.key === "pro" && <span class="badge brand">{copy.recommended}</span>}</div>
-        <p class="muted">{copy.for[plan.key]}</p>
-      </header>
-      <div class="cell">
-        <small>{copy.rows.response}</small>
-        <strong class="big">{plan.responseHours[lang]}</strong>
-      </div>
-      <div class="cell">
-        <small>{copy.rows.hours}</small>
-        <strong class:list={["big", { none: !plan.improvementHours }]}>{copy.hours[plan.key]}</strong>
-        <span class="example">{copy.examples[plan.key]}</span>
-      </div>
-      <div class="cell">
-        <small>{copy.rows.upkeep}</small>
-        <ul class="check-list">{copy.upkeep.map((item) => <li><span>{item}</span></li>)}</ul>
-      </div>
-      {(["report", "review"] as const).map((row) => (
-        <div class:list={["cell", "flag", { off: !has(plan.key, row) }]}>
-          <span class="mark" aria-hidden="true"><Icon name={has(plan.key, row) ? "check" : "minus"} /></span>
-          <span>{copy.rows[row]}<span class="sr"> · {has(plan.key, row) ? copy.yes : copy.no}</span></span>
-        </div>
+<div class="table-card reveal">
+  <table class="compare">
+    <caption class="sr">{copy.caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="feature">{copy.feature}</th>
+        {supportPlans.map((plan) => (
+          <th scope="col" class:list={["plan", { featured: plan.key === "pro" }]}>
+            {plan.key === "pro" && <span class="badge brand">{copy.recommended}</span>}
+            <strong>{copy.names[plan.key]}</strong>
+            <span class="for">{copy.for[plan.key]}</span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">{copy.rows.response}</th>
+        {supportPlans.map((plan) => <td class:list={["value", { featured: plan.key === "pro" }]}>{plan.responseHours[lang]}</td>)}
+      </tr>
+      <tr>
+        <th scope="row">{copy.rows.hours}</th>
+        {supportPlans.map((plan) => <td class:list={["value", { featured: plan.key === "pro", none: !plan.improvementHours }]}>{copy.hours[plan.key]}</td>)}
+      </tr>
+      {(Object.keys(included) as (keyof typeof included)[]).map((row) => (
+        <tr>
+          <th scope="row">{copy.rows[row]}</th>
+          {supportPlans.map((plan) => {
+            const yes = included[row].includes(plan.key);
+            return (
+              <td class:list={["mark", { featured: plan.key === "pro", off: !yes }]}>
+                <span aria-hidden="true"><Icon name={yes ? "check" : "minus"} /></span>
+                <span class="sr">{yes ? copy.yes : copy.no}</span>
+              </td>
+            );
+          })}
+        </tr>
       ))}
-    </article>
-  ))}
+    </tbody>
+  </table>
 </div>
 
 <div class="guide">
@@ -92,28 +121,27 @@ const has = (key: string, row: "report" | "review") => (row === "report" ? key !
 <p class="muted small note">{copy.note} {ui.price.vat}.</p>
 
 <style>
-  /* Six aligned rows: header, response, hours, upkeep, report, review. */
-  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 0 1rem; }
-  .plan { grid-row: span 6; display: grid; grid-template-rows: subgrid; gap: 0; padding: 0; overflow: hidden; }
-  .plan > * { padding: 1rem 1.25rem; border-top: 1px solid var(--line); }
-  .plan > header { border-top: 0; padding-top: 1.4rem; }
-  .featured { border-color: var(--brand-line); box-shadow: 0 0 0 1px var(--brand-line), var(--shadow); }
-  .featured > header { background: var(--brand-soft); }
-  .name { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .name h3 { margin: 0; font-size: 1.35rem; font-family: var(--font-display); }
-  header p { margin: 0.4rem 0 0; font-size: 0.92rem; }
-  .cell { display: grid; gap: 0.2rem; align-content: start; }
-  .cell small { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-  .big { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; }
-  .big.none { color: var(--muted); font-size: 1.1rem; }
-  .example { font-size: 0.86rem; color: var(--ink-2); }
-  .cell .check-list { font-size: 0.9rem; margin-top: 0.2rem; }
-  .flag { grid-template-columns: auto 1fr; align-items: center; gap: 0.6rem; font-size: 0.92rem; font-weight: 600; }
-  .flag .mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--primary); }
-  .flag .mark :global(svg) { width: 14px; height: 14px; }
-  .flag.off { color: var(--muted); font-weight: 500; }
-  .flag.off .mark { background: var(--soft); color: var(--muted); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table-card { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow); overflow: hidden; }
+  .compare { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .compare th, .compare td { padding: 0.95rem 1.1rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .compare tbody tr:last-child > * { border-bottom: 0; }
+  .compare .feature { width: 34%; text-align: left; vertical-align: bottom; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .compare th { text-transform: none; letter-spacing: normal; }
+  .compare thead th { border-bottom: 2px solid var(--line-strong); }
+  .plan { text-align: center; padding-top: 1.3rem; }
+  .plan strong { display: block; font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); }
+  .plan .badge { margin-bottom: 0.45rem; }
+  .for { display: block; margin-top: 0.3rem; font-size: 0.84rem; font-weight: 400; color: var(--muted); line-height: 1.35; }
+  tbody th { text-align: left; font-weight: 500; font-size: 0.95rem; color: var(--ink-2); }
+  .value { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  .value.none { font-family: var(--font); font-weight: 500; font-size: 0.9rem; color: var(--muted); }
+  .mark { text-align: center; }
+  .mark > span[aria-hidden] { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--primary); }
+  .mark :global(svg) { width: 15px; height: 15px; }
+  .mark.off > span[aria-hidden] { background: transparent; color: var(--line-strong); }
+  /* The recommended plan's column is tinted from top to bottom. */
+  .featured { background: var(--brand-soft); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .guide { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
   .guide > div { padding: 1.25rem 1.4rem; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--bg); }
@@ -126,10 +154,20 @@ const has = (key: string, row: "report" | "review") => (row === "report" ? key !
   .hour p { margin: 0; font-size: 0.94rem; }
   .note { margin: 1.25rem auto 0; max-width: 60rem; text-align: center; }
 
-  /* On phones each plan is a card of its own, rows still in the same order. */
+  /* Phones keep the table, tighter: plan descriptions move to the guide below it. */
   @media (max-width: 860px) {
-    .plans { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1rem; }
-    .plan { grid-row: auto; grid-template-rows: none; }
     .guide { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .compare th, .compare td { padding: 0.75rem 0.35rem; }
+    .compare .feature { width: 28%; font-size: 0.66rem; padding-left: 0.75rem; }
+    .compare .plan { padding-inline: 0.15rem; }
+    .for { display: none; }
+    .plan strong { font-size: 0.8rem; }
+    .plan .badge { font-size: 0.56rem; padding: 0.1rem 0.35rem; }
+    tbody th { font-size: 0.82rem; padding-left: 0.75rem; }
+    .value { font-size: 0.86rem; }
+    .value.none { font-size: 0.76rem; }
+    .mark > span[aria-hidden] { width: 22px; height: 22px; }
   }
 </style>
