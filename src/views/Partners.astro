@@ -4,7 +4,6 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import PartnerTools from "../components/PartnerTools.astro";
-import MotionToggle from "../components/MotionToggle.astro";
 import LeadForm from "../components/LeadForm.astro";
 import { path, type Lang } from "../i18n";
 import { commissions } from "../pricing";
@@ -81,7 +80,6 @@ const copy = {
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
       <div class="actions"><a class="btn btn-primary" href={`#${copy.applyId}`}>{copy.formTitle}</a><a class="btn btn-ghost" href={lang === "es" ? "#herramientas" : "#tools"}>{copy.seeTools}</a></div>
-      <MotionToggle lang={lang} />
     </div>
   </header>
   <section class="section soft">
@@ -151,7 +149,6 @@ const copy = {
   }
   .program { transition: transform 320ms var(--ease), border-color 200ms, box-shadow 250ms; }
   .program:hover { transform: translateY(-5px); }
-  @media (prefers-reduced-motion: reduce) { :global(:root:not([data-motion="on"])) .how li::after { animation: none; } :global(:root:not([data-motion="on"])) .program:hover { transform: none; } }
   .how { list-style: none; margin: 0; padding: 0; }
   .how li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
   .how h3 { margin: 0.4rem 0 0; font-size: 1.1rem; }

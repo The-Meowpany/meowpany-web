@@ -118,5 +118,4 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .story :global(.cover), .featured :global(.cover) { transition: transform 400ms var(--ease), box-shadow 400ms var(--ease); }
   .story:hover :global(.cover), .featured:hover :global(.cover) { transform: translateY(-3px); box-shadow: var(--shadow); }
   @media (max-width: 860px) { .featured { grid-template-columns: minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { .story:hover :global(.cover), .featured:hover :global(.cover) { transform: none; } }
 </style>

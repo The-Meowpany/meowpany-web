@@ -104,8 +104,4 @@ const copy = {
   .result dd { margin: 0; max-width: 15rem; line-height: 1.3; }
   .repay-note { margin: 1.1rem 0 0; max-width: 36rem; font-size: 0.88rem; color: rgb(255 255 255 / 78%); }
   @media (max-width: 760px) { .controls { grid-template-columns: minmax(0, 1fr); } .modes button { padding: 0 0.5rem; } .year { height: 210px; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) :is(.sales, .pay) { animation: none !important; transition: none; }
-    :global(:root:not([data-motion="on"])) .thumb { transition: none; }
-  }
 </style>

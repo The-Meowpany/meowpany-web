@@ -1,10 +1,8 @@
-// Movement that CSS cannot do alone. Nothing moves for people who asked their device for less motion.
-// A page may let them start its own animations (data-motion on the root).
-export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "on";
+// Movement that CSS cannot do alone.
 
 /** Leans an element towards the pointer, with a light that follows it (--gx and --gy place the light). */
 export function tilt(element: HTMLElement, degrees = 7) {
-  if (still() || !matchMedia("(hover: hover) and (pointer: fine)").matches || element.dataset.tilt) return;
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || element.dataset.tilt) return;
   element.dataset.tilt = "on";
   let frame = 0;
   element.addEventListener("pointermove", (event) => {
@@ -27,7 +25,6 @@ export function tilt(element: HTMLElement, degrees = 7) {
 
 /** A burst of paper over the page that cleans up after itself. */
 export function confetti(colors: readonly string[], from?: Element) {
-  if (still()) return;
   const canvas = Object.assign(document.createElement("canvas"), { width: innerWidth, height: innerHeight });
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200";

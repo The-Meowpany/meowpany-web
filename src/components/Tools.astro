@@ -52,5 +52,4 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   @keyframes tool-bar { from { transform: scaleY(0.82); } }
   @media (max-width: 900px) { .tool, .tool:nth-child(-n + 2) { grid-column: span 3; } .tool:last-child { grid-column: 1 / -1; } }
   @media (max-width: 620px) { .tools { grid-template-columns: minmax(0, 1fr); } .tool, .tool:nth-child(-n + 2), .tool:last-child { grid-column: auto; min-height: 320px; } .tool > svg { height: 142px; } }
-  @media (prefers-reduced-motion: reduce) { .tick, .needle, .block, .bar { animation: none; } .tool:hover { transform: none; } }
 </style>

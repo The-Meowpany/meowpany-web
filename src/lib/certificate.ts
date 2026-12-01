@@ -2,7 +2,7 @@
 import qrcode from "qrcode-generator";
 import { imagePdf } from "./pdf.ts";
 import type { WorkshopCopy } from "../workshops.ts";
-import { ApiError, errorText, formatDate, formatLength, groupCode, request, type Certificate } from "./workshops.ts";
+import { ApiError, errorText, formatDate, formatLength, groupCode, organizersOf, request, type Certificate } from "./workshops.ts";
 
 export type Cell = [label: string, value: string];
 export type Sheet = {
@@ -28,14 +28,14 @@ export function sheetOf(cert: Certificate, text: WorkshopCopy, lang: "es" | "en"
     status: text.status[cert.status], statusText: text.statusText[cert.status],
     cells: [
       [copy.date, formatDate(event.startsAt, lang, event.timeZone)], [copy.place, event.place],
-      [copy.length, formatLength(event.minutes, copy)], [copy.organizer, event.organizer.name],
+      [copy.length, formatLength(event.minutes, copy)], [copy.organizer, organizersOf(event, lang)],
       ...(event.organizer.sponsor ? [[copy.sponsor, event.organizer.sponsor] as Cell] : []),
     ],
     code: groupCode(cert.publicCode), scan: copy.scan,
     // Anything that is not verified is marked, so a saved PDF never passes for a final one.
     mark: cert.status === "provisional" ? copy.draftMark : cert.status === "observed" ? text.status.observed.toUpperCase() : "",
     verifyUrl, qr: qrMatrix(verifyUrl),
-    logos: [event.organizer.logo, event.organizer.sponsorLogo].filter((logo): logo is string => Boolean(logo)),
+    logos: [event.organizer.logo, ...(event.organizer.partners ?? []).map((partner) => partner.logo), event.organizer.sponsorLogo].filter((logo): logo is string => Boolean(logo)),
     theme: event.theme, icon: event.icon, kind: text.kind[event.kind], organizer: event.organizer.name,
   };
 }

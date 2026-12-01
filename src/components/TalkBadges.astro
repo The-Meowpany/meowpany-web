@@ -104,7 +104,7 @@ const copy = {
 
 <script>
   import { themes } from "../lib/art/themes";
-  import { confetti, still, tilt } from "../lib/motion";
+  import { confetti, tilt } from "../lib/motion";
 
   const root = document.querySelector<HTMLElement>("[data-talk-badges]");
   const maker = document.querySelector<HTMLElement>("[data-maker]");
@@ -142,7 +142,7 @@ const copy = {
       button.textContent = on ? text.wanted : text.want;
       const pin = button.closest("li")!.querySelector<HTMLElement>(".pin")!;
       pin.classList.remove("toss");
-      if (on && !still()) {
+      if (on) {
         void pin.offsetWidth;
         pin.classList.add("toss");
         const tone = palette[pin.dataset.themeName as keyof typeof palette];
@@ -262,9 +262,4 @@ const copy = {
   .also a { display: inline-flex; align-items: center; min-height: 40px; }
   @media (max-width: 960px) { .pins { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways, .maker { grid-template-columns: minmax(0, 1fr); } .pin.big { max-width: 300px; } }
   @media (max-width: 560px) { .pins { grid-template-columns: minmax(0, 1fr); } .pin { max-width: 190px; } .full { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .kinds { justify-content: center; } .two { grid-template-columns: minmax(0, 1fr); } .make .btn { width: 100%; } .links .btn { flex: 1; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) .pin :global(canvas) { animation: none; transition: none; }
-    :global(:root:not([data-motion="on"])) .pin:hover::after, :global(:root:not([data-motion="on"])) .pin::before, :global(:root:not([data-motion="on"])) .steps-side li::after, :global(:root:not([data-motion="on"])) .steps-side li::before { animation: none !important; }
-    :global(:root:not([data-motion="on"])) .kinds li:hover { transform: none; }
-  }
 </style>

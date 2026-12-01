@@ -183,7 +183,7 @@ const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone
 
 <script>
   import { isBot, isEmail, leadSink } from "../lib/leads";
-  import { confetti, still } from "../lib/motion";
+  import { confetti } from "../lib/motion";
   import { earnings, fit, message, partnerLink } from "../lib/partner";
   import { recall, remember } from "../lib/memory";
 
@@ -201,7 +201,7 @@ const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone
     const mark = (tab: HTMLElement) => {
       for (const [name, value] of Object.entries({ x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight })) strip.style.setProperty(`--${name}`, `${value}px`);
       strip.classList.add("marked");
-      strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: still() ? "auto" : "smooth" });
+      strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
     };
     const current = () => tabs.find((tab) => tab.getAttribute("aria-selected") === "true")!;
     new ResizeObserver(() => mark(current())).observe(strip);
@@ -236,7 +236,7 @@ const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone
       const mine = (turns[name] = (turns[name] ?? 0) + 1);
       const step = (now: number) => {
         if (mine !== turns[name]) return;
-        const t = still() || document.hidden ? 1 : Math.min(1, (now - start) / 480);
+        const t = document.hidden ? 1 : Math.min(1, (now - start) / 480);
         shown[name] = t === 1 ? to : from + (to - from) * (1 - (1 - t) ** 3);
         box.textContent = money.format(t === 1 ? to : Math.round(shown[name]));
         if (t < 1) requestAnimationFrame(step);
@@ -452,12 +452,6 @@ const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone
   .badge-icon :global(svg) { width: 21px; height: 21px; }
   .kit p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; }
   .kit a, .kit button { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: 600 0.92rem/1.2 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) :is(.pane, .verdict b, .verdict p, .checks input) { animation: none !important; }
-    :global(:root:not([data-motion="on"])) .qr :global(rect) { animation: none !important; }
-    :global(:root:not([data-motion="on"])) .stack i, :global(:root:not([data-motion="on"])) .tabs::before, :global(:root:not([data-motion="on"])) .meter i { transition: none; }
-    :global(:root:not([data-motion="on"])) :is(.kit li:hover, .kit li:hover .badge-icon) { transform: none; }
-  }
   @media (max-width: 960px) {
     .bench { grid-template-columns: minmax(0, 1fr); }
     .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; border-inline-end: 0; border-bottom: 1px solid var(--line); }

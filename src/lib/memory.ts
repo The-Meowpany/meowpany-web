@@ -14,8 +14,6 @@ export type Remembered = {
   guide: { at: number };
   /** The partner's email on the partner page: their link is worked out from it. */
   partner: string;
-  /** Animations started by hand where the device asks for less motion. */
-  motion: "on" | "off";
 };
 
 export function recall<K extends keyof Remembered>(key: K): Remembered[K] | undefined {

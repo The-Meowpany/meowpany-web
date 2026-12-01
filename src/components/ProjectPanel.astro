@@ -75,11 +75,6 @@ const copy = {
   .chart span:nth-child(6) { animation-delay: 1400ms; }
   .chart span:nth-child(7) { animation-delay: 1460ms; }
   @keyframes grow { from { transform: scaleY(0); } }
-  @media (prefers-reduced-motion: reduce) {
-    .now .dot::after { display: none; }
-    .done .dot { animation: none !important; }
-    @keyframes grow { from { opacity: 0; } }
-  }
   .panel { border: 1px solid var(--line); border-radius: 22px; background: var(--bg); box-shadow: 0 30px 60px -30px rgb(43 40 45 / 30%), var(--shadow-sm); padding: 1.25rem; }
   .panel-head { display: flex; align-items: center; gap: 0.7rem; padding: 0.25rem 0.25rem 1rem; border-bottom: 1px solid var(--line); }
   .panel-head strong { font-size: 0.98rem; }

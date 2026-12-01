@@ -52,13 +52,6 @@ const copy = workshopCopy[Astro.props.lang].gifts;
   .bar { height: 6px; margin-top: 0.9rem; border-radius: 99px; background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--brand); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 1s 200ms var(--ease); }
   /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes gift-arrive { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes gift-coin { from { opacity: 0; } to { opacity: 1; } }
-    .badges :global(.special.won .pin::before), .badges :global(.won .pin:hover::after) { animation: none; }
-    .badges :global(canvas), .list :global(.gift), .remember input, .bar span { transition: none; }
-    .list :global(.gift:not(.locked):hover) { transform: none; }
-  }
   .badges :global(p) { margin: 0.15rem 0 0; }
   .badges :global(.badge-name) { font-weight: 650; color: var(--ink); line-height: 1.3; }
   .badges :global(.badge-note) { font-size: 0.88rem; color: var(--muted); }

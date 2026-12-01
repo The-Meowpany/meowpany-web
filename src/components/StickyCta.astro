@@ -63,6 +63,5 @@ const skip = [path("book", lang), path("quote", lang)].map(withoutBase).includes
     .text span { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sticky-cta .btn { flex: none; }
   }
-  @media (max-width: 720px) and (prefers-reduced-motion: reduce) { .sticky-cta { transition: opacity 200ms; opacity: 0; transform: none; } .sticky-cta.on { opacity: 1; } }
   @media print { .sticky-cta { display: none !important; } }
 </style>

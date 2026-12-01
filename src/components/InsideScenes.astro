@@ -54,10 +54,5 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   @keyframes ms-letter { from { transform: translateY(26px); } }
   @keyframes ms-dot { 40% { transform: translateY(-5px); } }
   @media (max-width: 860px) { .machines { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(n) { grid-template-columns: 92px 1fr; justify-items: start; align-items: center; text-align: left; padding: 1.1rem 0; border: 0; border-top: 1px dashed var(--line-strong); } li:first-child { border-top: 0; } }
-  @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) :is(svg, li > span) { animation: none !important; }
-    :global(:root:not([data-motion="on"])) svg :global(*) { animation: none !important; }
-    :global(:root:not([data-motion="on"])) li:hover svg { rotate: none; scale: none; }
-  }
   :global([data-theme="dark"]) .ask ~ .answer rect { fill: #4d4851; }
 </style>

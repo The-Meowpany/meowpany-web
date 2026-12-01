@@ -195,7 +195,7 @@ export async function drawCertificate(sheet: Sheet, pixels: number, assets = "/b
   let x = LEFT;
   for (const logo of logos) {
     if (!logo) continue;
-    const k = Math.min(78 / logo.height, 260 / logo.width);
+    const k = Math.min(78 / logo.height, Math.min(260, (ROOM + 48) / logos.filter(Boolean).length - 48) / logo.width);
     g.drawImage(logo, x, HEIGHT - 110 - (logo.height * k) / 2 - 24, logo.width * k, logo.height * k);
     x += logo.width * k + 48;
   }

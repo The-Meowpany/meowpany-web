@@ -37,5 +37,4 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   .typing circle { animation: ct-dot 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.18s); }
   @keyframes ct-dot { 30% { opacity: 0.25; } }
   @media (max-width: 720px) { .tile { grid-column: 1 / -1; min-height: 190px; } .mail { min-height: 300px; } .mail .text { right: 1.4rem; bottom: auto; top: 1.4rem; } .peek { width: 56%; } }
-  @media (prefers-reduced-motion: reduce) { .tile:hover { transform: none; } }
 </style>

@@ -121,7 +121,6 @@ const links = {
     .nudge { left: 1rem; width: min(360px, calc(100vw - 6.5rem)); }
   }
   @keyframes nudge-in { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) { .nudge { animation-name: nudge-fade; } }
   @keyframes nudge-fade { from { opacity: 0; } }
   @media print { .nudge { display: none !important; } }
 </style>

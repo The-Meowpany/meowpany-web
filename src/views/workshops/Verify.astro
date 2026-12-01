@@ -126,11 +126,6 @@ const copy = text.verify;
   @keyframes verify-wait { from { background-position: 120% 0; } to { background-position: -120% 0; } }
   .error:not(:empty) { animation: verify-rise 260ms var(--ease); }
   /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes verify-rise { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes verify-trace { from { opacity: 0; } to { opacity: 1; } }
-    .seal, form .btn:disabled { animation: none; }
-  }
   dl { display: grid; gap: 0.75rem; margin: 1.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); text-align: left; }
   dt { font-size: 0.85rem; color: var(--muted); }
   dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

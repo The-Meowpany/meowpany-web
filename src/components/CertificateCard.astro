@@ -64,15 +64,6 @@ const copy = text.certificate;
   .note-line:not(:empty) { animation: cert-rise 300ms var(--ease); }
   .actions .btn:disabled { background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 35%) 50%, transparent 70%); background-size: 220% 100%; animation: cert-wait 1.1s linear infinite; }
   /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes cert-lay { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes cert-ink { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes cert-rise { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes cert-pop { from { opacity: 0; } to { opacity: 1; } }
-    .art { transform: none; transition: none; }
-    .art:not(:has(canvas)), .actions .btn:disabled { animation: none; }
-    .art::after { display: none; }
-  }
   [data-status="void"] .art { filter: grayscale(1); opacity: 0.45; }
   .details { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem 3rem; margin-top: 2.25rem; }
   h2 { margin: 0.5rem 0 0.2rem; font: 400 clamp(2rem, 6vw, 2.9rem)/1.1 "Instrument Serif", Georgia, serif; letter-spacing: -0.01em; overflow-wrap: anywhere; }

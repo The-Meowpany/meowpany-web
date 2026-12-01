@@ -95,7 +95,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
 
 <script>
   import { showCertificate } from "../../lib/certificate";
-  import { ApiError, cleanCode, errorText, fill, formatDate, keepHashOnSwitch, newToken, request, type Certificate, type Lookup } from "../../lib/workshops";
+  import { ApiError, cleanCode, errorText, fill, formatDate, keepHashOnSwitch, newToken, organizersOf, request, type Certificate, type Lookup } from "../../lib/workshops";
   import type { WorkshopCopy } from "../../workshops";
 
   const root = document.querySelector<HTMLElement>("[data-register]")!;
@@ -131,7 +131,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
       lookup = found;
       second.querySelector("[data-kind]")!.textContent = `${text.kind[event.kind]} · ${formatDate(event.startsAt, lang, event.timeZone)} · ${event.place}`;
       second.querySelector("[data-title]")!.textContent = event.title[lang];
-      second.querySelector("[data-by]")!.textContent = fill(copy.organizedBy, { organizer: organizer.name }) + (organizer.sponsor ? ` ${fill(copy.sponsoredBy, { sponsor: organizer.sponsor })}` : "");
+      second.querySelector("[data-by]")!.textContent = fill(copy.organizedBy, { organizer: organizersOf(event, lang) }) + (organizer.sponsor ? ` ${fill(copy.sponsoredBy, { sponsor: organizer.sponsor })}` : "");
       for (const item of second.querySelectorAll<HTMLElement>("[data-template]")) {
         item.textContent = fill(item.dataset.template!, { controller, privacy, deleted: formatDate(event.deletedAt, lang, event.timeZone) });
       }
@@ -338,10 +338,4 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
   .tile { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--brand-soft); color: var(--primary); }
   .tile :global(svg) { width: 18px; height: 18px; }
   /* Less motion, not none: things fade in, and nothing travels, turns or loops. */
-  @media (prefers-reduced-motion: reduce) {
-    @keyframes register-step { from { opacity: 0; } to { opacity: 1; } }
-    .step [aria-invalid="true"], .step .btn:disabled, .pick input:checked { animation: none; }
-    .pick input, .tile :global(svg), .privacy, .privacy summary :global(svg:last-child), .privacy::details-content { transition: none; }
-    .privacy dl > div:hover .tile :global(svg) { transform: none; }
-  }
 </style>

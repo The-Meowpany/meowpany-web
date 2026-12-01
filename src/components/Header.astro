@@ -107,7 +107,6 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     root.classList.add("theming");
     const transition = document.startViewTransition(apply);
     transition.ready.then(() => {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
         { duration: 550, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", pseudoElement: "::view-transition-new(root)" });
     });
@@ -221,5 +220,4 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     .nav.open .end { animation: menu-item 380ms 320ms var(--ease) both; }
   }
   @keyframes menu-item { from { opacity: 0; transform: translateX(-10px); } }
-  @media (prefers-reduced-motion: reduce) { @keyframes menu-item { from { opacity: 0; } } }
 </style>

@@ -100,11 +100,4 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   /* Once the hero stacks, the cat would only push the page down. */
   @media (max-width: 920px) { .hello { display: none; } }
   @media (max-width: 620px) { .call, .first { display: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .lines path, .peek, .happy .peek, .bars rect, .drift { animation: none; }
-    .tile:hover, .call:hover .swing, .first:hover .window { transform: none; }
-    .call:hover .swing { transform: rotate(8deg); }
-    .happy .bubble { animation: hm-fade 300ms; }
-    @keyframes hm-fade { from { opacity: 0; } }
-  }
 </style>

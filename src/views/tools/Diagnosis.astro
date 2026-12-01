@@ -192,7 +192,7 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
     also.textContent = text.needs[second.need].title;
     also.href = links[second.need];
     also.parentElement!.hidden = second.score === 0;
-    result.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   root.addEventListener("change", (event) => {

@@ -5,7 +5,6 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import LeadForm from "../components/LeadForm.astro";
 import TalkBadges from "../components/TalkBadges.astro";
-import MotionToggle from "../components/MotionToggle.astro";
 import { upcoming } from "../events";
 import { path, type Lang } from "../i18n";
 import { services } from "../site";
@@ -45,7 +44,6 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale, { weekday: "l
           <a class="btn btn-ghost" href={path("workshopVerify", lang)}>{copy.verify}</a>
         </div>
       )}
-      <MotionToggle lang={lang} />
     </div>
   </header>
 

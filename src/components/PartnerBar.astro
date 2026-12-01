@@ -62,6 +62,5 @@ const text = copy.text.replace("{rate}", String(commissions.closer));
   @keyframes sheen { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
   @media (max-width: 640px) { .text { flex-basis: 100%; text-align: center; } .go { gap: 0.3rem 0.6rem; } .icon { display: none; } }
   @keyframes bar-fade { from { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .partner-bar { animation-name: bar-fade; } .partner-bar::after { animation: none; } }
   @media print { .partner-bar { display: none; } }
 </style>
