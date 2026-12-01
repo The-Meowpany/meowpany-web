@@ -77,7 +77,7 @@ const copy = {
   <div class="opening">
     <div class="wrap poster">
       <svg class="rays" viewBox="0 0 1 1" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <path d="M0 0 L-0.12 -1 L0.12 -1Z" style={`rotate: ${i * 20}deg`} />)}</svg>
-      <h1 aria-label={copy.title}><span aria-hidden="true">{copy.word[0]}</span><span class="o" aria-hidden="true">o</span><span aria-hidden="true">{copy.word[1]}</span></h1>
+      <h1 aria-label={copy.title}><span aria-hidden="true">{copy.word[0]}</span><span class="o" aria-hidden="true">o</span><span aria-hidden="true">{copy.word[1]}</span><svg class="arch" viewBox="-260 -270 520 270" aria-hidden="true"><circle r="152" /><path id="about-arch" d="M-172 0A172 172 0 0 1 172 0" /><text><textPath href="#about-arch" startOffset="50%">{copy.title}</textPath></text></svg></h1>
       <p class="lead">{copy.lead}</p>
       <img class="person" data-person src={withBase("/team/nicolas.webp")} width="708" height="980" alt={copy.alt} fetchpriority="high" />
       <p class="sign" data-quiet><span><strong>Nicolás Filipovich</strong>{copy.role}</span><a class="btn btn-primary" href={path("book", lang)}>{copy.call}<Icon name="arrow-right" /></a></p>
@@ -159,6 +159,7 @@ const copy = {
     .opening h1 { grid-area: 1 / 1 / 4 / 4; align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) var(--o) minmax(0, 1fr); align-items: center; position: relative; bottom: calc(var(--w) * 1.13 - 1rem - var(--o) / 2); height: var(--o); margin: 0; max-width: none; color: #fff; font-size: calc(var(--w) * 0.5); line-height: 1; letter-spacing: -0.035em; }
     .opening h1 span:first-child { text-align: right; padding-right: 0.05em; }
     .opening h1 span:last-child { padding-left: 0.03em; }
+    .arch { display: none; }
     .opening h1 .o { width: var(--o); height: var(--o); border: calc(var(--o) * 0.115) solid #fff; border-radius: 50%; background: #f5dfe8; font-size: 0; }
     .person { grid-area: 1 / 2 / 4 / 3; position: relative; z-index: 1; width: 100%; margin: calc(var(--w) * 0.19) 0 -1rem; align-self: end; }
     .poster .lead { grid-area: 2 / 1; margin: 0; padding: 0 1rem 0 0; color: #fff; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.42; text-wrap: balance; text-align: center; }
@@ -196,17 +197,24 @@ const copy = {
   .cheer { animation: ab-cheer 650ms var(--ease) !important; }
   @keyframes ab-cheer { 0%, 100% { transform: none; } 30% { transform: translateY(-18px) scaleY(1.02); } 60% { transform: translateY(0) scaleY(0.98); } }
   @media (max-width: 1100px) {
-    .poster { --w: min(100vw - 1rem, 460px); display: flex; flex-direction: column; }
+    .poster { --arch: min(100vw, 600px); --w: min(96vw, 520px); display: flex; flex-direction: column; }
     .opening { background: linear-gradient(165deg, #b8547d, #a3466c 55%, #8f3d5f); }
-    .rays { position: absolute; left: 50%; top: 24rem; width: 1px; height: 1px; overflow: visible; fill: #fff; opacity: 0.07; }
+    .rays { position: absolute; left: 50%; top: calc(1.5rem + var(--arch) * 270 / 520); width: 1px; height: 1px; overflow: visible; fill: #fff; opacity: 0.07; animation: ab-turn 120s linear infinite; }
     .rays path { scale: 1400; }
-    .opening h1 { position: relative; padding-top: 1.4rem; margin: 0 0 0.2em; text-align: center; font-size: min(21vw, 6.5rem); line-height: 1; letter-spacing: -0.035em; max-width: none; color: #fff; }
-    .poster .lead { position: relative; font-size: 1.05rem; line-height: 1.45; text-align: center; text-wrap: balance; margin: 0 auto; color: #fff; }
-    .person { position: relative; align-self: center; box-sizing: border-box; width: var(--w); max-width: none; margin: 1.2rem -0.5rem -3.5rem; background: radial-gradient(circle at 49% calc(var(--w) * 0.356), #f5dfe8 0 calc(var(--w) * 0.22), #fff calc(var(--w) * 0.222) calc(var(--w) * 0.285), transparent calc(var(--w) * 0.288)); padding-top: calc(var(--w) * 0.1); animation: rise 900ms var(--ease) both; }
+    .opening h1 { position: relative; align-self: center; width: var(--arch); margin: 0; padding-top: 1.5rem; }
+    .opening h1 > span { display: none; }
+    .arch { display: block; width: 100%; height: auto; overflow: visible; }
+    .arch circle { fill: #f5dfe8; }
+    .arch path { fill: none; }
+    .arch text { fill: #fff; font: 800 118px/1 var(--font-display); letter-spacing: -0.01em; text-anchor: middle; transform-origin: 0 0; animation: ab-arch 1100ms 250ms var(--ease) both; }
+    @keyframes ab-arch { from { opacity: 0; transform: rotate(-70deg); } }
+    @keyframes ab-turn { to { transform: rotate(360deg); } }
+    .poster .lead { position: relative; order: 2; font: 700 clamp(1.3rem, 5.4vw, 1.75rem)/1.3 var(--font-display); text-align: center; text-wrap: balance; max-width: 34rem; margin: 2.5rem auto 0; color: #fff; }
+    .person { position: relative; align-self: center; width: var(--w); max-width: none; margin: calc(var(--w) * -0.262) -1rem -2.5rem; animation: rise 900ms var(--ease) both; }
     /* Here the name plate is the band the figure stands behind. */
     .sign { display: flex; flex-direction: column; gap: 1rem; align-self: center; width: 100vw; margin: 0; padding: 1.4rem 1.25rem 1.5rem; text-align: center; }
     .sign .btn { width: 100%; max-width: 26rem; margin-inline: auto; }
-    .poster h2 { position: relative; font-size: 1.75rem; margin: 2.5rem 0 1.5rem; text-align: center; text-wrap: balance; color: #fff; order: 2; }
+    .poster h2 { position: relative; font-size: 1.75rem; margin: 2.25rem 0 1.5rem; padding-top: 2.25rem; border-top: 1px solid rgb(255 255 255 / 28%); text-align: center; text-wrap: balance; color: #fff; order: 2; }
     .facts { position: relative; order: 3; list-style: none; margin: 0 auto 2.5rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 150px)); gap: 1rem; }
     .facts li { display: grid; place-content: center; justify-items: center; gap: 0.45rem; aspect-ratio: 1; padding: 0.8rem; text-align: center; font-family: var(--font-display); font-weight: 700; line-height: 1.15; color: #43202f; background: #fff; rotate: -5deg; border-radius: 50% 50% 50% 14%; }
     .facts :global(svg) { width: 36px; height: 36px; color: #b04f76; }
@@ -218,5 +226,5 @@ const copy = {
     .org { position: relative; order: 4; margin-inline: -50vw; padding: 2.5rem 50vw; background: var(--bg); }
     .org .text:last-child { margin-bottom: 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .rays, .opening h1 span, .person, .facts li, .cheer { animation: none !important; } .facts li:hover { rotate: 0deg; scale: none; } }
+  @media (prefers-reduced-motion: reduce) { .rays, .opening h1 span, .arch text, .person, .facts li, .cheer { animation: none !important; } .facts li:hover { rotate: 0deg; scale: none; } }
 </style>
