@@ -50,4 +50,9 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   @keyframes vs-pulse { 0%, 100% { stroke-opacity: 0.1; } 50% { stroke-opacity: 0.55; } }
   @media (max-width: 860px) { .scenes { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(-n + 2) { grid-column: auto; } .art { height: 170px; } }
   @media (prefers-reduced-motion: reduce) { .art :global(*) { animation: none !important; } li:hover .art > svg { scale: none; } li:hover .peeking { translate: -50% 0; } .days rect:nth-child(-n + 9) { fill: #ca678e; } }
+  :global([data-theme="dark"]) li { background: #6d2c49; }
+  :global([data-theme="dark"]) li:nth-child(2) { background: #2b282d; }
+  :global([data-theme="dark"]) li:nth-child(3) { background: #47203a; color: #fff; }
+  :global([data-theme="dark"]) li:nth-child(4) { background: #2c3443; }
+  :global([data-theme="dark"]) li:nth-child(5) { background: #0c5143; }
 </style>
