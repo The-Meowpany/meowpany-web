@@ -3,6 +3,8 @@
 // business chambers that get terms for their members. Commission rates come from src/pricing.ts.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import PartnerTools from "../components/PartnerTools.astro";
+import MotionToggle from "../components/MotionToggle.astro";
 import LeadForm from "../components/LeadForm.astro";
 import { path, type Lang } from "../i18n";
 import { commissions } from "../pricing";
@@ -34,12 +36,12 @@ const copy = {
       "Si el cliente no sigue después de la primera versión gratuita, no hay comisión ni costo para nadie.",
       "Para cobrar, factura su comisión o la cobra como lo acordemos por escrito.",
     ],
+    applyId: "postularse", seeTools: "Ver las herramientas",
     formTitle: "Postúlese", formLead: "Cuéntenos quién es y con qué empresas trabaja.",
     program: "Programa", programs_: [
       { value: "accountant", label: "Estudio contable" }, { value: "closer", label: "Vendedor independiente" }, { value: "chamber", label: "Cámara o asociación" }, { value: "other", label: "Otro" },
     ],
     message: "¿Con qué tipo de empresas trabaja?", submit: "Enviar postulación", done: "Recibimos su postulación. Le respondemos en menos de un día hábil.",
-    tools: "Materiales para presentar", toolsText: "El diagnóstico de 2 minutos y la guía para vender en línea sirven para abrir la conversación con cualquier empresa.", diagnosis: "Ver el diagnóstico",
   },
   en: {
     title: "Partner program", description: `The Meowpany partner program: accountants and independent closers earn a ${c.closer}% commission, and business chambers get terms for their members.`,
@@ -64,12 +66,12 @@ const copy = {
       "If the client doesn't continue after the free first version, there's no commission and no cost to anyone.",
       "You invoice your commission, or collect it however we agree in writing.",
     ],
+    applyId: "apply", seeTools: "See the tools",
     formTitle: "Apply", formLead: "Tell us who you are and which businesses you work with.",
     program: "Program", programs_: [
       { value: "accountant", label: "Accounting firm" }, { value: "closer", label: "Independent closer" }, { value: "chamber", label: "Chamber or association" }, { value: "other", label: "Other" },
     ],
     message: "What kind of businesses do you work with?", submit: "Send application", done: "We got your application and will reply within one business day.",
-    tools: "Material to pitch with", toolsText: "The 2-minute diagnosis is an easy way to open the conversation with any business.", diagnosis: "See the diagnosis",
   },
 }[lang];
 ---
@@ -78,9 +80,11 @@ const copy = {
     <div class="wrap">
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
+      <div class="actions"><a class="btn btn-primary" href={`#${copy.applyId}`}>{copy.formTitle}</a><a class="btn btn-ghost" href={lang === "es" ? "#herramientas" : "#tools"}>{copy.seeTools}</a></div>
+      <MotionToggle lang={lang} />
     </div>
   </header>
-  <section class="section">
+  <section class="section soft">
     <div class="wrap">
       <div class="programs balance">
         {copy.programs.map((program) => (
@@ -94,7 +98,7 @@ const copy = {
       </div>
     </div>
   </section>
-  <section class="section soft">
+  <section class="section">
     <div class="wrap">
       <div class="section-head reveal"><h2>{copy.howTitle}</h2></div>
       <ol class="how balance">
@@ -109,17 +113,13 @@ const copy = {
       </ol>
     </div>
   </section>
-  <section class="section">
+  <PartnerTools lang={lang} />
+  <section class="section soft" id={copy.applyId}>
     <div class="wrap apply">
       <div class="side">
         <div class="card reveal">
           <h2 class="h3">{copy.rulesTitle}</h2>
           <ul class="check-list">{copy.rules.map((rule) => <li><span>{rule}</span></li>)}</ul>
-        </div>
-        <div class="card reveal">
-          <h2 class="h3">{copy.tools}</h2>
-          <p class="muted">{copy.toolsText}</p>
-          <a class="btn btn-ghost btn-sm" href={path("diagnosis", lang)}>{copy.diagnosis}<Icon name="arrow-right" /></a>
         </div>
       </div>
       <div class="form reveal">
@@ -140,6 +140,18 @@ const copy = {
   .icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--primary); }
   .icon :global(svg) { width: 22px; height: 22px; }
   .soft .icon { background: var(--bg); }
+  .how li { overflow: hidden; }
+  .how li::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--brand); transform-origin: left; }
+  @supports (animation-timeline: view()) {
+    .how li::after { animation: how-line linear both; animation-timeline: view(); animation-range: entry 40% cover 48%; }
+    .how li:nth-child(2)::after { animation-range: entry 70% cover 54%; }
+    .how li:nth-child(3)::after { animation-range: entry 100% cover 60%; }
+    .how li:nth-child(4)::after { animation-range: cover 30% cover 66%; }
+    @keyframes how-line { from { transform: scaleX(0); } }
+  }
+  .program { transition: transform 320ms var(--ease), border-color 200ms, box-shadow 250ms; }
+  .program:hover { transform: translateY(-5px); }
+  @media (prefers-reduced-motion: reduce) { :global(:root:not([data-motion="on"])) .how li::after { animation: none; } :global(:root:not([data-motion="on"])) .program:hover { transform: none; } }
   .how { list-style: none; margin: 0; padding: 0; }
   .how li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
   .how h3 { margin: 0.4rem 0 0; font-size: 1.1rem; }
@@ -148,7 +160,6 @@ const copy = {
   .apply { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.5rem; align-items: start; }
   .side { display: grid; gap: 1rem; }
   .h3 { font-size: 1.15rem; margin-bottom: 1rem; }
-  .side .btn { margin-top: 0.25rem; }
   .form h2 { margin: 0 0 0.4rem; }
   .form > p { margin: 0 0 1.25rem; }
   @media (max-width: 900px) { .apply { grid-template-columns: 1fr; } .form { order: -1; } }

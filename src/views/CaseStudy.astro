@@ -5,6 +5,8 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
 import NextCase from "../components/NextCase.astro";
+import RepayDemo from "../components/RepayDemo.astro";
+import MotionToggle from "../components/MotionToggle.astro";
 import CtaBand from "../components/CtaBand.astro";
 import { caseOf } from "../cases";
 import { path, type Lang, type RouteKey } from "../i18n";
@@ -29,6 +31,7 @@ const [from, to, line] = item.colors;
       <p class="kicker">{copy.kicker}<span class="state-badge">{copy.badge}</span></p>
       <h1>{item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" />{item.name}</span> : item.name}</h1>
       <p class="lead">{copy.lead}</p>
+      {copy.proposal && <MotionToggle lang={lang} light />}
     </div>
   </header>
 
@@ -56,10 +59,11 @@ const [from, to, line] = item.colors;
   </section>
 
   {copy.event && (
-    <section class="event-band">
+    <section class="event-band" style={`--ln:${line}`}>
       <div class="wrap"><div class="event reveal">
         <img src={withBase(`/cases/${copy.event.image}.webp`)} alt={copy.event.alt} width="500" height="285" loading="lazy" />
         <div><h2>{copy.event.title}</h2><p>{copy.event.text}</p></div>
+        {copy.event.facts && <dl class="prizes">{copy.event.facts.map(([value, text]) => <div><dt>{value}</dt><dd>{text}</dd></div>)}</dl>}
       </div></div>
     </section>
   )}
@@ -71,7 +75,18 @@ const [from, to, line] = item.colors;
     </div>
   </section>
 
-  <section class="section">
+  {copy.proposal && (
+    <section class="section proposal" style={`--g1:${from};--g2:${to};--ln:${line}`}>
+      <div class="wrap">
+        <div class="section-head"><h2>{copy.proposal.title}</h2><p class="lead">{copy.proposal.lead}</p></div>
+        <ol class="flow">{copy.proposal.steps.map(([icon, name, text], n) => <li class="reveal" style={`--n:${n}`}><span class="node"><Icon name={icon} /></span><strong>{name}</strong><span>{text}</span></li>)}</ol>
+        <div class="sides">{copy.proposal.sides.map(([icon, name, text]) => <div class="reveal"><Icon name={icon} /><h3>{name}</h3><p>{text}</p></div>)}</div>
+        <RepayDemo lang={lang} />
+      </div>
+    </section>
+  )}
+
+  <section class:list={["section", { soft: copy.proposal }]}>
     <div class="wrap">
       <div class="section-head"><h2>{copy.modulesTitle}</h2><p class="lead">{copy.modulesLead}</p></div>
       <ul class="modules">{copy.modules.map(([icon, name, text]) => <li class="reveal"><span class="icon"><Icon name={icon} /></span><strong>{name}</strong><span class="muted">{text}</span></li>)}</ul>
@@ -171,6 +186,57 @@ const [from, to, line] = item.colors;
   .event img { display: block; width: 100%; height: auto; }
   .event div { padding: 1.75rem clamp(1.25rem, 4vw, 3rem); }
   .event h2 { margin: 0 0 0.6rem; color: #fff; font-size: clamp(1.35rem, 2.6vw, 1.9rem); text-align: left; }
+  .prizes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid rgb(255 255 255 / 14%); }
+  .event .prizes div { padding: 1.4rem clamp(1.1rem, 3vw, 2rem); }
+  .prizes div + div { border-inline-start: 1px solid rgb(255 255 255 / 14%); }
+  .prizes dt { font: 800 clamp(1.5rem, 3vw, 2.2rem)/1.05 var(--font-display); color: var(--ln, #ffd0a3); font-variant-numeric: tabular-nums; }
+  .prizes dd { margin: 0.35rem 0 0; color: rgb(255 255 255 / 80%); font-size: 0.95rem; }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .flow li { position: relative; display: grid; justify-items: center; gap: 0.5rem; padding: 0 1.1rem; text-align: center; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; left: calc(50% + 46px); right: calc(-50% + 46px); top: 33px; height: 2px; background: repeating-linear-gradient(90deg, var(--g1) 0 9px, transparent 9px 17px); animation: flow-on 1.1s linear infinite; }
+  @keyframes flow-on { to { background-position: 17px 0; } }
+  .node { display: grid; place-items: center; width: 66px; height: 66px; margin-bottom: 0.5rem; border-radius: 50%; background: linear-gradient(150deg, var(--g1), var(--g2)); color: #fff; }
+  .node :global(svg) { width: 28px; height: 28px; }
+  .flow strong { font: 700 1.15rem/1.2 var(--font-display); }
+  .flow li > span:last-child { color: var(--ink-2); font-size: 0.95rem; text-wrap: balance; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .sides div { padding: 1.75rem; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .sides :global(svg) { width: 26px; height: 26px; color: var(--primary); }
+  .sides h3 { margin: 0.7rem 0 0.35rem; font-size: 1.2rem; }
+  .sides p { margin: 0; color: var(--ink-2); }
+  @media (max-width: 820px) {
+    .prizes, .sides { grid-template-columns: minmax(0, 1fr); }
+    .prizes div + div { border-inline-start: 0; border-top: 1px solid rgb(255 255 255 / 14%); }
+    .flow { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+    .flow li { grid-template-columns: 66px minmax(0, 1fr); justify-items: start; text-align: start; gap: 0.2rem 1.1rem; padding: 0; }
+    .node { grid-row: span 2; margin: 0; }
+    .flow strong { align-self: end; }
+    .flow li > span:last-child { grid-column: 2; }
+    .flow li:not(:last-child)::after { left: 32px; right: auto; top: 72px; bottom: -20px; width: 2px; height: auto; background: var(--line-strong); animation: none; }
+  }
+  /* Money travels along the line, and each step lights as it passes. */
+  .flow li:not(:last-child)::before { content: ""; position: absolute; left: calc(50% + 40px); top: 27px; width: 14px; height: 14px; border-radius: 50%; background: var(--g1); box-shadow: 0 0 0 5px color-mix(in srgb, var(--g1) 22%, transparent); offset-path: none; animation: flow-coin 4.8s calc(var(--n) * 1.2s) ease-in-out infinite backwards; }
+  .node { animation: flow-node 4.8s calc(var(--n) * 1.2s - 0.2s) ease-in-out infinite; }
+  .node :global(svg) { animation: flow-icon 4.8s calc(var(--n) * 1.2s - 0.2s) ease-in-out infinite; }
+  @keyframes flow-coin { 0% { left: calc(50% + 40px); opacity: 0; } 4% { opacity: 1; } 22% { left: calc(150% - 54px); opacity: 1; } 26%, 100% { left: calc(150% - 54px); opacity: 0; } }
+  @keyframes flow-node { 0%, 24%, 100% { transform: none; box-shadow: 0 0 0 0 transparent; } 9% { transform: scale(1.12); box-shadow: 0 0 0 10px color-mix(in srgb, var(--g1) 20%, transparent); } }
+  @keyframes flow-icon { 0%, 24%, 100% { transform: none; } 9% { transform: rotate(-9deg) scale(1.08); } }
+  .sides div { position: relative; overflow: hidden; transition: border-color 250ms, transform 350ms var(--ease); }
+  .sides div::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: linear-gradient(90deg, var(--g1), var(--ln)); transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease); }
+  .sides div:hover { transform: translateY(-4px); }
+  .sides div:hover::after { transform: scaleX(1); }
+  .event { position: relative; }
+  .event::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(118deg, transparent 0 130px, rgb(90 160 255 / 16%) 131px 132px, transparent 133px 260px); animation: event-rain 14s linear infinite; mask: linear-gradient(90deg, #000, transparent 75%); }
+  @keyframes event-rain { to { background-position: -295px 0; } }
+  .prizes dt { animation: prize-in linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+  @keyframes prize-in { from { opacity: 0; letter-spacing: 0.25em; } }
+  @media (max-width: 820px) { .flow li:not(:last-child)::before { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) .flow li::after, :global(:root:not([data-motion="on"])) .flow li::before, :global(:root:not([data-motion="on"])) .node, :global(:root:not([data-motion="on"])) .event::before, :global(:root:not([data-motion="on"])) .prizes dt { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .flow li::before { display: none; }
+    :global(:root:not([data-motion="on"])) .node :global(svg) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .sides div:hover { transform: none; }
+  }
   .event p { margin: 0; color: rgb(255 255 255 / 78%); }
   .two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: center; }
   .two p { font-size: 1.08rem; color: var(--ink-2); }

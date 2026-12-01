@@ -32,7 +32,7 @@ const { lang } = Astro.props;
     @keyframes au-stamp { from { opacity: 0; transform: scale(2) rotate(22deg); } 80% { opacity: 1; transform: scale(0.94) rotate(-3deg); } }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) :is(.icon, .icon::after) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .icon, :global(:root:not([data-motion="on"])) .icon::after { animation: none !important; }
     :global(:root:not([data-motion="on"])) .icon :global(svg) { animation: none !important; }
     :global(:root:not([data-motion="on"])) .icon::after { opacity: 0; }
   }

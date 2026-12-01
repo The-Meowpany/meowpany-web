@@ -13,7 +13,9 @@ export type Study = {
   figures: [value: string, text: string][];
   screensTitle?: string; screensNote?: string; screens?: Screen[];
   /** A contest or event the project took part in; image is public/cases/<file>.webp. */
-  event?: { image: string; alt: string; title: string; text: string };
+  event?: { image: string; alt: string; title: string; text: string; facts?: [value: string, text: string][] };
+  /** An idea told as a flow of steps, and what it changes for each side. */
+  proposal?: { title: string; lead: string; steps: [icon: string, name: string, text: string][]; sides: [icon: string, name: string, text: string][] };
   problemTitle: string; problem: string[];
   /** Small facts next to the problem: who it is for, where, what we did. */
   facts: [term: string, detail: string][];

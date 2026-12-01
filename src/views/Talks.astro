@@ -4,6 +4,8 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import LeadForm from "../components/LeadForm.astro";
+import TalkBadges from "../components/TalkBadges.astro";
+import MotionToggle from "../components/MotionToggle.astro";
 import { upcoming } from "../events";
 import { path, type Lang } from "../i18n";
 import { services } from "../site";
@@ -16,14 +18,6 @@ const copy = {
     lead: "Charlas cortas y prácticas, gratis, para empresas que quieren vender y trabajar mejor con software. Sin venta encubierta: se va con algo concreto para aplicar.",
     nextTitle: "Próximas fechas", online: "En línea", minutes: "min", signup: "Inscribirme",
     noneTitle: "Estamos preparando las próximas fechas", noneText: "Déjenos su correo y le avisamos cuando haya una charla nueva, con tiempo para anotarse.",
-    topicsTitle: "De qué hablamos",
-    topics: [
-      ["shopping-cart", "Vender en línea en Uruguay", "Cobros, envíos, facturación electrónica y lo que pide la ley, paso a paso."],
-      ["receipt", "Facturación electrónica sin dolor", "Qué comprobante emitir, qué necesita y cómo conectarlo para que se haga solo."],
-      ["workflow", "De la planilla al sistema", "Cuándo conviene un sistema a medida y cómo empezar sin un proyecto gigante."],
-      ["clipboard-check", "Cómo contratar software", "Qué pedir en un presupuesto, cómo comparar propuestas y qué debería ser suyo."],
-    ],
-    forTitle: "¿Organiza un evento o representa a una cámara?", forText: "Damos estas charlas sin costo para su comunidad. Escríbanos desde el programa de socios.", partners: "Programa de socios",
     claim: "¿Ya participó? Reclame su certificado", verify: "Verificar un certificado",
     form: { submit: "Avisarme de la próxima charla", done: "¡Listo! Le avisamos cuando haya una fecha.", message: "¿Qué tema le interesa más? (opcional)" },
   },
@@ -32,14 +26,6 @@ const copy = {
     lead: "Short, practical talks, free, for businesses that want to sell and work better with software. No hidden pitch: you leave with something concrete to apply.",
     nextTitle: "Upcoming dates", online: "Online", minutes: "min", signup: "Sign up",
     noneTitle: "We're preparing the next dates", noneText: "Leave your email and we'll let you know when there's a new talk, with time to sign up.",
-    topicsTitle: "What we cover",
-    topics: [
-      ["shopping-cart", "Selling online", "Payments, shipping, invoicing and the legal basics, step by step."],
-      ["receipt", "Painless e-invoicing", "Which document to issue, what you need and how to connect it so it runs itself."],
-      ["workflow", "From spreadsheet to system", "When custom software is worth it and how to start without a huge project."],
-      ["clipboard-check", "How to hire software", "What to ask for in a quote, how to compare proposals and what should be yours."],
-    ],
-    forTitle: "Running an event or a business chamber?", forText: "We give these talks free for your community. Get in touch through the partner program.", partners: "Partner program",
     claim: "Did you take part? Claim your certificate", verify: "Verify a certificate",
     form: { submit: "Tell me about the next talk", done: "Done! We'll let you know when there's a date.", message: "Which topic interests you most? (optional)" },
   },
@@ -59,6 +45,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale, { weekday: "l
           <a class="btn btn-ghost" href={path("workshopVerify", lang)}>{copy.verify}</a>
         </div>
       )}
+      <MotionToggle lang={lang} />
     </div>
   </header>
 
@@ -92,17 +79,7 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale, { weekday: "l
     </div>
   </section>
 
-  <section class="section soft">
-    <div class="wrap">
-      <div class="section-head"><h2>{copy.topicsTitle}</h2></div>
-      <div class="topics balance pairs">
-        {copy.topics.map(([icon, title, text]) => (
-          <article class="card reveal"><span class="icon"><Icon name={icon} /></span><h3>{title}</h3><p class="muted">{text}</p></article>
-        ))}
-      </div>
-      <p class="for reveal"><strong>{copy.forTitle}</strong> {copy.forText} <a href={path("partners", lang)}>{copy.partners}</a></p>
-    </div>
-  </section>
+  <TalkBadges lang={lang} />
 </Base>
 <style>
   .none { max-width: 640px; margin: 0 auto; text-align: center; }
@@ -113,12 +90,9 @@ const when = (iso: string) => new Date(iso).toLocaleString(locale, { weekday: "l
   .icon :global(svg) { width: 22px; height: 22px; }
   .icon.big { width: 64px; height: 64px; border-radius: 18px; }
   .icon.big :global(svg) { width: 30px; height: 30px; }
-  .soft .icon { background: var(--bg); }
-  .topics h3, .talk h3 { margin: 0.9rem 0 0.35rem; }
-  .topics p { margin: 0; }
+  .talk h3 { margin: 0.9rem 0 0.35rem; }
   .talk { display: flex; flex-direction: column; gap: 0.4rem; }
   .date, .where { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
   .date :global(svg), .where :global(svg) { width: 16px; height: 16px; color: var(--primary); }
   .talk .btn { align-self: flex-start; margin-top: 0.5rem; }
-  .for { text-align: center; margin: 2rem auto 0; max-width: 46rem; color: var(--ink-2); }
 </style>

@@ -1,0 +1,111 @@
+---
+// POOLPA's idea, to play with: the same commitment as a fixed instalment or at the pace of sales. The
+// year is made up and has no rates or amounts: it shows a shape, it doesn't offer anything.
+import Icon from "./Icon.astro";
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { title: "Véalo con un año de ejemplo", lead: "Mueva qué tan irregulares son las ventas y compare las dos formas de devolver lo mismo.", fixed: "Cuota fija", pace: "Al ritmo de las ventas", swing: "Qué tan irregular es el negocio", calm: "Parejo", wild: "Muy irregular", sales: "Ventas del mes", pay: "Devolución", tight: "Mes ajustado", worst: "Parte de las ventas que se lleva el peor mes", count: "Meses ajustados", replay: "Repetir", note: "Ejemplo ilustrativo, sin montos ni tasas. En los dos casos se devuelve el mismo total en el año. Un mes se marca ajustado cuando la devolución supera el 30 % de las ventas.", chart: "Doce meses de ventas y la parte que se devuelve cada mes", months: ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] },
+  en: { title: "See it over a sample year", lead: "Move how uneven sales are and compare the two ways of returning the same.", fixed: "Fixed instalment", pace: "At the pace of sales", swing: "How uneven the business is", calm: "Steady", wild: "Very uneven", sales: "Month's sales", pay: "Repayment", tight: "Tight month", worst: "Share of sales taken in the worst month", count: "Tight months", replay: "Replay", note: "An illustrative example, with no amounts or rates. Both return the same total over the year. A month is marked tight when repayment is above 30% of its sales.", chart: "Twelve months of sales and the part returned each month", months: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"] },
+}[lang];
+---
+<div class="repay" data-repay>
+  <div class="repay-head"><h3>{copy.title}</h3><p>{copy.lead}</p></div>
+  <div class="controls">
+    <div class="modes" role="group" aria-label={copy.pay}>
+      <span class="thumb" aria-hidden="true"></span>
+      <button type="button" data-mode="fixed" aria-pressed="true">{copy.fixed}</button><button type="button" data-mode="pace" aria-pressed="false">{copy.pace}</button>
+    </div>
+    <label>{copy.swing}<input type="range" data-swing min="0" max="100" value="80" /><span class="ends"><i>{copy.calm}</i><i>{copy.wild}</i></span></label>
+  </div>
+  <div class="year" role="img" aria-label={copy.chart} data-year>
+    {copy.months.map((month, i) => <div class="month" style={`--i:${i}`}><div class="col"><span class="sales"></span><span class="pay"></span></div><small>{month}</small></div>)}
+  </div>
+  <div class="legend"><span><i class="k-sales"></i>{copy.sales}</span><span><i class="k-pay"></i>{copy.pay}</span><span><i class="k-tight"></i>{copy.tight}</span><button type="button" data-replay><Icon name="refresh-cw" />{copy.replay}</button></div>
+  <dl class="result" aria-live="polite"><div><dt data-count></dt><dd>{copy.count}</dd></div><div><dt data-worst></dt><dd>{copy.worst}</dd></div></dl>
+  <p class="repay-note">{copy.note}</p>
+</div>
+
+<script>
+  import { year } from "../lib/repay";
+
+  const root = document.querySelector<HTMLElement>("[data-repay]");
+  if (root) {
+    const months = [...root.querySelectorAll<HTMLElement>(".month")];
+    const swing = root.querySelector<HTMLInputElement>("[data-swing]")!;
+    let mode: "fixed" | "pace" = "fixed";
+    const draw = () => {
+      const { sales, pay, tight, worst } = year(swing.valueAsNumber / 100, mode);
+      const top = Math.max(...sales, ...pay);
+      months.forEach((month, i) => {
+        month.style.setProperty("--s", (sales[i] / top).toFixed(4));
+        month.style.setProperty("--p", (pay[i] / top).toFixed(4));
+        month.classList.toggle("tight", tight[i]);
+      });
+      root.querySelector("[data-count]")!.textContent = String(tight.filter(Boolean).length);
+      root.querySelector("[data-worst]")!.textContent = `${Math.round(worst * 100)} %`.replace(" ", document.documentElement.lang.startsWith("en") ? "" : " ");
+    };
+    const choose = (next: typeof mode) => {
+      mode = next;
+      root.dataset.chosen = next;
+      for (const button of root.querySelectorAll<HTMLElement>("[data-mode]")) button.setAttribute("aria-pressed", String(button.dataset.mode === next));
+      draw();
+    };
+    for (const button of root.querySelectorAll<HTMLElement>("[data-mode]")) button.addEventListener("click", () => choose(button.dataset.mode as typeof mode));
+    swing.addEventListener("input", draw);
+    // The year grows month by month when it comes into view, and again on request.
+    const grow = () => { root.classList.remove("on"); void root.offsetWidth; root.classList.add("on"); };
+    root.querySelector("[data-replay]")!.addEventListener("click", grow);
+    choose("fixed");
+    new IntersectionObserver(([entry], seen) => { if (entry.isIntersecting) { seen.disconnect(); grow(); } }, { threshold: 0.35 }).observe(root.querySelector("[data-year]")!);
+  }
+</script>
+
+<style>
+  .repay { margin-top: clamp(1.5rem, 4vw, 2.5rem); padding: clamp(1.3rem, 4vw, 2.75rem); border-radius: var(--radius-lg); background: radial-gradient(90% 120% at 100% 0, var(--g1), transparent 70%), #160806; color: #fff; }
+  .repay-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 2rem; }
+  h3 { margin: 0; color: #fff; font: 700 clamp(1.35rem, 2.6vw, 1.8rem)/1.15 var(--font-display); }
+  .repay-head p { margin: 0; max-width: 34rem; color: rgb(255 255 255 / 85%); }
+  .controls { display: grid; grid-template-columns: auto minmax(0, 340px); justify-content: space-between; align-items: center; gap: 1rem 2rem; margin: 1.75rem 0 1rem; }
+  .modes { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: 999px; background: rgb(255 255 255 / 12%); }
+  .modes button { position: relative; min-height: 46px; padding: 0 1.2rem; border: 0; border-radius: 999px; background: none; color: #fff; font: 650 0.95rem/1.15 var(--font); cursor: pointer; transition: color 250ms; }
+  .modes button[aria-pressed="true"] { color: #2c0d0a; }
+  .thumb { position: absolute; inset: 5px 50% 5px 5px; border-radius: 999px; background: var(--ln); transition: transform 420ms cubic-bezier(0.3, 1.35, 0.5, 1); }
+  [data-chosen="pace"] .thumb { transform: translateX(100%); }
+  label { display: grid; gap: 0.2rem; color: #fff; }
+  input { width: 100%; min-height: 34px; padding: 0; accent-color: var(--ln); }
+  .ends { display: flex; justify-content: space-between; font-size: 0.84rem; color: rgb(255 255 255 / 78%); }
+  .ends i { font-style: normal; }
+  .year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); height: 270px; }
+  .month { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.4rem; text-align: center; }
+  .month small { font-size: 0.82rem; color: rgb(255 255 255 / 80%); }
+  .col { position: relative; border-radius: 10px 10px 4px 4px; overflow: hidden; }
+  .col span { position: absolute; inset: 0; transform-origin: bottom; border-radius: inherit; transition: transform 620ms cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 22ms), background-color 300ms; }
+  .sales { background: rgb(255 255 255 / 20%); transform: scaleY(var(--s, 0)); }
+  .pay { background: var(--ln); transform: scaleY(var(--p, 0)); }
+  .tight .pay { background: #ff6a55; }
+  .tight small { color: #ffb3a8; font-weight: 700; }
+  .on .sales { animation: rp-grow 700ms calc(var(--i) * 75ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+  .on .pay { animation: rp-grow 700ms calc(var(--i) * 75ms + 320ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+  @keyframes rp-grow { from { transform: scaleY(0); } }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.3rem; margin-top: 0.9rem; font-size: 0.92rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; background: rgb(255 255 255 / 28%); }
+  .legend .k-pay { background: var(--ln); }
+  .legend .k-tight { background: #ff6a55; }
+  .legend button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 42px; margin-inline-start: auto; padding: 0 0.4rem; border: 0; background: none; color: #fff; font: 600 0.92rem/1 var(--font); cursor: pointer; }
+  .legend button :global(svg) { width: 16px; height: 16px; transition: rotate 500ms var(--ease); }
+  .legend button:hover :global(svg) { rotate: 180deg; }
+  .result { display: flex; flex-wrap: wrap; gap: 0.5rem 3rem; margin: 1.1rem 0 0; padding-top: 1.1rem; border-top: 1px solid rgb(255 255 255 / 18%); }
+  .result div { display: flex; align-items: center; gap: 0.8rem; }
+  .result dt { font: 800 clamp(2rem, 4vw, 2.8rem)/1 var(--font-display); color: var(--ln); font-variant-numeric: tabular-nums; }
+  .result dd { margin: 0; max-width: 15rem; line-height: 1.3; }
+  .repay-note { margin: 1.1rem 0 0; max-width: 36rem; font-size: 0.88rem; color: rgb(255 255 255 / 78%); }
+  @media (max-width: 760px) { .controls { grid-template-columns: minmax(0, 1fr); } .modes button { padding: 0 0.5rem; } .year { height: 210px; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) :is(.sales, .pay) { animation: none !important; transition: none; }
+    :global(:root:not([data-motion="on"])) .thumb { transition: none; }
+  }
+</style>

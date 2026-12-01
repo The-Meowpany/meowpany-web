@@ -1,0 +1,270 @@
+---
+// The badges of the talks, drawn by the same code that draws the ones people earn. A topic's badge can
+// be picked to ask for that talk, and whoever organizes an event can try how theirs would look.
+import Icon from "./Icon.astro";
+import { path, type Lang } from "../i18n";
+import { services } from "../site";
+import { themes } from "../lib/art/themes";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: "Cada encuentro deja su insignia", lead: "Se dibuja con el color y el emblema del evento, y puede descargarla en alta calidad. Elija el tema que le interesa y le avisamos cuando haya fecha.",
+    want: "Me interesa", wanted: "Elegido", interest: "Me interesa: {topic}.",
+    topics: [
+      ["globe", "emerald", "Vender en línea", "Vender en línea en Uruguay", "Cobros, envíos, facturación electrónica y lo que pide la ley, paso a paso."],
+      ["shield-check", "indigo", "Facturación", "Facturación electrónica sin dolor", "Qué comprobante emitir, qué necesita y cómo conectarlo para que se haga solo."],
+      ["database", "amber", "De planilla a sistema", "De la planilla al sistema", "Cuándo conviene un sistema a medida y cómo empezar sin un proyecto gigante."],
+      ["lightbulb", "sky", "Contratar software", "Cómo contratar software", "Qué pedir en un presupuesto, cómo comparar propuestas y qué debería ser suyo."],
+    ],
+    special: "Colección completa", specialText: "La gana quien participó de todos los encuentros de una misma organización.",
+    howTitle: "Cómo se gana",
+    how: [["Participa", "De una charla o taller, en línea o presencial."], ["Reclama", "Con el código que se muestra al final, recibe su certificado y su insignia en el momento."], ["Se verifica", "Quien organiza confirma la asistencia y el certificado pasa a verificado."], ["Colecciona", "Con más asistencias verificadas se desbloquean regalos."]],
+    gifts: "Además de la insignia, un evento puede regalar:", kinds: [["image", "Stickers"], ["monitor", "Fondos de pantalla"], ["box", "Modelos 3D"], ["book-open", "Guías"], ["target", "Desafíos"], ["git-branch", "Repositorios"]],
+    claim: "Reclamar mi certificado", verify: "Verificar un certificado",
+    makeTitle: "¿Organiza un evento? Pruebe su insignia", makeText: "Escriba el nombre de su encuentro, elija color y emblema, y véala al instante. Damos la charla sin costo para su comunidad.",
+    name: "Nombre del encuentro", organizer: "Quién organiza", color: "Color", emblem: "Emblema", sampleName: "Vender en línea", sampleOrganizer: "Su organización", ask: "Pedir esta charla", partners: "¿Representa a una cámara? Vea el programa de socios", wanting: "Quiero organizar «{title}» con {organizer}.",
+    colors: { rose: "Rosa", indigo: "Índigo", emerald: "Esmeralda", amber: "Ámbar", sky: "Celeste", graphite: "Grafito" },
+    emblems: { rocket: "Cohete", lightbulb: "Idea", globe: "Mundo", "chart-line": "Crecimiento", users: "Personas", "code-xml": "Código", bot: "Robot", "book-open": "Libro", "shield-check": "Seguridad", palette: "Diseño" },
+    organizerName: "The Meowpany", sample: "Muestra de insignia",
+  },
+  en: {
+    title: "Every event leaves you a badge", lead: "It is drawn with the event's color and emblem, and you can download it in high quality. Pick the topic you care about and we'll tell you when there's a date.",
+    want: "I'm interested", wanted: "Picked", interest: "I'm interested in: {topic}.",
+    topics: [
+      ["globe", "emerald", "Selling online", "Selling online", "Payments, shipping, invoicing and the legal basics, step by step."],
+      ["shield-check", "indigo", "E-invoicing", "Painless e-invoicing", "Which document to issue, what you need and how to connect it so it runs itself."],
+      ["database", "amber", "Sheet to system", "From spreadsheet to system", "When custom software is worth it and how to start without a huge project."],
+      ["lightbulb", "sky", "Hiring software", "How to hire software", "What to ask for in a quote, how to compare proposals and what should be yours."],
+    ],
+    special: "Full collection", specialText: "Earned by whoever took part in every event of the same organizer.",
+    howTitle: "How it is earned",
+    how: [["Take part", "In a talk or workshop, online or in person."], ["Claim", "With the code shown at the end you get your certificate and badge right away."], ["Get verified", "The organizer confirms attendance and the certificate becomes verified."], ["Collect", "More verified attendances unlock gifts."]],
+    gifts: "Besides the badge, an event can give:", kinds: [["image", "Stickers"], ["monitor", "Wallpapers"], ["box", "3D models"], ["book-open", "Guides"], ["target", "Challenges"], ["git-branch", "Repositories"]],
+    claim: "Claim my certificate", verify: "Verify a certificate",
+    makeTitle: "Running an event? Try your badge", makeText: "Type your event's name, choose a color and an emblem, and see it at once. We give the talk free for your community.",
+    name: "Event name", organizer: "Organizer", color: "Color", emblem: "Emblem", sampleName: "Selling online", sampleOrganizer: "Your organization", ask: "Ask for this talk", partners: "Do you represent a chamber? See the partner program", wanting: "I'd like to organize \"{title}\" with {organizer}.",
+    colors: { rose: "Rose", indigo: "Indigo", emerald: "Emerald", amber: "Amber", sky: "Sky", graphite: "Graphite" },
+    emblems: { rocket: "Rocket", lightbulb: "Idea", globe: "World", "chart-line": "Growth", users: "People", "code-xml": "Code", bot: "Robot", "book-open": "Book", "shield-check": "Security", palette: "Design" },
+    organizerName: "The Meowpany", sample: "Badge sample",
+  },
+}[lang];
+---
+<section class="section soft" data-talk-badges data-text={JSON.stringify({ interest: copy.interest, wanting: copy.wanting, want: copy.want, wanted: copy.wanted, sampleName: copy.sampleName, sampleOrganizer: copy.sampleOrganizer })}>
+  <div class="wrap">
+    <div class="section-head"><h2>{copy.title}</h2><p class="lead">{copy.lead}</p></div>
+    <ul class="pins">
+      {copy.topics.map(([icon, theme, short, title, text]) => (
+        <li class="reveal">
+          <div class="pin" data-pin data-icon={icon} data-theme-name={theme} data-title={short} data-organizer={copy.organizerName} aria-hidden="true"></div>
+          <h3>{title}</h3>
+          <p>{text}</p>
+          <button type="button" class="btn btn-ghost btn-sm" data-topic={title} aria-pressed="false">{copy.want}</button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="ways">
+      <div class="steps-side reveal">
+        <h3>{copy.howTitle}</h3>
+        <ol>{copy.how.map(([name, text]) => <li><strong>{name}</strong><span>{text}</span></li>)}</ol>
+        {services.workshopsApi && <p class="links"><a class="btn btn-primary btn-sm" href={path("workshopRegister", lang)}>{copy.claim}</a><a class="btn btn-ghost btn-sm" href={path("workshopVerify", lang)}>{copy.verify}</a></p>}
+      </div>
+      <div class="full reveal">
+        <div class="pin special" data-pin data-special data-icon="crown" data-theme-name="graphite" data-title={copy.special} data-organizer={copy.organizerName} aria-hidden="true"></div>
+        <div>
+          <h3>{copy.special}</h3>
+          <p>{copy.specialText}</p>
+          <p class="gift-label">{copy.gifts}</p>
+          <ul class="kinds">{copy.kinds.map(([icon, name]) => <li><Icon name={icon} />{name}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-maker>
+  <div class="wrap maker">
+    <div class="pin big" data-made role="img" aria-label={copy.sample}></div>
+    <div class="make">
+      <h2>{copy.makeTitle}</h2>
+      <p class="muted">{copy.makeText}</p>
+      <div class="two">
+        <label>{copy.name}<input data-name maxlength="28" placeholder={copy.sampleName} /></label>
+        <label>{copy.organizer}<input data-org maxlength="28" placeholder={copy.sampleOrganizer} /></label>
+      </div>
+      <fieldset><legend>{copy.color}</legend>{Object.entries(copy.colors).map(([name, label], i) => <label class="swatch" style={`--c:${themes[name as keyof typeof themes].main}`}><input type="radio" name="badge-color" value={name} checked={i === 0} aria-label={label} /><span title={label}></span></label>)}</fieldset>
+      <fieldset><legend>{copy.emblem}</legend>{Object.entries(copy.emblems).map(([name, label], i) => <label class="emblem"><input type="radio" name="badge-emblem" value={name} checked={i === 0} aria-label={label} /><span title={label}><Icon name={name} /></span></label>)}</fieldset>
+      <button type="button" class="btn btn-primary" data-ask>{copy.ask}<Icon name="arrow-right" /></button>
+      <p class="also"><a href={path("partners", lang)}>{copy.partners}</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { themes } from "../lib/art/themes";
+  import { confetti, still, tilt } from "../lib/motion";
+
+  const root = document.querySelector<HTMLElement>("[data-talk-badges]");
+  const maker = document.querySelector<HTMLElement>("[data-maker]");
+  if (root && maker) {
+    const palette = themes;
+    const text = JSON.parse(root.dataset.text!) as Record<string, string>;
+    const art = () => import("../lib/art/badge");
+    // Drawn when they are about to be seen: the code and the font are only fetched by who scrolls here.
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        seen.unobserve(target);
+        if (target === made) { draw(); continue; }
+        const { icon = "", themeName: theme = "", title = "", organizer = "" } = (target as HTMLElement).dataset;
+        art().then(({ badgeCanvas }) => badgeCanvas({ title, organizer, theme, icon, special: "special" in (target as HTMLElement).dataset }, 520)).then((canvas) => {
+          target.replaceChildren(canvas);
+          target.classList.add("ready");
+          tilt(target as HTMLElement, 30);
+        }).catch(() => {});
+      }
+    }, { rootMargin: "240px" });
+    root.querySelectorAll("[data-pin]").forEach((pin) => seen.observe(pin));
+
+    const form = document.querySelector<HTMLFormElement>("form[data-lead][data-kind=event]");
+    const box = form?.elements.namedItem("message") as HTMLTextAreaElement | null;
+    // What is picked is written as ordinary lines of the message, which the visitor can still edit.
+    const line = (value: string, on: boolean) => {
+      if (!box) return;
+      const rest = box.value.split("\n").filter((row) => row && row !== value);
+      box.value = (on ? [...rest, value] : rest).join("\n");
+    };
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-topic]")) button.addEventListener("click", () => {
+      const on = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(on));
+      button.textContent = on ? text.wanted : text.want;
+      const pin = button.closest("li")!.querySelector<HTMLElement>(".pin")!;
+      pin.classList.remove("toss");
+      if (on && !still()) {
+        void pin.offsetWidth;
+        pin.classList.add("toss");
+        const tone = palette[pin.dataset.themeName as keyof typeof palette];
+        setTimeout(() => confetti([tone.light, tone.main, tone.metal[1], "#ffffff"], pin), 620);
+      }
+      line(text.interest.replace("{topic}", () => button.dataset.topic!), on);
+    });
+
+    const made = maker.querySelector<HTMLElement>("[data-made]")!;
+    const name = maker.querySelector<HTMLInputElement>("[data-name]")!;
+    const org = maker.querySelector<HTMLInputElement>("[data-org]")!;
+    const chosen = (group: string) => maker.querySelector<HTMLInputElement>(`input[name=${group}]:checked`)!.value;
+    const values = () => ({ title: name.value.trim() || text.sampleName, organizer: org.value.trim() || text.sampleOrganizer });
+    let turn = 0;
+    async function draw() {
+      const mine = ++turn;
+      try {
+        const { badgeCanvas } = await art();
+        const canvas = await badgeCanvas({ ...values(), theme: chosen("badge-color"), icon: chosen("badge-emblem") }, 720);
+        if (mine !== turn) return;
+        made.replaceChildren(canvas);
+        made.classList.remove("struck");
+        void made.offsetWidth;
+        made.classList.add("struck");
+        made.classList.add("ready");
+        tilt(made, 24);
+      } catch { /* without a canvas the form still works */ }
+    }
+    seen.observe(made);
+    let timer = 0;
+    maker.addEventListener("input", (event) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(draw, (event.target as HTMLInputElement).type === "radio" ? 0 : 160);
+    });
+    let asked = "";
+    maker.querySelector("[data-ask]")!.addEventListener("click", () => {
+      const { title, organizer } = values();
+      if (asked) line(asked, false);
+      asked = text.wanting.replace("{title}", () => title).replace("{organizer}", () => organizer);
+      line(asked, true);
+      const company = form?.elements.namedItem("company") as HTMLInputElement | null;
+      if (company && !company.value) company.value = org.value.trim();
+      form?.scrollIntoView({ block: "center" });
+      (form?.elements.namedItem("name") as HTMLInputElement | null)?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .pins { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 1.75rem; }
+  .pins li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .pins h3 { margin: 1.1rem 0 0.35rem; }
+  .pins p { margin: 0 0 1.1rem; color: var(--ink-2); font-size: 0.95rem; text-wrap: balance; }
+  .pins .btn { margin-top: auto; }
+  .pins .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .pin { position: relative; width: 100%; max-width: 224px; aspect-ratio: 1; perspective: 800px; }
+  .pin::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: var(--line); opacity: 0.6; }
+  .pin.ready::before { display: none; }
+  .pin :global(canvas) { display: block; width: 100%; height: auto; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 200ms ease-out; animation: pin-coin 1s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+  .pin::after { content: ""; position: absolute; inset: 5%; border-radius: 50%; background: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 55%) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; pointer-events: none; opacity: 0; }
+  .pin:hover::after { animation: pin-shine 900ms ease-out; }
+  @keyframes pin-coin { from { transform: rotateY(-200deg) scale(0.7); } }
+  /* Asked for, a badge is tossed like a coin; made, it is struck like one. */
+  .pin.toss { animation: pin-toss 1.15s cubic-bezier(0.35, 0, 0.3, 1); z-index: 2; }
+  .pin.toss :global(canvas) { animation: pin-flip 1.15s cubic-bezier(0.35, 0, 0.3, 1); }
+  @keyframes pin-toss { 45% { transform: translateY(-58px); } 88% { transform: translateY(4px) scale(1.03, 0.97); } }
+  @keyframes pin-flip { to { transform: rotateX(1080deg); } }
+  .pin.struck :global(canvas) { animation: pin-strike 520ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+  @keyframes pin-strike { 0% { transform: scale(1.14); filter: brightness(1.7); } 40% { transform: scale(0.96); } }
+  .pin.big::before { display: block !important; inset: -4%; background: conic-gradient(from var(--a, 0deg), transparent 0 60%, color-mix(in srgb, var(--brand) 55%, transparent) 75%, transparent 90%); filter: blur(22px); opacity: 0.55; animation: pin-halo 9s linear infinite; }
+  @keyframes pin-halo { to { rotate: 1turn; } }
+  .pin.big :global(canvas) { position: relative; }
+  .pin.special::before { display: block !important; inset: 2%; background: conic-gradient(#ff9ec7, #ffd48a, #b9f7c5, #8fd8ff, #c4a8ff, #ff9ec7); filter: blur(20px); opacity: 0.45; animation: pin-halo 8s linear infinite; }
+  .pin.special :global(canvas) { position: relative; }
+  .kinds li { transition: transform 260ms var(--ease), border-color 200ms; }
+  .kinds li:hover { transform: translateY(-3px) rotate(-2deg); border-color: var(--brand); }
+  @supports (animation-timeline: view()) {
+    .steps-side li:not(:last-child)::after { transform-origin: top; background: var(--brand); animation: way-line linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    .steps-side li::before { animation: way-dot linear both; animation-timeline: view(); animation-range: entry 10% cover 28%; }
+    @keyframes way-line { from { transform: scaleY(0); } }
+    @keyframes way-dot { from { scale: 0.4; opacity: 0.2; } 70% { scale: 1.15; } }
+  }
+  @keyframes pin-shine { from, to { opacity: 1; } to { background-position: -60% 0; } }
+  .ways { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.25rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .steps-side, .full { padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); }
+  .ways h3 { margin: 0 0 1rem; font-size: 1.2rem; }
+  .steps-side ol { margin: 0; padding: 0; list-style: none; counter-reset: way; }
+  .steps-side li { counter-increment: way; position: relative; display: grid; gap: 0.1rem; padding: 0 0 1.1rem 2.9rem; }
+  .steps-side li::before { content: counter(way); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand-ink); font: 800 0.95rem/1 var(--font-display); }
+  .steps-side li:not(:last-child)::after { content: ""; position: absolute; left: 14.5px; top: 34px; bottom: 4px; width: 1px; background: var(--line-strong); }
+  .steps-side span { color: var(--ink-2); font-size: 0.95rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.5rem 0 0; }
+  .full { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+  .full h3 { margin-bottom: 0.35rem; }
+  .full p { margin: 0; color: var(--ink-2); }
+  .full .gift-label { margin: 1.1rem 0 0.6rem; font-weight: 600; color: var(--ink); font-size: 0.95rem; }
+  .kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .kinds li { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.88rem; font-weight: 600; }
+  .kinds :global(svg) { width: 15px; height: 15px; color: var(--primary); }
+  .maker { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .pin.big { max-width: 400px; margin: 0 auto; }
+  .make h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 0.4em; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin: 1.25rem 0; }
+  .two label { display: grid; gap: 0.35rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.2rem; padding: 0; border: 0; }
+  legend { float: none; margin: 0 0 0.5rem; font: 550 0.95rem/1.3 var(--font); color: var(--ink); }
+  fieldset label { position: relative; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); color: var(--ink-2); transition: border-color 160ms, transform 160ms var(--ease); }
+  .swatch span { border-radius: 50%; border: 3px solid var(--bg); background: var(--c); box-shadow: 0 0 0 1px var(--line-strong); }
+  .emblem :global(svg) { width: 21px; height: 21px; }
+  fieldset input:checked + span { border-color: var(--primary); color: var(--primary); }
+  .swatch input:checked + span { border-color: var(--bg); box-shadow: 0 0 0 2.5px var(--ink); }
+  .emblem input:checked + span { background: var(--brand-soft); }
+  fieldset input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 3px; }
+  .also { margin: 1rem 0 0; }
+  .also a { display: inline-flex; align-items: center; min-height: 40px; }
+  @media (max-width: 960px) { .pins { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ways, .maker { grid-template-columns: minmax(0, 1fr); } .pin.big { max-width: 300px; } }
+  @media (max-width: 560px) { .pins { grid-template-columns: minmax(0, 1fr); } .pin { max-width: 190px; } .full { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .kinds { justify-content: center; } .two { grid-template-columns: minmax(0, 1fr); } .make .btn { width: 100%; } .links .btn { flex: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) .pin :global(canvas) { animation: none; transition: none; }
+    :global(:root:not([data-motion="on"])) .pin:hover::after, :global(:root:not([data-motion="on"])) .pin::before, :global(:root:not([data-motion="on"])) .steps-side li::after, :global(:root:not([data-motion="on"])) .steps-side li::before { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .kinds li:hover { transform: none; }
+  }
+</style>

@@ -12,6 +12,8 @@ export type Remembered = {
   nudges: Record<string, number>;
   /** The visitor already asked for the guide. */
   guide: { at: number };
+  /** The partner's email on the partner page: their link is worked out from it. */
+  partner: string;
   /** Animations started by hand where the device asks for less motion. */
   motion: "on" | "off";
 };

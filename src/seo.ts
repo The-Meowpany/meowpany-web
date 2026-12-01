@@ -36,8 +36,8 @@ export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
     en: { title: "SiteDock: monthly income from websites", description: "Publishing, backups, maintenance and recurring billing for freelancers who build websites. One of The Meowpany's own projects." },
   },
   casePoolpa: {
-    es: { title: "POOLPA: motor de probabilidad financiera", description: "Pronóstico, simulación y riesgo con estadística explicable, a través de una API para instituciones. Tecnología propietaria de The Meowpany." },
-    en: { title: "POOLPA: a financial probability engine", description: "Forecasting, simulation and risk with explainable statistics, through an API for institutions. The Meowpany's proprietary technology." },
+    es: { title: "POOLPA: liquidez sobre ingresos futuros", description: "Un mercado de liquidez basado en ingresos futuros y un motor de probabilidad financiera. Participó del Build with Gemini XPRIZE." },
+    en: { title: "POOLPA: liquidity on future income", description: "A liquidity market based on future income and a financial probability engine. Entered in the Build with Gemini XPRIZE." },
   },
   caseChronocode: {
     es: { title: "Chronocode: la historia de un repositorio", description: "Reproduce cómo se escribió un proyecto, línea por línea y sin inventar nada: reproductor web, terminal, mapa de arquitectura y video." },

@@ -1,0 +1,475 @@
+---
+// A partner's workbench: what they would earn, their link and QR, what to say, whether a contact fits,
+// answers to the usual doubts, and the form that registers a business under their name.
+import Icon from "./Icon.astro";
+import { industries } from "../industries";
+import { path, type Lang } from "../i18n";
+import { commissions } from "../pricing";
+import { inbox, services } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: "Su mesa de trabajo", lead: "Todo lo que necesita para presentar una empresa, sin registrarse. Los cálculos y textos se hacen en su navegador.",
+    tabs: { earn: "Cuánto gana", link: "Su enlace y QR", say: "Qué decir", fit: "¿Es buen contacto?", register: "Registrar una empresa" },
+    earnTitle: "Calcule su comisión", amount: "Valor del proyecto (USD)", count: "Proyectos por año", each: "Por proyecto", year: "En un año", month: "Promedio por mes", first: "Cuando el cliente aprueba y paga el 50 %", second: "Cuando paga el 50 % restante en la entrega", earnNote: `Es una simulación con los valores que usted escribe: cada proyecto se cotiza aparte. La comisión es del ${commissions.closer} % de lo efectivamente cobrado del primer proyecto de cada cliente, sin impuestos. Los proyectos más grandes se pagan por hitos, y la comisión los acompaña.`,
+    linkTitle: "Su enlace personal", linkText: "Quien llegue por él queda asociado a su código. Elija a qué página lleva.", email: "Su correo", name: "Su nombre", page: "Página", make: "Crear mi enlace", needed: "Complete su nombre y un correo válido.",
+    pages: { home: "Inicio", first: "Primera versión gratis", diagnosis: "Diagnóstico de 2 minutos", audit: "Auditoría web", book: "Agendar una llamada", work: "Casos" },
+    copy: "Copiar", copied: "Copiado", whatsapp: "WhatsApp", mail: "Correo", qr: "Descargar QR", linkNote: "El correo no viaja en el enlace: se convierte en un código. Le avisamos al equipo de quién es ese código.", registered: "Su enlace funciona igual, pero no pudimos avisar al equipo. Cuéntenos su código en la postulación.",
+    sayTitle: "Un mensaje listo para enviar", channel: "Canal", business: "Nombre de la empresa", industry: "Rubro", any: "Cualquier rubro", sayHint: "Cree su enlace en la pestaña anterior y se agrega solo al mensaje.", someone: "su empresa",
+    channels: { whatsapp: "WhatsApp", mail: "Correo", talk: "En persona" },
+    say: {
+      whatsapp: "¡Hola! Pensé en {business}: trabajo con un equipo que hace sitios, apps y sistemas a medida y muestra una primera versión funcionando en 72 horas, antes de cobrar nada. Si no convence, no se paga. ¿Te interesa verlo? {link}",
+      mail: "Asunto: Ver su proyecto funcionando antes de pagar\n\nHola:\n\nLe escribo porque creo que a {business} le puede servir. The Meowpany desarrolla sitios, apps y software a medida. La diferencia es cómo empiezan: en una llamada de 30 minutos acuerdan qué incluye, y en 72 horas se prueba una primera versión real. Sin anticipo y sin tarjeta.\n\nSi después decide seguir, el precio es cerrado y por escrito, con 60 días de garantía, y el código queda a su nombre.\n\nPuede verlo acá: {link}\n\nSaludos",
+      talk: "1. Pregunte: «¿Qué tarea le lleva más tiempo en {business} o dónde pierde ventas?»\n2. Escuche y repita el problema con sus palabras.\n3. Cuente: «Conozco un equipo que en 72 horas le muestra eso funcionando, antes de pagar.»\n4. Aclare: sin anticipo, precio cerrado, 60 días de garantía y el código es suyo.\n5. Cierre: «¿Le agendo 30 minutos esta semana?»\n{link}",
+    },
+    hooks: { clinicas: "Por ejemplo: turnos en línea y recordatorios, para que la recepción no viva en el teléfono.", "tiendas-de-ropa": "Por ejemplo: una tienda con talles y stock al día, para no responder cada consulta a mano.", "estudios-contables": "Por ejemplo: vencimientos y documentos de cada cliente en un solo lugar.", restaurantes: "Por ejemplo: pedidos en línea propios, sin depender solo de aplicaciones de terceros." },
+    fitTitle: "Cinco preguntas antes de presentarla", questions: ["Tiene un problema concreto que hoy resuelve a mano o no resuelve", "Usted habla con quien decide", "Le gustaría resolverlo en los próximos tres meses", "Ya intentó algo: una planilla, una plataforma o un presupuesto", "Entiende que un sistema a medida se paga"],
+    fits: { great: ["Preséntela ya", "Hay necesidad y habla con quien decide. Proponga la llamada de 30 minutos."], maybe: ["Vale una charla más", "Empiece por el diagnóstico de 2 minutos: ayuda a ponerle nombre al problema."], later: ["Todavía no", "Compártale una guía o la auditoría web gratis y vuelva más adelante."] },
+    registerTitle: "Registre una empresa a su nombre", registerText: "Deja constancia de que usted la presentó, con fecha y hora. Le confirmamos por correo si no estaba registrada antes.",
+    fields: { partner: "Su nombre", partnerEmail: "Su correo", company: "Empresa", contact: "Persona de contacto", need: "Qué necesita" }, consent: "La empresa sabe que les paso su contacto y está de acuerdo.", submit: "Registrar empresa", sending: "Enviando...", done: "Registrada. Le confirmamos por correo en menos de un día hábil.", drafted: "Se abrió su correo con los datos. Envíelo para completar el registro.", missing: "Complete su nombre, un correo válido y la empresa, y confirme que está de acuerdo.", failed: "No se pudo enviar. Intente de nuevo.",
+    privacy: "Usamos estos datos solo para registrar la presentación. Ver la política de privacidad.",
+    doubtsTitle: "Las dudas que le van a plantear", doubts: [
+      ["«Es caro»", "No hay lista de precios: cada proyecto se cotiza según lo que necesita y ve la primera versión antes de decidir. Si no sigue, no paga nada."],
+      ["«Ya tengo una página»", "Pruebe la auditoría web gratis: en menos de un minuto muestra qué está bien, qué falta y qué corregir primero."],
+      ["«No tengo tiempo»", "La llamada dura 30 minutos. Después, el equipo trabaja y en 72 horas hay algo para probar."],
+      ["«¿Y si no me gusta?»", "No sigue y no paga. Si sigue, hay una demostración cada dos semanas y 60 días de garantía desde la entrega."],
+      ["«¿Quedo atado a ustedes?»", "No. El código y los accesos son del cliente, con manuales, y los planes de soporte no tienen permanencia mínima."],
+      ["«¿Y mis datos?»", "Se tratan según la Ley 18.331 y, si hace falta, se firma un acuerdo de confidencialidad."],
+    ],
+    kitTitle: "Material para compartir", kit: [["stethoscope", "diagnosis", "Diagnóstico", "Cinco preguntas y una recomendación."], ["gauge", "audit", "Auditoría web", "Un informe del sitio en un minuto."], ["calculator", "roi", "Calculadora de retorno", "Cuánto cuesta hacerlo a mano."], ["briefcase", "work", "Casos", "Lo que ya construimos."], ["zap", "firstVersion", "Primera versión", "Cómo funciona la oferta."], ["presentation", "talks", "Charlas", "Gratis para su comunidad."]],
+    open: "Abrir", copyLink: "Copiar con mi código", perProject: "por proyecto",
+  },
+  en: {
+    title: "Your workbench", lead: "Everything you need to introduce a business, with no sign-up. The figures and texts are made in your browser.",
+    tabs: { earn: "What you earn", link: "Your link and QR", say: "What to say", fit: "Is it a good fit?", register: "Register a business" },
+    earnTitle: "Work out your commission", amount: "Project value (USD)", count: "Projects per year", each: "Per project", year: "In a year", month: "Monthly average", first: "When the client approves and pays 50%", second: "When they pay the other 50% on delivery", earnNote: `A simulation with the figures you type: every project is quoted on its own. Commission is ${commissions.closer}% of what is actually collected on each client's first project, before taxes. Larger projects are paid by milestones, and the commission follows them.`,
+    linkTitle: "Your personal link", linkText: "Whoever arrives through it is tied to your code. Choose the page it opens.", email: "Your email", name: "Your name", page: "Page", make: "Create my link", needed: "Please add your name and a valid email.",
+    pages: { home: "Home", first: "Free first version", diagnosis: "2-minute diagnosis", audit: "Website audit", book: "Book a call", work: "Our work" },
+    copy: "Copy", copied: "Copied", whatsapp: "WhatsApp", mail: "Email", qr: "Download QR", linkNote: "Your email doesn't travel in the link: it becomes a code. We tell the team whose code it is.", registered: "Your link works, but we couldn't tell the team. Mention your code when you apply.",
+    sayTitle: "A message ready to send", channel: "Channel", business: "Business name", industry: "Industry", any: "Any industry", sayHint: "Create your link in the previous tab and it is added to the message.", someone: "your business",
+    channels: { whatsapp: "WhatsApp", mail: "Email", talk: "In person" },
+    say: {
+      whatsapp: "Hi! I thought of {business}: I work with a team that builds websites, apps and custom systems and shows a first working version within 72 hours, before charging anything. If it doesn't convince you, you don't pay. Would you like to see it? {link}",
+      mail: "Subject: See your project working before you pay\n\nHello,\n\nI think this could help {business}. The Meowpany builds websites, apps and custom software. What's different is how they start: a 30-minute call to agree what it includes and, within 72 hours, a real first version to try. No deposit, no card.\n\nIf you go ahead, the price is fixed and in writing, with a 60-day warranty, and you own the code.\n\nYou can see it here: {link}\n\nBest regards",
+      talk: "1. Ask: \"Which task takes the most time at {business}, or where do you lose sales?\"\n2. Listen, and repeat the problem in their words.\n3. Tell: \"I know a team that shows you that working within 72 hours, before you pay.\"\n4. Add: no deposit, a fixed price, a 60-day warranty, and you own the code.\n5. Close: \"Shall I book 30 minutes this week?\"\n{link}",
+    },
+    hooks: { clinicas: "For example: online booking and reminders, so the front desk isn't always on the phone.", "tiendas-de-ropa": "For example: a store with sizes and stock up to date, instead of answering every question by hand.", "estudios-contables": "For example: each client's deadlines and documents in one place.", restaurantes: "For example: your own online orders, without relying only on third-party apps." },
+    fitTitle: "Five questions before you introduce them", questions: ["They have a concrete problem they solve by hand or don't solve", "You talk to the person who decides", "They'd like it solved within three months", "They already tried something: a spreadsheet, a platform or a quote", "They understand custom software is paid for"],
+    fits: { great: ["Introduce them now", "There's a need and you talk to who decides. Offer the 30-minute call."], maybe: ["Worth another chat", "Start with the 2-minute diagnosis: it helps name the problem."], later: ["Not yet", "Share a guide or the free website audit and come back later."] },
+    registerTitle: "Register a business under your name", registerText: "It puts on record that you introduced it, with date and time. We confirm by email if it wasn't registered before.",
+    fields: { partner: "Your name", partnerEmail: "Your email", company: "Business", contact: "Contact person", need: "What they need" }, consent: "The business knows I'm sharing their contact and agrees.", submit: "Register business", sending: "Sending...", done: "Registered. We'll confirm by email within one business day.", drafted: "Your email app opened with the details. Send it to complete the registration.", missing: "Add your name, a valid email and the business, and confirm they agree.", failed: "It couldn't be sent. Please try again.",
+    privacy: "We use this only to register the introduction. See the privacy policy.",
+    doubtsTitle: "The doubts you'll hear", doubts: [
+      ["\"It's expensive\"", "There's no price list: each project is quoted for what it needs, and they see the first version before deciding. If they don't continue, they pay nothing."],
+      ["\"I already have a website\"", "Try the free website audit: in under a minute it shows what's right, what's missing and what to fix first."],
+      ["\"I have no time\"", "The call takes 30 minutes. Then the team works, and within 72 hours there's something to try."],
+      ["\"What if I don't like it?\"", "They don't continue and don't pay. If they do, there's a demo every two weeks and a 60-day warranty from delivery."],
+      ["\"Am I tied to you?\"", "No. The client owns the code and credentials, with manuals, and support plans have no minimum term."],
+      ["\"What about my data?\"", "It is handled under Uruguay's Law 18,331 and, if needed, we sign a confidentiality agreement."],
+    ],
+    kitTitle: "Material to share", kit: [["stethoscope", "diagnosis", "Diagnosis", "Five questions and a recommendation."], ["gauge", "audit", "Website audit", "A report on their site in a minute."], ["calculator", "roi", "Return calculator", "What doing it by hand costs."], ["briefcase", "work", "Our work", "What we've already built."], ["zap", "firstVersion", "First version", "How the offer works."], ["presentation", "talks", "Talks", "Free for your community."]],
+    open: "Open", copyLink: "Copy with my code", perProject: "per project",
+  },
+}[lang];
+const url = (key: Parameters<typeof path>[0]) => new URL(path(key, lang), Astro.site).toString();
+const pages = { home: url("home"), first: url("firstVersion"), diagnosis: url("diagnosis"), audit: url("audit"), book: url("book"), work: url("work") };
+const tabs = Object.entries(copy.tabs);
+const icons: Record<string, string> = { earn: "coins", link: "qr-code", say: "message-circle", fit: "list-checks", register: "clipboard-check" };
+const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone: copy.someone, copied: copy.copied, copy: copy.copy, copyLink: copy.copyLink, needed: copy.needed, registered: copy.registered, sending: copy.sending, done: copy.done, drafted: copy.drafted, missing: copy.missing, failed: copy.failed, submit: copy.submit, hint: copy.sayHint };
+---
+<section class="section soft" id={lang === "es" ? "herramientas" : "tools"}>
+  <div class="wrap" data-partner data-lang={lang} data-rate={commissions.closer} data-inbox={services.web3formsKey} data-email={inbox("socios")} data-text={JSON.stringify(data)}>
+    <div class="section-head"><h2>{copy.title}</h2><p class="lead">{copy.lead}</p></div>
+    <div class="bench">
+      <div class="tabs" role="tablist" aria-label={copy.title}>
+        {tabs.map(([key, label], i) => <button type="button" role="tab" id={`pt-${key}`} aria-controls={`pp-${key}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}><Icon name={icons[key]} />{label}</button>)}
+      </div>
+
+      <div class="pane" role="tabpanel" id="pp-earn" aria-labelledby="pt-earn">
+        <h3>{copy.earnTitle}</h3>
+        <div class="cols">
+          <div class="inputs">
+            <label>{copy.amount}<input type="number" data-amount min="0" max="1000000" step="100" value="2000" inputmode="decimal" /><input type="range" data-amount-range min="300" max="15000" step="100" value="2000" aria-label={copy.amount} /></label>
+            <label>{copy.count}<input type="number" data-count min="0" max="500" value="6" inputmode="numeric" /><input type="range" data-count-range min="1" max="36" value="6" aria-label={copy.count} /></label>
+          </div>
+          <div class="money" aria-live="polite">
+            <div class="stack" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+            <p class="total"><span>{copy.each}</span><b data-each></b></p>
+            <ul><li><span>{copy.first}</span><b data-first></b></li><li><span>{copy.second}</span><b data-second></b></li></ul>
+            <p class="line"><span>{copy.year}</span><b data-year></b></p>
+            <p class="line"><span>{copy.month}</span><b data-month></b></p>
+          </div>
+        </div>
+        <p class="small">{copy.earnNote}</p>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pp-link" aria-labelledby="pt-link" hidden>
+        <h3>{copy.linkTitle}</h3>
+        <p>{copy.linkText}</p>
+        <form class="three" data-link-form novalidate>
+          <label>{copy.name}<input name="name" autocomplete="name" maxlength="200" /></label>
+          <label>{copy.email}<input name="email" type="email" autocomplete="email" maxlength="254" /></label>
+          <label>{copy.page}<select name="page">{Object.entries(copy.pages).map(([key, label]) => <option value={key}>{label}</option>)}</select></label>
+          <button type="submit" class="btn btn-primary">{copy.make}</button>
+        </form>
+        <p class="state" role="status" aria-live="polite" data-link-state></p>
+        <div class="made" data-made hidden>
+          <div class="qr" data-qr aria-hidden="true"></div>
+          <div>
+            <div class="out"><input readonly data-link aria-label={copy.linkTitle} /><button type="button" class="btn btn-ghost btn-sm" data-copy="link"><span>{copy.copy}</span></button></div>
+            <p class="row"><a class="btn btn-ghost btn-sm" data-wa target="_blank" rel="noopener"><Icon name="message-circle" />{copy.whatsapp}</a><a class="btn btn-ghost btn-sm" data-mail><Icon name="mail" />{copy.mail}</a><button type="button" class="btn btn-ghost btn-sm" data-qr-get><Icon name="download" />{copy.qr}</button></p>
+          </div>
+        </div>
+        <p class="small">{copy.linkNote}</p>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pp-say" aria-labelledby="pt-say" hidden>
+        <h3>{copy.sayTitle}</h3>
+        <div class="three">
+          <label>{copy.channel}<select data-channel>{Object.entries(copy.channels).map(([key, label]) => <option value={key}>{label}</option>)}</select></label>
+          <label>{copy.business}<input data-business maxlength="80" /></label>
+          <label>{copy.industry}<select data-industry><option value="">{copy.any}</option>{industries.map((item) => <option value={item.slug.es}>{item[lang].name}</option>)}</select></label>
+        </div>
+        <textarea data-message rows="9" aria-label={copy.sayTitle}></textarea>
+        <p class="row"><button type="button" class="btn btn-primary btn-sm" data-copy="message"><span>{copy.copy}</span></button><a class="btn btn-ghost btn-sm" data-say-wa target="_blank" rel="noopener"><Icon name="message-circle" />{copy.whatsapp}</a></p>
+        <p class="small" data-hint>{copy.sayHint}</p>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pp-fit" aria-labelledby="pt-fit" hidden>
+        <h3>{copy.fitTitle}</h3>
+        <div class="cols">
+          <ul class="checks">{copy.questions.map((text) => <li><label><input type="checkbox" data-question /><span>{text}</span></label></li>)}</ul>
+          <div class="verdict" data-verdict="later" aria-live="polite"><div class="meter" aria-hidden="true"><i></i></div><b data-fit-title>{copy.fits.later[0]}</b><p data-fit-text>{copy.fits.later[1]}</p></div>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="pp-register" aria-labelledby="pt-register" hidden>
+        <h3>{copy.registerTitle}</h3>
+        <p>{copy.registerText}</p>
+        <form data-register novalidate>
+          <div class="two">
+            <label>{copy.fields.partner}<input name="name" autocomplete="name" maxlength="200" /></label>
+            <label>{copy.fields.partnerEmail}<input name="email" type="email" autocomplete="email" maxlength="254" /></label>
+            <label>{copy.fields.company}<input name="company" maxlength="200" autocomplete="off" /></label>
+            <label>{copy.fields.contact}<input name="contact" maxlength="200" autocomplete="off" /></label>
+            <label class="all">{copy.fields.need}<textarea name="message" rows="3" maxlength="3000"></textarea></label>
+          </div>
+          <label class="agree"><input type="checkbox" name="agree" /><span>{copy.consent}</span></label>
+          <label hidden>Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <p class="small"><a href={path("privacy", lang)}>{copy.privacy}</a></p>
+          <button type="submit" class="btn btn-primary">{copy.submit}</button>
+        </form>
+        <p class="state" role="status" aria-live="polite" data-register-state></p>
+      </div>
+    </div>
+
+    <div class="kit-head"><h3>{copy.kitTitle}</h3></div>
+    <ul class="kit">
+      {copy.kit.map(([icon, key, name, text]) => (
+        <li><span class="badge-icon"><Icon name={icon} /></span><div><strong>{name}</strong><span>{text}</span></div><p><a href={path(key as "work", lang)}>{copy.open}</a><button type="button" data-share={url(key as "work")}>{copy.copyLink}</button></p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>{copy.doubtsTitle}</h2></div>
+    <div class="doubts faq">{copy.doubts.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+
+<script>
+  import { isBot, isEmail, leadSink } from "../lib/leads";
+  import { confetti, still } from "../lib/motion";
+  import { earnings, fit, message, partnerLink } from "../lib/partner";
+  import { recall, remember } from "../lib/memory";
+
+  const root = document.querySelector<HTMLElement>("[data-partner]");
+  if (root) {
+    const text = JSON.parse(root.dataset.text!);
+    const $ = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const lang = root.dataset.lang!;
+    const sink = () => leadSink({ web3formsKey: root.dataset.inbox ?? "", email: root.dataset.email ?? "" });
+    const money = new Intl.NumberFormat(lang === "es" ? "es-UY" : "en-US", { style: "currency", currency: "USD", currencyDisplay: "code", maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+    // Tabs
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const strip = $(".tabs");
+    const mark = (tab: HTMLElement) => {
+      for (const [name, value] of Object.entries({ x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth, h: tab.offsetHeight })) strip.style.setProperty(`--${name}`, `${value}px`);
+      strip.classList.add("marked");
+      strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: still() ? "auto" : "smooth" });
+    };
+    const current = () => tabs.find((tab) => tab.getAttribute("aria-selected") === "true")!;
+    new ResizeObserver(() => mark(current())).observe(strip);
+    const open = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        other.setAttribute("aria-selected", String(other === tab));
+        other.tabIndex = other === tab ? 0 : -1;
+        if (other === tab) mark(tab);
+        document.getElementById(other.getAttribute("aria-controls")!)!.hidden = other !== tab;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => open(tab));
+      tab.addEventListener("keydown", (event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        open(next);
+        next.focus();
+      });
+    });
+
+    // Earnings
+    const rate = Number(root.dataset.rate);
+    const pairs = ["amount", "count"].map((name) => [$<HTMLInputElement>(`[data-${name}]`), $<HTMLInputElement>(`[data-${name}-range]`)] as const);
+    // Figures roll to their new value instead of jumping to it.
+    const shown: Record<string, number> = {};
+    const turns: Record<string, number> = {};
+    const roll = (name: string, to: number) => {
+      const box = $(`[data-${name}]`), from = shown[name] ?? 0, start = performance.now();
+      const mine = (turns[name] = (turns[name] ?? 0) + 1);
+      const step = (now: number) => {
+        if (mine !== turns[name]) return;
+        const t = still() || document.hidden ? 1 : Math.min(1, (now - start) / 480);
+        shown[name] = t === 1 ? to : from + (to - from) * (1 - (1 - t) ** 3);
+        box.textContent = money.format(t === 1 ? to : Math.round(shown[name]));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      step(start);
+    };
+    const count = () => {
+      const e = earnings(pairs[0][0].valueAsNumber, pairs[1][0].valueAsNumber, rate);
+      for (const [name, value] of Object.entries({ each: e.each, first: e.onApproval, second: e.onDelivery, year: e.year, month: e.month })) roll(name, value);
+      $(".money").style.setProperty("--coins", String(Math.min(12, pairs[1][0].valueAsNumber || 0)));
+      $(".stack").querySelectorAll("i").forEach((coin, i) => coin.classList.toggle("in", i < Math.min(12, pairs[1][0].valueAsNumber || 0)));
+    };
+    for (const [box, range] of pairs) {
+      box.addEventListener("input", () => { range.value = box.value; count(); });
+      range.addEventListener("input", () => { box.value = range.value; count(); });
+    }
+    count();
+
+    const flash = (button: HTMLElement, label: string) => { const before = button.textContent; button.textContent = label; setTimeout(() => { button.textContent = before; }, 1600); };
+    const copyText = async (value: string, label: HTMLElement, field?: HTMLInputElement | HTMLTextAreaElement) => {
+      try { await navigator.clipboard.writeText(value); flash(label, text.copied); } catch { field?.select(); }
+    };
+
+    // Link and QR
+    let who = recall("partner") ?? "";
+    const linkForm = $<HTMLFormElement>("[data-link-form]");
+    const field = (form: HTMLFormElement, name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+    const linkTo = (page: string) => (who ? partnerLink(page, who) : "");
+    let told = "";
+    async function showLink() {
+      const link = linkTo(text.pages[field(linkForm, "page")]);
+      $<HTMLInputElement>("[data-link]").value = link;
+      $<HTMLAnchorElement>("[data-wa]").href = `https://wa.me/?text=${encodeURIComponent(link)}`;
+      $<HTMLAnchorElement>("[data-mail]").href = `mailto:?body=${encodeURIComponent(link)}`;
+      $("[data-made]").hidden = false;
+      const { default: qrcode } = await import("qrcode-generator");
+      const qr = qrcode(0, "M");
+      qr.addData(link);
+      qr.make();
+      // Drawn by hand so that it can appear module by module, from the middle out.
+      const n = qr.getModuleCount(), cells: string[] = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) cells.push(`<rect x="${c + 2}" y="${r + 2}" width="1.02" height="1.02" style="--d:${Math.round(Math.hypot(r - n / 2, c - n / 2) * 26)}ms"/>`);
+      $("[data-qr]").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 4} ${n + 4}" width="600" height="600" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/>${cells.join("")}</svg>`;
+    }
+    linkForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const state = $("[data-link-state]");
+      const email = field(linkForm, "email").toLowerCase();
+      if (!field(linkForm, "name") || !isEmail(email)) { state.textContent = text.needed; return; }
+      state.textContent = "";
+      who = email;
+      remember("partner", who);
+      showLink();
+      write();
+      if (told === who) return;
+      told = who;
+      // The team learns whose code this is; the link works either way.
+      sink().send({ kind: "referral", language: lang, name: field(linkForm, "name"), email: who, details: { Type: "Partner link", Link: linkTo(text.pages.home) } }).catch(() => { told = ""; state.textContent = text.registered; });
+    });
+    linkForm.querySelector("select")!.addEventListener("change", () => { if (who && !$("[data-made]").hidden) showLink(); });
+    $("[data-qr-get]").addEventListener("click", () => {
+      const svg = $("[data-qr]").innerHTML.replace(/ style="[^"]*"/g, "");
+      const href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      Object.assign(document.createElement("a"), { href, download: "meowpany-qr.svg" }).click();
+      setTimeout(() => URL.revokeObjectURL(href), 30_000);
+    });
+    if (who) { (linkForm.elements.namedItem("email") as HTMLInputElement).value = who; told = who; }
+
+    // Messages
+    const area = $<HTMLTextAreaElement>("[data-message]");
+    function write() {
+      const channel = $<HTMLSelectElement>("[data-channel]").value;
+      const hook = text.hooks[$<HTMLSelectElement>("[data-industry]").value];
+      const link = linkTo(text.pages.first) || text.pages.first;
+      let template = text.say[channel] as string;
+      if (hook) template = channel === "whatsapp" ? template.replace(" {link}", ` ${hook} {link}`) : template.replace("\n{link}", `\n\n${hook}\n{link}`).replace("\n\nSi después", `\n\n${hook}\n\nSi después`).replace("\n\nIf you go", `\n\n${hook}\n\nIf you go`);
+      area.value = message(template, $<HTMLInputElement>("[data-business]").value.trim() || text.someone, link);
+      $("[data-hint]").hidden = Boolean(who);
+      share();
+    }
+    const share = () => { $<HTMLAnchorElement>("[data-say-wa]").href = `https://wa.me/?text=${encodeURIComponent(area.value)}`; };
+    for (const selector of ["[data-channel]", "[data-business]", "[data-industry]"]) $(selector).addEventListener("input", write);
+    area.addEventListener("input", share);
+    write();
+    for (const button of root.querySelectorAll<HTMLElement>("[data-copy]")) button.addEventListener("click", () => {
+      const source = button.dataset.copy === "link" ? $<HTMLInputElement>("[data-link]") : area;
+      copyText(source.value, button.querySelector("span")!, source);
+    });
+    for (const button of root.querySelectorAll<HTMLElement>("[data-share]")) button.addEventListener("click", () => {
+      if (!who) { open(tabs[1]); tabs[1].scrollIntoView({ block: "center" }); (linkForm.elements.namedItem("name") as HTMLInputElement).focus({ preventScroll: true }); return; }
+      copyText(linkTo(button.dataset.share!), button);
+    });
+
+    // Fit
+    const questions = [...root.querySelectorAll<HTMLInputElement>("[data-question]")];
+    for (const box of questions) box.addEventListener("change", () => {
+      const before = $("[data-verdict]").dataset.verdict;
+      const result = fit(questions.map((q) => q.checked));
+      if (result === "great" && before !== "great") confetti(["#5cc28c", "#1f7a4d", "#f5dfe8", "#ffffff"], $("[data-verdict]"));
+      if (result !== before) { $("[data-verdict]").classList.remove("turn"); void $("[data-verdict]").offsetWidth; $("[data-verdict]").classList.add("turn"); }
+      $("[data-verdict]").dataset.verdict = result;
+      $("[data-verdict]").style.setProperty("--done", String(questions.filter((q) => q.checked).length / questions.length));
+      $("[data-fit-title]").textContent = text.fits[result][0];
+      $("[data-fit-text]").textContent = text.fits[result][1];
+    });
+
+    // Register
+    const register = $<HTMLFormElement>("[data-register]");
+    register.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const state = $("[data-register-state]");
+      const email = field(register, "email").toLowerCase();
+      if (!field(register, "name") || !isEmail(email) || !field(register, "company") || !(register.elements.namedItem("agree") as HTMLInputElement).checked) { state.textContent = text.missing; return; }
+      if (isBot(register)) return;
+      const button = register.querySelector("button")!;
+      button.disabled = true;
+      button.textContent = text.sending;
+      try {
+        const delivery = await sink().send({ kind: "partner", language: lang, name: field(register, "name"), email, company: field(register, "company"), message: field(register, "message"), details: { Type: "Business introduced", Contact: field(register, "contact"), "Business agrees": true } });
+        register.hidden = true;
+        if (delivery === "sent") confetti(["#ca678e", "#8f3a60", "#f5dfe8", "#e8a33d", "#5cc28c"], $(".bench"));
+        state.textContent = delivery === "sent" ? text.done : text.drafted;
+      } catch { state.textContent = text.failed; }
+      button.disabled = false;
+      button.textContent = text.submit;
+    });
+  }
+</script>
+
+<style>
+  .bench { display: grid; grid-template-columns: 250px minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .tabs { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-inline-end: 1px solid var(--line); background: var(--soft); }
+  .tabs button { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; padding: 0.5rem 0.9rem; border: 0; border-radius: 12px; background: none; color: var(--ink-2); font: 600 0.95rem/1.25 var(--font); text-align: start; cursor: pointer; }
+  .tabs button:hover { color: var(--ink); background: var(--bg); }
+  .tabs { position: relative; }
+  .tabs button { position: relative; z-index: 1; transition: color 220ms; }
+  .tabs button[aria-selected="true"], .tabs button[aria-selected="true"]:hover { color: var(--bg); background: none; }
+  .tabs:not(.marked) button[aria-selected="true"] { background: var(--ink); }
+  .tabs.marked::before { content: ""; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); border-radius: 12px; background: var(--ink); transform: translate(var(--x), var(--y)); transition: transform 380ms cubic-bezier(0.3, 1.2, 0.4, 1), width 300ms, height 300ms; }
+  .tabs :global(svg) { flex: none; width: 18px; height: 18px; }
+  .pane { padding: clamp(1.3rem, 3vw, 2.2rem); min-height: 470px; }
+  .pane:not([hidden]) { animation: pane-in 350ms var(--ease); }
+  @keyframes pane-in { from { opacity: 0; transform: translateY(8px); } }
+  h3 { margin: 0 0 1rem; font-size: 1.3rem; }
+  .pane > p { margin: 0 0 1.1rem; color: var(--ink-2); }
+  label { display: grid; gap: 0.35rem; align-content: start; }
+  .small { max-width: 40rem; margin: 1.1rem 0 0 !important; color: var(--muted); font-size: 0.88rem; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.75rem; align-items: start; }
+  .inputs { display: grid; gap: 1.4rem; }
+  input[type="range"] { width: 100%; min-height: 34px; padding: 0; accent-color: var(--brand); }
+  .money { padding: 1.4rem 1.5rem; border-radius: 18px; background: var(--surface-dark); color: #cfc8d2; }
+  .money p, .money li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin: 0; }
+  .money b { color: #fff; font-family: var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .money { position: relative; overflow: hidden; }
+  /* One coin per project of the year, piling up. */
+  .stack { position: absolute; right: 1.4rem; top: 1.2rem; width: 78px; height: 96px; }
+  .stack i { position: absolute; left: 0; bottom: calc(var(--i) * 6.5px); width: 78px; height: 22px; border-radius: 50%; background: radial-gradient(60% 60% at 45% 35%, #ffe2a8, #e8a33d 70%); box-shadow: 0 5px 0 #a3691b; opacity: 0; transform: translateY(-46px); transition: transform 380ms calc(var(--i) * 24ms) cubic-bezier(0.3, 1.35, 0.5, 1), opacity 160ms calc(var(--i) * 24ms); }
+  .stack i.in { opacity: 1; transform: none; }
+  .money .total { max-width: calc(100% - 100px); }
+  .money .total { flex-direction: column; gap: 0.1rem; }
+  .money .total b { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.05; }
+  .money ul { list-style: none; margin: 1rem 0; padding: 1rem 0; display: grid; gap: 0.6rem; border-block: 1px solid rgb(255 255 255 / 14%); font-size: 0.92rem; }
+  .money .line + .line { margin-top: 0.4rem; }
+  .money .line b { font-size: 1.15rem; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; align-items: end; max-width: none; }
+  .three .btn { grid-column: 1 / -1; justify-self: start; }
+  .state { margin: 0.9rem 0 0 !important; font-weight: 600; color: var(--ink) !important; }
+  .state:empty { display: none; }
+  .made { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 1.4rem; align-items: center; margin-top: 1.4rem; }
+  .made[hidden] { display: none; }
+  .qr { padding: 6px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+  .qr :global(rect[style]) { transform-box: fill-box; transform-origin: center; animation: qr-in 320ms var(--d, 0ms) var(--ease) backwards; }
+  @keyframes qr-in { from { opacity: 0; transform: scale(0); } }
+  .verdict.turn b, .verdict.turn p { animation: pane-in 420ms var(--ease); }
+  .kit li { transition: transform 300ms var(--ease), border-color 200ms, box-shadow 250ms; }
+  .kit li:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+  .kit .badge-icon { transition: transform 350ms var(--ease), background-color 200ms, color 200ms; }
+  .kit li:hover .badge-icon { transform: rotate(-8deg) scale(1.08); background: var(--ink); color: var(--bg); }
+  .checks label span { transition: color 200ms; }
+  .checks input:checked { animation: check-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes check-pop { 40% { transform: scale(1.35); } }
+  .qr :global(svg) { display: block; width: 100%; height: auto; }
+  .out { display: flex; gap: 0.5rem; }
+  .out input { flex: 1; min-width: 0; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0 !important; }
+  .row :global(svg) { width: 16px; height: 16px; }
+  .pane textarea { width: 100%; }
+  [data-message] { margin-top: 1rem; line-height: 1.55; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; }
+  .checks label, .agree { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0.75rem; align-items: center; min-height: 48px; padding: 0.4rem 0; cursor: pointer; font-weight: 500; }
+  .checks li + li { border-top: 1px solid var(--line); }
+  .checks input, .agree input { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
+  .verdict { padding: 1.5rem; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); }
+  .verdict b { display: block; font: 800 1.5rem/1.15 var(--font-display); margin-bottom: 0.4rem; }
+  .verdict p { margin: 0; color: var(--ink-2); }
+  .meter { height: 8px; margin-bottom: 1.2rem; border-radius: 8px; background: var(--line); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--brand); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform 400ms var(--ease), background-color 300ms; }
+  [data-verdict="great"] .meter i { background: var(--ok); }
+  [data-verdict="great"] b { color: var(--ok); }
+  form[data-register] { max-width: none; display: grid; gap: 0.5rem; }
+  form[hidden] { display: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .all { grid-column: 1 / -1; }
+  form[data-register] .btn { justify-self: start; }
+  form[data-register] .small { margin-top: 0 !important; }
+  .kit-head { margin: clamp(2rem, 4vw, 3rem) 0 1rem; }
+  .kit-head h3 { margin: 0; }
+  .kit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+  .kit li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0.3rem 0.9rem; align-items: center; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+  .kit div { display: grid; line-height: 1.35; }
+  .kit div span { color: var(--ink-2); font-size: 0.92rem; }
+  .badge-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--primary); }
+  .badge-icon :global(svg) { width: 21px; height: 21px; }
+  .kit p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; }
+  .kit a, .kit button { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: 600 0.92rem/1.2 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) :is(.pane, .verdict b, .verdict p, .checks input) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .qr :global(rect) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .stack i, :global(:root:not([data-motion="on"])) .tabs::before, :global(:root:not([data-motion="on"])) .meter i { transition: none; }
+    :global(:root:not([data-motion="on"])) :is(.kit li:hover, .kit li:hover .badge-icon) { transform: none; }
+  }
+  @media (max-width: 960px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+    .tabs button { flex: none; }
+    .pane { min-height: 0; }
+    .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .cols, .three, .two, .kit, .made { grid-template-columns: minmax(0, 1fr); }
+    .made { justify-items: center; }
+    .made > div:last-child { width: 100%; }
+    .qr { width: 190px; }
+    .three .btn, form[data-register] .btn { width: 100%; justify-self: stretch; }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+// For visitors whose device asks for less motion: they see the page still, and may start its
+// animations here. Everyone else never sees this button.
+import Icon from "./Icon.astro";
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang; light?: boolean }
+const { lang, light = false } = Astro.props;
+const copy = { es: ["Activar animaciones", "Pausar animaciones"], en: ["Play animations", "Pause animations"] }[lang];
+---
+<button type="button" class:list={["motion-toggle", { light }]} data-motion-button data-on={copy[0]} data-off={copy[1]} hidden><Icon name="sparkles" /><span>{copy[0]}</span></button>
+<script>
+  import { recall, remember } from "../lib/memory";
+
+  const button = document.querySelector<HTMLButtonElement>("[data-motion-button]");
+  if (button && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const root = document.documentElement;
+    const apply = (on: boolean) => {
+      if (on) root.dataset.motion = "on"; else delete root.dataset.motion;
+      button.querySelector("span")!.textContent = on ? button.dataset.off! : button.dataset.on!;
+      dispatchEvent(new CustomEvent("motionchange"));
+    };
+    button.hidden = false;
+    apply(recall("motion") === "on");
+    button.addEventListener("click", () => { const on = root.dataset.motion !== "on"; remember("motion", on ? "on" : "off"); apply(on); });
+  }
+</script>
+<style>
+  .motion-toggle { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; margin-top: 1.1rem; padding: 0 1rem; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink-2); font: 600 0.88rem/1 var(--font); cursor: pointer; }
+  .motion-toggle[hidden] { display: none; }
+  .motion-toggle:hover { color: var(--ink); border-color: var(--ink-2); }
+  .motion-toggle.light { border-color: rgb(255 255 255 / 45%); color: #fff; }
+  .motion-toggle :global(svg) { width: 17px; height: 17px; }
+</style>

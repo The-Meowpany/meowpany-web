@@ -313,7 +313,7 @@ const copy = {
     .org .text:last-child { margin-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    :global(:root:not([data-motion="on"])) :is(.opening, .opening *, .opening *::before, .opening *::after, .opening :global(svg), .mission::after) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .opening, :global(:root:not([data-motion="on"])) .opening *, :global(:root:not([data-motion="on"])) .opening *::before, :global(:root:not([data-motion="on"])) .opening *::after, :global(:root:not([data-motion="on"])) .opening :global(svg), :global(:root:not([data-motion="on"])) .mission::after { animation: none !important; }
     :global(:root:not([data-motion="on"])) .dust { display: none; }
     :global(:root:not([data-motion="on"])) .facts li { cursor: default; }
     :global(:root[data-motion="on"]) :is(.poster .lead, .poster h2) { animation-name: ab-name; }
