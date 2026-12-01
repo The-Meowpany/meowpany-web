@@ -131,7 +131,7 @@ const included: Record<"security" | "backup" | "log" | "report" | "review", Key[
   .plan { text-align: center; padding-top: 1.3rem; }
   .plan strong { display: block; font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); }
   .plan .badge { margin-bottom: 0.45rem; }
-  .for { display: block; margin-top: 0.3rem; font-size: 0.84rem; font-weight: 400; color: var(--muted); line-height: 1.35; }
+  .for { display: block; margin-top: 0.3rem; font-size: 0.84rem; font-weight: 400; color: var(--ink-2); line-height: 1.35; }
   tbody th { text-align: left; font-weight: 500; font-size: 0.95rem; color: var(--ink-2); }
   .value { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); }
   .value.none { font-family: var(--font); font-weight: 500; font-size: 0.9rem; color: var(--muted); }
@@ -160,11 +160,11 @@ const included: Record<"security" | "backup" | "log" | "report" | "review", Key[
   }
   @media (max-width: 640px) {
     .compare th, .compare td { padding: 0.75rem 0.35rem; }
-    .compare .feature { width: 28%; font-size: 0.66rem; padding-left: 0.75rem; }
+    .compare .feature { width: 28%; font-size: 0.75rem; padding-left: 0.75rem; }
     .compare .plan { padding-inline: 0.15rem; }
     .for { display: none; }
     .plan strong { font-size: 0.8rem; }
-    .plan .badge { font-size: 0.56rem; padding: 0.1rem 0.35rem; }
+    .plan .badge { font-size: 0.75rem; padding: 0.1rem 0.4rem; letter-spacing: -0.01em; white-space: nowrap; }
     tbody th { font-size: 0.82rem; padding-left: 0.75rem; }
     .value { font-size: 0.86rem; }
     .value.none { font-size: 0.76rem; }

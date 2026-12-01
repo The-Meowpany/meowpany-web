@@ -67,7 +67,7 @@ const last = data.columns.length - 1;
   }
   /* Dark ink on the brand fill: the column reads as the answer and keeps AA contrast in both themes. */
   .versus thead .us {
-    background: var(--brand); color: var(--surface-dark); font-weight: 700;
+    background: #8f3a60; color: #fff; font-weight: 700;
     letter-spacing: 0.06em;
   }
   .versus td.us .tick {
@@ -89,7 +89,7 @@ const last = data.columns.length - 1;
       border-top: 1px solid var(--line);
     }
     .mobile-label {
-      color: var(--muted); font-size: 0.68rem; font-weight: 650;
+      color: var(--muted); font-size: 0.76rem; font-weight: 650;
       text-transform: uppercase; letter-spacing: 0.07em;
     }
     .mobile-value { color: var(--ink-2); font-size: 0.92rem; line-height: 1.45; }
@@ -98,7 +98,7 @@ const last = data.columns.length - 1;
       border-top-color: transparent; border-radius: 8px;
       background: color-mix(in srgb, var(--brand) 10%, var(--bg));
     }
-    .mobile-row.us .mobile-label { color: var(--primary); }
+    .mobile-row.us .mobile-label { color: var(--brand-ink); }
     .mobile-row.us .mobile-value { color: var(--ink); font-weight: 600; }
     .mobile-row .tick {
       display: inline-grid; place-items: center; width: 16px; height: 16px;

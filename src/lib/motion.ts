@@ -1,5 +1,6 @@
 // Movement that CSS cannot do alone. Nothing moves for people who asked their device for less motion.
-export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// A page may let them start its own animations (data-motion on the root).
+export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.motion !== "on";
 
 /** Leans an element towards the pointer, with a light that follows it (--gx and --gy place the light). */
 export function tilt(element: HTMLElement, degrees = 7) {

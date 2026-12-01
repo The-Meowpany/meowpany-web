@@ -8,7 +8,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 ---
 <ol class="scenes">
   {values.map(([, name, text], index) => (
-    <li class="reveal">
+    <li class="reveal" data-value>
       <div class="art" aria-hidden="true">
         {index === 0 && <><svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><g class="waves">{range(10).map((i) => <path d={`M-20 ${i * 22} C 120 ${i * 22 - 40}, 220 ${i * 22 + 50}, 340 ${i * 22} S 470 ${i * 22 - 20}, 520 ${i * 22 + 16}`} />)}</g></svg><span class="peeking"><Cat /></span></>}
         {index === 1 && <svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><rect x="90" y="24" width="300" height="210" rx="16" fill="#fff" fill-opacity=".1" /><g class="code">{range(6).map((i) => <rect x={118 + (i % 3) * 18} y={50 + i * 24} width={[150, 196, 120, 170, 210, 90][i]} height="9" rx="4.5" style={`--i:${i}`} />)}</g><g class="stamp"><circle cx="372" cy="104" r="50" fill="#5cc28c" /><path d="m348 104 17 18 32-36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></g></svg>}
@@ -28,6 +28,16 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   li:nth-child(3) { background: #f5dfe8; color: #43202f; }
   li:nth-child(4) { background: #3a4354; }
   li:nth-child(5) { background: #0f6f5c; }
+  li { position: relative; }
+  li.visible { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 260ms var(--ease), opacity 600ms var(--ease), box-shadow 300ms var(--ease); }
+  li:hover { box-shadow: 0 30px 50px -28px rgb(40 8 26 / 65%); }
+  li::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(20rem circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 20%), transparent); transition: opacity 300ms; }
+  li:hover::after { opacity: 1; }
+  @supports (animation-timeline: view()) {
+    .art, .words { animation: vs-up linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+    .words { animation-range: entry 20% cover 30%; }
+    @keyframes vs-up { from { opacity: 0; transform: translateY(54px) scale(0.94); } }
+  }
   .art { position: relative; height: 200px; overflow: hidden; }
   .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: scale 500ms var(--ease); }
   li:hover .art > svg { scale: 1.05; }
@@ -42,6 +52,10 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   .days rect { fill: #f5dfe8; animation: vs-day 7.5s linear infinite; animation-delay: calc(var(--i) * 0.3s); }
   .cap { transform-box: fill-box; transform-origin: center; animation: vs-cap 3.2s ease-in-out infinite alternate; }
   .pulse circle { fill: none; stroke: #fff; stroke-width: 1.5; animation: vs-pulse 3.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.3s); }
+  .peeking { animation: vs-peek 7s ease-in-out infinite; }
+  .lock { animation: vs-lock 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 100% 100%; }
+  @keyframes vs-peek { 0%, 100% { transform: translateY(34%); } 22%, 78% { transform: none; } 50% { transform: translateY(-4%); } }
+  @keyframes vs-lock { 0%, 30%, 100% { transform: none; } 10% { transform: translateY(-7px) rotate(9deg); } }
   @keyframes vs-wave { to { transform: translateY(14px); } }
   @keyframes vs-type { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
   @keyframes vs-stamp { 0%, 45% { transform: scale(2); opacity: 0; } 60%, 100% { transform: none; opacity: 1; } }
@@ -49,7 +63,13 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   @keyframes vs-cap { from { transform: translateY(6px) rotate(-3deg); } to { transform: translateY(-5px) rotate(4deg); } }
   @keyframes vs-pulse { 0%, 100% { stroke-opacity: 0.1; } 50% { stroke-opacity: 0.55; } }
   @media (max-width: 860px) { .scenes { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(-n + 2) { grid-column: auto; } .art { height: 170px; } }
-  @media (prefers-reduced-motion: reduce) { .art :global(*) { animation: none !important; } li:hover .art > svg { scale: none; } li:hover .peeking { translate: -50% 0; } .days rect:nth-child(-n + 9) { fill: #ca678e; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) :is(.art, .words) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .art :global(*) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) li:hover .art > svg { scale: none; }
+    :global(:root:not([data-motion="on"])) li:hover .peeking { translate: -50% 0; }
+    :global(:root:not([data-motion="on"])) .days rect:nth-child(-n + 9) { fill: #ca678e; }
+  }
   :global([data-theme="dark"]) li { background: #6d2c49; }
   :global([data-theme="dark"]) li:nth-child(2) { background: #2b282d; }
   :global([data-theme="dark"]) li:nth-child(3) { background: #47203a; color: #fff; }

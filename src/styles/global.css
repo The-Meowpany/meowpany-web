@@ -25,6 +25,7 @@
   --glow: rgb(202 103 142 / 13%);
   --selection: var(--pink-100);
   --brand-soft: var(--pink-50);
+  --brand-ink: var(--pink-700); /* text on --brand-soft */
   --brand-line: var(--pink-200);
   --charcoal: var(--char-800);
   --ink: var(--char-900);
@@ -62,6 +63,7 @@
   --glow: rgb(40 44 49 / 14%);
   --selection: rgb(255 255 255 / 22%);
   --brand-soft: rgb(255 255 255 / 14%);
+  --brand-ink: #ffffff;
   --brand-line: rgb(255 255 255 / 32%);
   --ink: #f7f6f7;
   --ink-2: #d7d4db;
@@ -110,7 +112,7 @@ strong { font-weight: 650; }
 
 .wrap { width: min(100% - 40px, var(--max)); margin-inline: auto; }
 .narrow { max-width: 760px; }
-.section { padding: clamp(3.25rem, 7vw, 5.5rem) 0; }
+.section { padding: clamp(3rem, 6vw, 4.75rem) 0; }
 .section.soft { background: var(--soft); border-block: 1px solid var(--line); }
 .section.tight { padding: clamp(2.5rem, 5vw, 4rem) 0; }
 /* Page and section titles share one pattern: centred, with the short pink rule underneath that
@@ -208,7 +210,7 @@ strong { font-weight: 650; }
 .dash-list li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1.5px; background: var(--line-strong); }
 
 .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: var(--soft); color: var(--ink-2); border: 1px solid var(--line); }
-.badge.brand { background: var(--brand-soft); color: var(--primary); border-color: var(--brand-line); }
+.badge.brand { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand-line); }
 
 /* Numbered steps share one frame. The lines between cells are the frame's background showing through
    a 1px gap, so they are continuous and never doubled, whatever the number of columns. */
@@ -301,7 +303,7 @@ table.compare tbody tr:last-child > * { border-bottom: 0; }
   .cards .compare td { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
   .cards .compare td::before {
     content: attr(data-label); display: block; margin-bottom: 0.1rem;
-    color: var(--muted); font-size: 0.68rem; font-weight: 650;
+    color: var(--muted); font-size: 0.76rem; font-weight: 650;
     text-transform: uppercase; letter-spacing: 0.07em;
   }
 }
@@ -310,7 +312,7 @@ table.compare tbody tr:last-child > * { border-bottom: 0; }
 .sources a { color: var(--muted); }
 
 /* Forms shared by the tools and the quote. */
-label { font-weight: 550; }
+label { font-weight: 550; font-size: 0.95rem; }
 input, select, textarea {
   font: inherit; font-weight: 400; padding: 0.7rem 0.85rem; min-height: 46px; border-radius: 10px;
   border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); width: 100%; max-width: 100%;
@@ -460,3 +462,15 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 .wa-float, .nudge { transition: opacity 260ms var(--ease), visibility 260ms, transform 200ms var(--ease), bottom 320ms var(--ease) !important; }
 .quiet .wa-float, .quiet .nudge { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 @media (max-width: 720px) { .has-nudge .wa-float { opacity: 0 !important; visibility: hidden; } .has-sticky .nudge { opacity: 0; visibility: hidden; } }
+
+/* Centred paragraphs never leave one word alone on the last line. */
+.section-head .lead, .page-head .lead, .note, .center p, .actions .terms { text-wrap: balance; }
+.note { max-width: 46rem; margin-inline: auto; }
+
+/* Lone text links are easy to hit: their touch area is taller than their text. */
+.crumbs a, .back a, .others a, p.links a, .bar .rss, .bottom .more, .seal .more, .card .go, .card .how, .actions .terms { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 34px; }
+.site-header .home { min-height: 44px; }
+@media (max-width: 760px) { .crumbs a, .back a, .others a, p.links a, .bar .rss, .bottom .more, .seal .more, .card .go, .card .how, .actions .terms { min-height: 42px; } }
+/* Lines of text stay short enough to follow. */
+.faq details p { max-width: 70ch; }
+.wrap > p.limits, .disclaimer p.small, .cap + p.muted { max-width: 46rem; }

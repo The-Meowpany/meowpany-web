@@ -21,6 +21,21 @@ const { lang } = Astro.props;
   li:nth-child(4) .icon { border-radius: 50%; rotate: 6deg; background: #3a4354; }
   li:hover .icon { rotate: 0deg; scale: 1.07; }
   .icon :global(svg) { width: 46px; height: 46px; }
+  .icon { position: relative; }
+  .icon::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--brand); animation: au-ring 3.6s ease-out infinite; }
+  li:nth-child(2) .icon::after { animation-delay: 0.9s; } li:nth-child(3) .icon::after { animation-delay: 1.8s; } li:nth-child(4) .icon::after { animation-delay: 2.7s; }
+  .icon :global(svg) { animation: au-swing 3.6s ease-in-out infinite alternate; }
+  @keyframes au-ring { 0% { opacity: 0; scale: 1; } 12% { opacity: 0.8; } 60%, 100% { opacity: 0; scale: 1.32; } }
+  @keyframes au-swing { from { transform: rotate(-7deg); } to { transform: rotate(8deg) scale(1.06); } }
+  @supports (animation-timeline: view()) {
+    .icon { animation: au-stamp linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+    @keyframes au-stamp { from { opacity: 0; transform: scale(2) rotate(22deg); } 80% { opacity: 1; transform: scale(0.94) rotate(-3deg); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) :is(.icon, .icon::after) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .icon :global(svg) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) .icon::after { opacity: 0; }
+  }
   h3 { margin-bottom: 0.3rem; }
   p { margin: 0; font-size: 0.95rem; }
 </style>

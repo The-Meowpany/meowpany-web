@@ -27,11 +27,11 @@
 .demo-chip:hover:not(:disabled) { border-color: var(--brand-line); }
 .demo-chip.on, .demo-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .demo-chip:disabled { opacity: 0.4; cursor: not-allowed; text-decoration: line-through; }
-.demo-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--soft); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
+.demo-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--soft); color: var(--ink-2); border: 1px solid var(--line); white-space: nowrap; }
 .demo-badge.ok { background: rgb(31 157 85 / 12%); color: #1a7f46; border-color: rgb(31 157 85 / 30%); }
 .demo-badge.warn { background: rgb(214 140 30 / 14%); color: #9a5b00; border-color: rgb(214 140 30 / 35%); }
 .demo-badge.bad { background: rgb(193 70 62 / 12%); color: #a33a33; border-color: rgb(193 70 62 / 30%); }
-.demo-badge.brand { background: var(--brand-soft); color: var(--primary); border-color: var(--brand-line); }
+.demo-badge.brand { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand-line); }
 :root[data-theme="dark"] .demo-badge.ok { color: #6fd39b; }
 :root[data-theme="dark"] .demo-badge.warn { color: #f0b860; }
 :root[data-theme="dark"] .demo-badge.bad { color: #f08a80; }
@@ -47,7 +47,7 @@
 
 /* Tables */
 .demo-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.demo-table th { text-align: left; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.demo-table th { text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
 .demo-table td { padding: 0.6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .demo-table tr.new td { animation: demo-row 1.6s var(--ease); }
 @keyframes demo-row { 0%, 40% { background: var(--brand-soft); } }

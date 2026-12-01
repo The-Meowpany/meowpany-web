@@ -25,7 +25,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   .tile:hover { transform: translateY(-4px); box-shadow: 0 24px 44px -24px rgb(30 15 30 / 65%); }
   .tile > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .mail { grid-column: 1 / -1; min-height: 250px; background: #8f3a60; }
-  .call { background: #4a2140; } .wa { background: #17814a; } .in { background: #0a5bab; }
+  .call { background: #4a2140; } .wa { background: #146f40; } .in { background: #0a5bab; }
   .soft :global(*) { fill: none; stroke: rgb(255 255 255 / 15%); stroke-width: 1.2; }
   .faint :global(*) { stroke: rgb(255 255 255 / 9%); }
   .peek { position: absolute; right: 5%; bottom: 0; width: min(36%, 330px); transform: translateY(16%); }
@@ -33,7 +33,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   .mail .text { right: 42%; }
   .text strong { color: #fff; font: 800 clamp(1.5rem, 2.6vw, 2.1rem)/1.05 var(--font-display); }
   .value { font-size: clamp(1rem, 1.8vw, 1.25rem); font-weight: 650; overflow-wrap: anywhere; }
-  .text small { font-size: 0.95rem; color: rgb(255 255 255 / 88%); }
+  .text small { font-size: 0.95rem; color: #fff; }
   .typing circle { animation: ct-dot 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.18s); }
   @keyframes ct-dot { 30% { opacity: 0.25; } }
   @media (max-width: 720px) { .tile { grid-column: 1 / -1; min-height: 190px; } .mail { min-height: 300px; } .mail .text { right: 1.4rem; bottom: auto; top: 1.4rem; } .peek { width: 56%; } }

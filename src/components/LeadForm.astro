@@ -118,7 +118,8 @@ const lastWide = (company ? 1 : 0) + (phone ? 1 : 0) === 1;
   .lead { display: grid; gap: 1rem; }
   .fields { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields .wide { grid-column: 1 / -1; }
-  label { display: grid; gap: 0.35rem; font-weight: 550; }
+  label { display: grid; gap: 0.35rem; font-weight: 550; font-size: 0.95rem; }
+  label :is(input, select, textarea) { font-size: 1rem; }
   input, select, textarea {
     font: inherit; font-weight: 400; padding: 0.75rem 0.85rem; min-height: 48px; border-radius: 10px;
     border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%;

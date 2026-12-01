@@ -61,7 +61,8 @@ const cat = !sober && route !== "home";
   .seal-row { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .slot { display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.9rem 0 0; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); }
   .slot :global(svg) { width: 16px; height: 16px; color: var(--primary); }
-  .cta { padding: clamp(2.75rem, 6vw, 4.5rem) 0; }
+  .cta { padding: clamp(2.5rem, 5vw, 4rem) 0; }
+  :global(.section:not(.soft)) + .cta:not(.cat), :global(.page-body) + .cta:not(.cat) { padding-top: 0; }
   .panel {
     padding: clamp(1.35rem, 4vw, 2.75rem);
     border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -71,7 +72,7 @@ const cat = !sober && route !== "home";
   .copy { max-width: 42rem; }
   .kicker {
     margin: 0 0 0.55rem; color: var(--primary);
-    font-size: 0.72rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.1em;
+    font-size: 0.78rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em;
   }
   h2 { margin: 0 0 0.45rem; color: var(--ink); font-size: clamp(1.55rem, 2.6vw, 2.1rem); }
   .lede { margin: 0; color: var(--muted); }
@@ -79,7 +80,7 @@ const cat = !sober && route !== "home";
   .link {
     display: inline-flex; align-items: center; gap: 0.3rem;
     color: var(--ink); font-size: 0.94rem; font-weight: 600; text-decoration: none;
-    padding-bottom: 2px; border-bottom: 1px solid var(--line-strong);
+    min-height: 36px; border-bottom: 1px solid var(--line-strong);
   }
   .link:hover { color: var(--primary); border-color: var(--brand); }
   .link :global(svg) { width: 16px; height: 16px; }
@@ -90,7 +91,7 @@ const cat = !sober && route !== "home";
     color: var(--muted); font-size: 0.86rem;
   }
   .offer-label {
-    color: var(--ink-2); font-size: 0.7rem; font-weight: 650;
+    color: var(--ink-2); font-size: 0.76rem; font-weight: 650;
     text-transform: uppercase; letter-spacing: 0.09em;
   }
   .offer p { margin: 0; flex: 1; min-width: 15rem; }
@@ -102,7 +103,8 @@ const cat = !sober && route !== "home";
   .offer a :global(svg) { width: 14px; height: 14px; }
 
   .cta .wrap { position: relative; }
-  .cta.cat { padding-top: clamp(7rem, 12vw, 9.5rem); }
+  .cta.cat { padding-top: clamp(6.5rem, 10.5vw, 8.5rem); }
+  :global(.section:not(.soft)) + .cta.cat { padding-top: clamp(4.5rem, 8vw, 6.5rem); }
   .peek { position: absolute; right: clamp(1.5rem, 7%, 6rem); bottom: 100%; width: clamp(120px, 14vw, 178px); height: clamp(68px, 8.2vw, 104px); overflow: hidden; pointer-events: none; }
   .playful .panel { border-color: transparent; border-radius: 28px; color: #fff; background: repeating-radial-gradient(circle at 92% -10%, transparent 0 25px, rgb(255 255 255 / 9%) 25px 26.2px), #8f3a60; }
   .playful h2, .playful .slot, .playful .link, .playful .offer a { color: #fff; }

@@ -26,6 +26,20 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   li:nth-child(n + 4) { border-top: 1px dashed var(--line-strong); }
   svg { width: min(100%, 190px); height: auto; overflow: visible; transition: rotate 400ms var(--ease), scale 400ms var(--ease); }
   li:hover svg { rotate: -3deg; scale: 1.06; }
+  li { position: relative; }
+  li::before { content: ""; position: absolute; inset: 0.6rem; border-radius: 22px; background: var(--bg); opacity: 0; scale: 0.92; transition: opacity 300ms, scale 400ms var(--ease); z-index: -1; }
+  li { isolation: isolate; }
+  li:hover::before { opacity: 1; scale: 1; }
+  @supports (animation-timeline: view()) {
+    svg { animation: ms-in linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+    li > span { animation: ms-text linear both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+    @keyframes ms-in { from { opacity: 0; transform: translateY(40px) scale(0.5) rotate(-16deg); } 75% { transform: scale(1.08) rotate(3deg); } }
+    @keyframes ms-text { from { opacity: 0; transform: translateY(26px); } }
+  }
+  .ask { transform-box: fill-box; transform-origin: 0 100%; animation: ms-ask 5s var(--ease) infinite; }
+  .answer { transform-box: fill-box; transform-origin: 100% 100%; animation: ms-answer 5s var(--ease) infinite; }
+  @keyframes ms-ask { 0% { transform: scale(0); } 10%, 100% { transform: none; } }
+  @keyframes ms-answer { 0%, 22% { transform: scale(0); } 34%, 100% { transform: none; } }
   .bars rect { fill: #ca678e; transform-box: fill-box; transform-origin: bottom; animation: ms-bar 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.4s); }
   .bars rect:nth-child(even) { fill: #8f3a60; }
   .tick { fill: none; stroke: #0f6f5c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ms-draw 4s var(--ease) infinite; animation-delay: calc(var(--i) * 0.5s); }
@@ -40,6 +54,10 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
   @keyframes ms-letter { from { transform: translateY(26px); } }
   @keyframes ms-dot { 40% { transform: translateY(-5px); } }
   @media (max-width: 860px) { .machines { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(n) { grid-template-columns: 92px 1fr; justify-items: start; align-items: center; text-align: left; padding: 1.1rem 0; border: 0; border-top: 1px dashed var(--line-strong); } li:first-child { border-top: 0; } }
-  @media (prefers-reduced-motion: reduce) { svg :global(*) { animation: none !important; } li:hover svg { rotate: none; scale: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion="on"])) :is(svg, li > span) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) svg :global(*) { animation: none !important; }
+    :global(:root:not([data-motion="on"])) li:hover svg { rotate: none; scale: none; }
+  }
   :global([data-theme="dark"]) .ask ~ .answer rect { fill: #4d4851; }
 </style>

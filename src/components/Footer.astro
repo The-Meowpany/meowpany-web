@@ -133,7 +133,7 @@ const guide = withBase("/guia/");
   .brand .meta { margin: 0.9rem 0 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
   .email {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    margin-top: 1.35rem; padding-bottom: 2px;
+    margin-top: 1rem; min-height: 36px;
     color: #f3f0f2; font-size: 0.9rem; font-weight: 600; text-decoration: none;
     border-bottom: 1px solid #3a353c;
   }
@@ -141,12 +141,12 @@ const guide = withBase("/guia/");
   .email:hover { border-color: var(--brand); }
 
   h2 {
-    margin: 0.15rem 0 1rem; color: #8f8892;
-    font-size: 0.7rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.1em;
+    margin: 0.15rem 0 0.8rem; color: #a49da7;
+    font-size: 0.78rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em;
   }
   ul { display: grid; gap: 0.1rem; list-style: none; margin: 0; padding: 0; }
   ul a {
-    display: inline-block; padding: 0.3rem 0;
+    display: inline-flex; align-items: center; min-height: 34px; padding: 0.2rem 0;
     color: #cfc8d2; font-size: 0.91rem; line-height: 1.4; text-decoration: none;
   }
   ul a:hover { color: #ffffff; }
@@ -161,7 +161,7 @@ const guide = withBase("/guia/");
   }
   .legal p { margin: 0; }
   .legal nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-  .legal a { color: #b8b0ba; text-decoration: none; }
+  .legal a { display: inline-flex; align-items: center; min-height: 34px; color: #b8b0ba; text-decoration: none; }
   .legal a:hover { color: #ffffff; }
 
   @media (max-width: 1000px) {
