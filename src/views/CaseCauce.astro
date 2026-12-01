@@ -259,7 +259,7 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
   .limits :global(svg) { flex: none; width: 20px; height: 20px; margin-top: 0.2rem; color: var(--primary); }
   .talks { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem 1.5rem; align-items: center; padding: clamp(1.5rem, 4vw, 2.5rem); }
   .talks h2 { margin: 0 0 0.4rem; }
-  .talks p { margin: 0; }
+  .talks p { margin: 0; max-width: 44rem; }
   .talks .row { grid-column: 2; }
   @media (max-width: 860px) {
     .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }

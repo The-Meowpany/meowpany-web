@@ -473,4 +473,5 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 @media (max-width: 760px) { .crumbs a, .back a, .others a, p.links a, .bar .rss, .bottom .more, .seal .more, .card .go, .card .how, .actions .terms { min-height: 42px; } }
 /* Lines of text stay short enough to follow. */
 .faq details p { max-width: 70ch; }
-.wrap > p.limits, .disclaimer p.small, .cap + p.muted { max-width: 46rem; }
+.wrap > p.limits { max-width: 44rem; }
+main .wrap > p.note { max-width: 38rem; }

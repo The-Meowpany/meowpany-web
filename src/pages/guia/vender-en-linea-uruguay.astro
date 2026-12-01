@@ -185,11 +185,12 @@ const sources = [
   .note :global(svg) { width: 20px; height: 20px; color: var(--primary); margin-top: 0.2rem; }
   .note p { margin: 0; }
   .checklist { list-style: none; padding: 0 !important; }
-  .checklist label { display: grid; grid-template-columns: 22px 1fr; gap: 0.75rem; align-items: start; cursor: pointer; }
+  .checklist label { display: grid; grid-template-columns: 22px 1fr; gap: 0.75rem; align-items: start; cursor: pointer; min-height: 40px; align-content: center; }
   .checklist input { width: 20px; height: 20px; margin-top: 0.2rem; accent-color: var(--primary); }
   .checklist input:checked + span { text-decoration: line-through; color: var(--muted); }
   .disclaimer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
   .disclaimer h2 { margin-top: 0; font-size: 1.2rem; }
+  .disclaimer p { max-width: 38rem; }
   .sources { font-size: 0.95rem; }
   .small { font-size: 0.9rem; }
   .cta { margin-top: 3rem; background: var(--soft); border-color: var(--brand-line); }
