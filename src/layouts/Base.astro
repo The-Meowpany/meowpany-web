@@ -120,7 +120,7 @@ const contentPolicy = [
 ].join("; ");
 ---
 <!doctype html>
-<html lang={lang === "es" ? "es-UY" : "en"} data-lead-log={integrations.leadLog || undefined} data-newsletter={integrations.newsletter || undefined} data-backend={integrations.backend || undefined}>
+<html lang={lang === "es" ? "es-UY" : "en"} data-lead-log={integrations.leadLog || undefined} data-newsletter={integrations.newsletter || undefined} data-backend={integrations.backend || undefined} data-agenda={(!plain && integrations.workshopsApi) || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -194,6 +194,17 @@ const contentPolicy = [
       </>
     )}
     <script>
+      // What floats steps aside while something with its own action is at the bottom of the screen: the
+      // closing panel, the footer, or a tile under the corner.
+      const zones = document.querySelectorAll("section.cta, .site-footer, [data-quiet]");
+      if (zones.length && "IntersectionObserver" in window) {
+        const shown = new Set<Element>();
+        const watch = new IntersectionObserver((entries) => {
+          for (const entry of entries) entry.isIntersecting ? shown.add(entry.target) : shown.delete(entry.target);
+          document.documentElement.classList.toggle("quiet", shown.size > 0);
+        }, { rootMargin: "-70% 0px 0px 0px" });
+        zones.forEach((zone) => watch.observe(zone));
+      }
       // Reveal sections once as they scroll into view. Without JavaScript everything stays visible.
       const items = document.querySelectorAll<HTMLElement>(".reveal");
       // Siblings appear one after another rather than all at once.

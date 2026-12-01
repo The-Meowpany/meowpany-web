@@ -34,6 +34,8 @@ export const routes = {
   offers: { es: "/beneficios/", en: "/en/offers/" },
   partners: { es: "/socios/", en: "/en/partners/" },
   diagnosis: { es: "/diagnostico/", en: "/en/diagnosis/" },
+  faq: { es: "/preguntas/", en: "/en/faq/" },
+  track: { es: "/seguimiento/", en: "/en/track/" },
   security: { es: "/seguridad/", en: "/en/security/" },
   industries: { es: "/rubros/", en: "/en/industries/" },
   talks: { es: "/charlas/", en: "/en/talks/" },
@@ -48,7 +50,7 @@ export const ui = {
   es: {
     tagline: "Ingeniería de software a medida",
     skip: "Saltar al contenido",
-    nav: { services: "Servicios", work: "Casos", pricing: "Presupuestos", process: "Cómo trabajamos", resources: "Recursos", hire: "Equipo para el exterior", about: "Nosotros", contact: "Contacto", audit: "Auditoría gratis", estimate: "Estimar mi proyecto", roi: "Calcular el retorno", book: "Agendar llamada", firstVersion: "Primera versión gratis", news: "Novedades", offers: "Beneficios", partners: "Programa de socios", diagnosis: "Diagnóstico gratis", guide: "Guía para vender en línea", industries: "Soluciones por rubro", talks: "Charlas y talleres" },
+    nav: { faq: "Preguntas frecuentes", services: "Servicios", work: "Casos", pricing: "Presupuestos", process: "Cómo trabajamos", resources: "Recursos", hire: "Equipo para el exterior", about: "Nosotros", contact: "Contacto", audit: "Auditoría gratis", estimate: "Estimar mi proyecto", roi: "Calcular el retorno", book: "Agendar llamada", firstVersion: "Primera versión gratis", news: "Novedades", offers: "Beneficios", partners: "Programa de socios", diagnosis: "Diagnóstico gratis", guide: "Guía para vender en línea", industries: "Soluciones por rubro", talks: "Charlas y talleres" },
     quote: "Cotizar",
     ctaKicker: "Siguiente paso",
     ctaNext: "Próximo horario libre en la agenda: {when}",
@@ -85,7 +87,7 @@ export const ui = {
   en: {
     tagline: "Custom software engineering",
     skip: "Skip to content",
-    nav: { services: "Services", work: "Work", pricing: "Pricing", process: "How we work", resources: "Resources", hire: "Hire developers", about: "About", contact: "Contact", audit: "Free audit", estimate: "Estimate my project", roi: "Calculate the return", book: "Book a call", firstVersion: "Free first version", news: "News", offers: "Offers", partners: "Partner program", diagnosis: "Free diagnosis", guide: "Guide to selling online in Uruguay (Spanish)", industries: "Solutions by industry", talks: "Talks and workshops" },
+    nav: { faq: "Questions", services: "Services", work: "Work", pricing: "Pricing", process: "How we work", resources: "Resources", hire: "Hire developers", about: "About", contact: "Contact", audit: "Free audit", estimate: "Estimate my project", roi: "Calculate the return", book: "Book a call", firstVersion: "Free first version", news: "News", offers: "Offers", partners: "Partner program", diagnosis: "Free diagnosis", guide: "Guide to selling online in Uruguay (Spanish)", industries: "Solutions by industry", talks: "Talks and workshops" },
     quote: "Get a quote",
     ctaKicker: "Next step",
     ctaNext: "Next opening in the agenda: {when}",

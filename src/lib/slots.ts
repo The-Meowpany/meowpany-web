@@ -1,3 +1,5 @@
+import { holidays } from "./holidays.ts";
+
 // Call slots computed in the browser from the team's weekly availability. Times are defined in the
 // team's time zone and shown in the visitor's; the instants themselves are plain UTC Dates.
 
@@ -14,7 +16,7 @@ export type Availability = {
   horizonDays: number;
   /** Minimum notice before a call, in hours. */
   noticeHours: number;
-  /** Dates without calls (holidays), "YYYY-MM-DD" in timeZone. */
+  /** Extra dates without calls, "YYYY-MM-DD" in timeZone. Public holidays are known (src/lib/holidays.ts). */
   closed?: string[];
 };
 
@@ -55,10 +57,10 @@ const minutesOf = (hhmm: string) => {
 export function slots(availability: Availability, now: Date): Date[] {
   const { timeZone, slotMinutes } = availability;
   const earliest = now.getTime() + availability.noticeHours * 3600000;
-  const closed = new Set(availability.closed ?? []);
   const result: Date[] = [];
   const today = zonedDate(now, timeZone).date;
   const [y, m, d] = today.split("-").map(Number);
+  const closed = new Set([...(availability.closed ?? []), ...holidays(y), ...holidays(y + 1)]);
   for (let offset = 0; offset <= availability.horizonDays; offset++) {
     // Noon avoids landing on the wrong day around offset changes.
     const noon = zonedTime(y, m, d + offset, 12, 0, timeZone);

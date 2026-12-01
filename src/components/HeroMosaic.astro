@@ -24,11 +24,11 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
     <strong>{copy.call}</strong>
     <small data-cta-slot data-next="{when}" data-locale={lang === "es" ? "es-UY" : "en-US"} data-availability={JSON.stringify(availability)}><span>{copy.callNote}</span></small>
   </a>
-  <a class="tile first" href={path("firstVersion", lang)}>
+  <a class="tile first" data-quiet href={path("firstVersion", lang)}>
     <svg viewBox="0 0 220 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true"><g class="window"><rect x="84" y="18" width="122" height="82" rx="11" fill="#fff" stroke="#e3a9c1" stroke-width="1.5" /><path d="M84 37h122" stroke="#e3a9c1" stroke-width="1.5" /><g fill="#ca678e"><circle cx="96" cy="27.5" r="3" /><circle cx="107" cy="27.5" r="3" /><circle cx="118" cy="27.5" r="3" /><rect x="97" y="50" width="54" height="9" rx="4.5" /><rect x="97" y="79" width="34" height="12" rx="6" /></g><rect x="97" y="65" width="42" height="5" rx="2.5" fill="#f0c6d7" /><g class="bars" fill="#ca678e">{[18, 30, 24, 40].map((h, i) => <rect x={160 + i * 10} y={91 - h} width="7" height={h} rx="2" style={`--i:${i}`} />)}</g></g></svg>
     <strong>{copy.first}</strong><small>{copy.firstNote}</small>
   </a>
-  <a class="tile work" href={path("work", lang)}>
+  <a class="tile work" data-quiet href={path("work", lang)}>
     <svg viewBox="0 0 520 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <clipPath id="hm-a"><path d="M0 0h196l-46 120H0z" /></clipPath><clipPath id="hm-b"><path d="M196 0h170l-46 120H150z" /></clipPath><clipPath id="hm-c"><path d="M366 0h154v120H320z" /></clipPath>
       <path d="M0 0h196l-46 120H0z" fill="#3a4354" /><path d="M196 0h170l-46 120H150z" fill="#0f6f5c" /><path d="M366 0h154v120H320z" fill="#a8391f" />

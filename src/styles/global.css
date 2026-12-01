@@ -455,3 +455,8 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 .editorial h3 { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.65rem); }
 .editorial p { margin: 0; color: var(--ink-2); }
 @media (max-width: 700px) { .editorial li { grid-template-columns: 2.75rem minmax(0, 1fr); } .editorial p { grid-column: 2; } }
+
+/* One thing floats at a time, and nothing floats over a page's own actions. */
+.wa-float, .nudge { transition: opacity 260ms var(--ease), visibility 260ms, transform 200ms var(--ease), bottom 320ms var(--ease) !important; }
+.quiet .wa-float, .quiet .nudge { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+@media (max-width: 720px) { .has-nudge .wa-float { opacity: 0 !important; visibility: hidden; } .has-sticky .nudge { opacity: 0; visibility: hidden; } }

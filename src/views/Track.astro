@@ -1,0 +1,193 @@
+---
+// A client's private page: where their project stands, what the team says, the link to try it and, once
+// it is delivered, one question. The key comes after the "#" in the link we email them.
+import Base from "../layouts/Base.astro";
+import Cat from "../components/Cat.astro";
+import Icon from "../components/Icon.astro";
+import { path, type Lang } from "../i18n";
+import { services, whatsappLink } from "../site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: {
+    title: "Su proyecto", hello: "Hola, {name}", loading: "Buscando su proyecto…", free: "Sin costo hasta acá", progress: "Paso {n} de {total}", updated: "Actualizado el {date}",
+    steps: [["Pedido recibido", "Lo leemos y le respondemos en menos de un día hábil."], ["Llamada", "Treinta minutos para entender qué quiere resolver."], ["Alcance por escrito", "Lo que va a incluir su primera versión, para que lo revise."], ["Primera versión", "La prueba en su celular o computadora, con su equipo."], ["Usted decide", "Si le convence, seguimos. Si no, termina ahí y no paga nada."], ["En desarrollo", "Con una demostración cada dos semanas."], ["Entregado", "El código, los accesos y los manuales son suyos."]],
+    note: "Mensaje del equipo", preview: "Probar mi proyecto", help: "¿Dudas? Escríbanos por WhatsApp", wa: "Hola, consulto por mi proyecto en seguimiento.", book: "Elegir horario para la llamada",
+    noneTitle: "No encontramos ese proyecto", none: "El enlace puede estar incompleto. Ábralo desde el correo que le enviamos o escríbanos.", downTitle: "No pudimos cargar su proyecto", down: "Puede ser un problema de conexión. Pruebe de nuevo en unos minutos.", retry: "Probar de nuevo",
+    ask: "¿Cómo le fue con nosotros?", rates: ["Mal", "Regular", "Bien", "Muy bien", "Excelente"], why: "¿Qué cambió en su trabajo? (opcional)", publish: "Autorizo a publicar mi opinión con mi nombre. Puedo retirarla cuando quiera.", send: "Enviar mi opinión", sending: "Enviando…", thanks: "¡Gracias! Su opinión ya llegó al equipo.", pick: "Elija una carita primero.", failed: "No se pudo enviar. Pruebe de nuevo.",
+    privacy: "Este enlace es privado: quien lo tenga puede ver el avance. No lo comparta.",
+  },
+  en: {
+    title: "Your project", hello: "Hi, {name}", loading: "Looking for your project…", free: "Free so far", progress: "Step {n} of {total}", updated: "Updated on {date}",
+    steps: [["Request received", "We read it and reply within one business day."], ["Call", "Thirty minutes to understand what you want to solve."], ["Scope in writing", "What your first version will include, for you to review."], ["First version", "Try it on your phone or computer, with your team."], ["You decide", "If it convinces you, we carry on. If not, it ends there and you pay nothing."], ["In development", "With a demo every two weeks."], ["Delivered", "The code, the credentials and the manuals are yours."]],
+    note: "A message from the team", preview: "Try my project", help: "Questions? Message us on WhatsApp", wa: "Hi, I'm asking about my project on the tracking page.", book: "Pick a time for the call",
+    noneTitle: "We can't find that project", none: "The link may be incomplete. Open it from the email we sent you, or write to us.", downTitle: "We couldn't load your project", down: "It may be a connection problem. Please try again in a few minutes.", retry: "Try again",
+    ask: "How was it working with us?", rates: ["Bad", "So-so", "Good", "Very good", "Excellent"], why: "What changed in your work? (optional)", publish: "I allow you to publish my opinion with my name. I can withdraw it at any time.", send: "Send my opinion", sending: "Sending…", thanks: "Thank you! The team has your opinion.", pick: "Pick a face first.", failed: "It couldn't be sent. Please try again.",
+    privacy: "This link is private: whoever has it can see the progress. Please don't share it.",
+  },
+}[lang];
+const mouths = ["M-14 8q14-13 28 0", "M-13 5q13-6 26 0", "M-13 3q13 3 26 0", "M-14 1q14 13 28 0", "M-15 0q15 21 30 0z"];
+---
+<Base lang={lang} title={copy.title} description={copy.privacy} noindex plain>
+  <section class="track" data-track data-text={JSON.stringify(copy)} data-locale={lang === "es" ? "es-UY" : "en-US"} data-backend={services.backend}>
+    <div class="wrap">
+      <div class="state" data-state><span class="face"><Cat /></span><h1 data-title>{copy.title}</h1><p data-text-line>{copy.loading}</p><button type="button" class="btn btn-primary" data-retry hidden>{copy.retry}</button></div>
+
+      <div class="found" data-found hidden>
+        <header class="top">
+          <div><p class="step" data-progress></p><h1 data-hello></h1><p class="updated" data-updated></p></div>
+          <span class="peek" aria-hidden="true"><Cat /></span>
+        </header>
+        <div class="board">
+          <div class="bar" aria-hidden="true"><i data-bar></i></div>
+          <ol class="milestones">
+            {copy.steps.map(([name, text]) => <li><span class="dot"><Icon name="check" /></span><div><strong>{name}</strong><span>{text}</span></div></li>)}
+          </ol>
+          <div class="side">
+            <div class="message" data-note hidden><strong>{copy.note}</strong><p></p></div>
+            <a class="btn btn-primary" data-preview target="_blank" rel="noopener noreferrer" hidden>{copy.preview}<Icon name="arrow-up-right" /></a>
+            <a class="btn btn-ghost" data-book href={path("book", lang)} hidden>{copy.book}<Icon name="arrow-right" /></a>
+            <a class="help" href={whatsappLink(copy.wa)} target="_blank" rel="noopener"><Icon name="message-circle" />{copy.help}</a>
+          </div>
+        </div>
+
+        <form class="review" data-review hidden novalidate>
+          <h2>{copy.ask}</h2>
+          <fieldset class="faces"><legend class="hidden-label">{copy.ask}</legend>
+            {copy.rates.map((rate, i) => <label><input type="radio" name="rating" value={i + 1} /><svg viewBox="-40 -40 80 80" aria-hidden="true"><circle r="36" /><circle class="i" cx="-12" cy="-8" r="4.5" /><circle class="i" cx="12" cy="-8" r="4.5" /><path d={mouths[i]} class:list={{ open: i === 4 }} /></svg><span>{rate}</span></label>)}
+          </fieldset>
+          <label class="why">{copy.why}<textarea name="text" rows="4" maxlength="1500"></textarea></label>
+          <label class="allow"><input type="checkbox" name="publish" /><span>{copy.publish}</span></label>
+          <button class="btn btn-primary" type="submit">{copy.send}</button>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="private">{copy.privacy}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { DELIVERED, keyOf, readProject, sendReview } from "../lib/project";
+
+  const root = document.querySelector<HTMLElement>("[data-track]")!;
+  const text = JSON.parse(root.dataset.text!);
+  const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const state = $("[data-state]"), found = $("[data-found]"), retry = $<HTMLButtonElement>("[data-retry]");
+  const backend = root.dataset.backend!;
+
+  const say = (title: string, line: string, again = false) => {
+    state.hidden = false;
+    found.hidden = true;
+    $("[data-title]").textContent = title;
+    $("[data-text-line]").textContent = line;
+    retry.hidden = !again;
+  };
+
+  async function load() {
+    const key = keyOf(location.hash);
+    if (!key || !backend) return say(text.noneTitle, text.none);
+    say(text.title, text.loading);
+    let project;
+    try { project = await readProject(backend, key); } catch { return say(text.downTitle, text.down, true); }
+    if (!project) return say(text.noneTitle, text.none);
+    state.hidden = true;
+    found.hidden = false;
+    $("[data-hello]").textContent = project.name ? text.hello.replace("{name}", project.name) : text.title;
+    $("[data-progress]").textContent = `${text.progress.replace("{n}", String(project.step + 1)).replace("{total}", String(text.steps.length))}${project.step <= 4 ? ` · ${text.free}` : ""}`;
+    $("[data-updated]").textContent = project.updated ? text.updated.replace("{date}", new Intl.DateTimeFormat(root.dataset.locale, { dateStyle: "long" }).format(project.updated)) : "";
+    root.querySelectorAll(".milestones li").forEach((item, i) => {
+      item.className = i < project.step || project.step === DELIVERED ? "done" : i === project.step ? "now" : "next";
+      if (i === project.step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
+    });
+    $("[data-bar]").style.setProperty("--done", `${(project.step / DELIVERED) * 100}%`);
+    $("[data-note]").hidden = !project.note;
+    $("[data-note] p").textContent = project.note;
+    const preview = $<HTMLAnchorElement>("[data-preview]");
+    preview.hidden = !project.preview;
+    if (project.preview) preview.href = project.preview;
+    $("[data-book]").hidden = project.step > 1;
+    $("[data-review]").hidden = project.step !== DELIVERED || project.reviewed;
+  }
+  retry.addEventListener("click", load);
+  addEventListener("hashchange", load);
+  load();
+
+  const form = $<HTMLFormElement>("[data-review]");
+  const status = form.querySelector<HTMLElement>(".status")!;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    if (!data.get("rating")) { status.textContent = text.pick; return; }
+    const button = form.querySelector("button")!;
+    button.disabled = true;
+    status.textContent = text.sending;
+    const ok = await sendReview(backend, { token: keyOf(location.hash), rating: Number(data.get("rating")), text: String(data.get("text") ?? ""), publish: data.get("publish") === "on" }).catch(() => false);
+    button.disabled = false;
+    if (ok) form.querySelectorAll("fieldset, label, button").forEach((el) => el.setAttribute("hidden", ""));
+    status.textContent = ok ? text.thanks : text.failed;
+  });
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .track { padding: clamp(2rem, 5vw, 4rem) 0; min-height: 62vh; }
+  .state { display: grid; justify-items: center; gap: 0.75rem; text-align: center; padding: 2rem 0; }
+  .state .face { width: min(52vw, 210px); margin-bottom: 1rem; }
+  .state h1, .state p { margin: 0; }
+  .state p { max-width: 46ch; color: var(--muted); }
+  .top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; min-height: 190px; padding: clamp(1.5rem, 4vw, 2.75rem); overflow: hidden; border-radius: 28px 28px 0 0; color: #fff; background: repeating-radial-gradient(circle at 92% -10%, transparent 0 25px, rgb(255 255 255 / 9%) 25px 26.2px), #8f3a60; }
+  .top h1 { margin: 0.2rem 0 0; color: #fff; font-size: clamp(2.2rem, 6vw, 3.6rem); }
+  .step { margin: 0; color: #ffd0e1; font-weight: 700; }
+  .updated { margin: 0.4rem 0 0; color: rgb(255 255 255 / 85%); }
+  .top .peek { position: absolute; right: 5%; bottom: 0; width: min(34%, 240px); transform: translateY(24%); }
+  .board { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.75rem, 5vw, 4rem); padding: clamp(1.5rem, 4vw, 2.75rem); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 28px 28px; background: var(--bg); box-shadow: var(--shadow); }
+  .bar { grid-column: 1 / -1; height: 10px; border-radius: 10px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; width: max(4%, var(--done, 0%)); height: 100%; border-radius: 10px; background: #ca678e; transition: width 900ms var(--ease); }
+  .milestones { list-style: none; margin: 0; padding: 0; }
+  .milestones li { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 1rem; padding-bottom: 1.35rem; }
+  .milestones li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+  .milestones li.done:not(:last-child)::before { background: #ca678e; }
+  .dot { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--line-strong); border-radius: 50%; color: transparent; }
+  .dot :global(svg) { width: 16px; height: 16px; }
+  .done .dot { border-color: #ca678e; background: #ca678e; color: #fff; }
+  .now .dot { border-color: #ca678e; box-shadow: 0 0 0 5px rgb(202 103 142 / 20%); }
+  .now .dot::after { content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #ca678e; animation: track-beat 1.8s ease-in-out infinite; }
+  @keyframes track-beat { 50% { opacity: 0.35; } }
+  .milestones div { display: grid; gap: 0.1rem; }
+  .milestones strong { color: var(--ink); font: 700 1.12rem/1.35 var(--font-display); }
+  .milestones div span { color: var(--muted); }
+  .next strong { color: var(--muted); }
+  .next div span { display: none; }
+  .side { display: grid; gap: 1rem; align-content: start; justify-items: start; }
+  .message { position: relative; width: 100%; padding: 1.2rem 1.35rem; border-radius: 20px 20px 20px 5px; background: var(--brand-soft); }
+  .message strong { color: var(--primary); font-size: 0.9rem; }
+  .message p { margin: 0.3rem 0 0; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+  .help { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+  .help :global(svg) { width: 19px; height: 19px; }
+  .review { display: grid; gap: 1.1rem; max-width: 720px; margin: 2.5rem auto 0; text-align: center; justify-items: center; }
+  .review h2 { margin: 0; }
+  .faces { display: flex; gap: clamp(0.4rem, 2vw, 1.25rem); margin: 0; padding: 0; border: 0; }
+  .faces label { display: grid; justify-items: center; gap: 0.4rem; cursor: pointer; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+  .faces input, .hidden-label { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; }
+  .faces svg { width: clamp(50px, 12vw, 78px); transition: transform 200ms var(--ease); }
+  .faces circle { fill: var(--soft); stroke: var(--line-strong); stroke-width: 2; }
+  .faces .i { fill: var(--muted); stroke: none; }
+  .faces path { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .faces path.open { fill: var(--muted); }
+  .faces label:hover svg { transform: translateY(-3px); }
+  .faces label:has(:checked) { color: var(--ink); }
+  .faces label:has(:checked) circle:first-child { fill: #ca678e; stroke: #ca678e; }
+  .faces label:has(:checked) .i { fill: #fff; }
+  .faces label:has(:checked) path { stroke: #fff; }
+  .faces label:has(:checked) path.open { fill: #fff; }
+  .faces label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 6px; border-radius: 12px; }
+  .why { display: grid; gap: 0.4rem; width: 100%; text-align: left; font-weight: 600; }
+  textarea { width: 100%; padding: 0.8rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; }
+  .allow { display: flex; gap: 0.6rem; align-items: flex-start; text-align: left; color: var(--ink-2); }
+  .allow input { flex: none; width: 20px; height: 20px; margin-top: 0.15rem; accent-color: var(--primary); }
+  .status { margin: 0; font-weight: 600; }
+  .private { margin: 2rem 0 0; text-align: center; color: var(--muted); font-size: 0.92rem; }
+  @media (max-width: 760px) { .board { grid-template-columns: minmax(0, 1fr); } .top { min-height: 240px; align-items: flex-start; } .top .peek { width: 46%; } }
+</style>

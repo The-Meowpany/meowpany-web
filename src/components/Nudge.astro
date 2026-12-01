@@ -77,9 +77,10 @@ const links = {
       card.querySelector("[data-cta]")!.textContent = text[`${kind}Cta`];
       card.querySelector<HTMLAnchorElement>("[data-go]")!.href = links[kind];
       card.hidden = false;
+      document.documentElement.classList.add("has-nudge");
       try { sessionStorage.setItem("mp:nudged", "1"); } catch { /* fine without */ }
     };
-    card.querySelector("[data-close]")?.addEventListener("click", () => { mark(); card.hidden = true; });
+    card.querySelector("[data-close]")?.addEventListener("click", () => { mark(); card.hidden = true; document.documentElement.classList.remove("has-nudge"); });
     card.querySelector("[data-go]")?.addEventListener("click", mark);
 
     if (kind === "resume" || kind === "draft") {

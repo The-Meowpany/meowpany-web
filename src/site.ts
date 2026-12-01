@@ -53,7 +53,7 @@ export const availability = {
   slotMinutes: 30,
   horizonDays: 21,
   noticeHours: 24,
-  closed: ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01", "2027-01-06"],
+  closed: [] as string[], // vacations and other days off; public holidays are already known
 };
 
 // One Gmail inbox, one alias per channel. Gmail delivers user+anything@gmail.com to user@gmail.com

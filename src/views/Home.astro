@@ -24,7 +24,7 @@ const copy = {
   es: {
     description: "Sitios web, tiendas en línea y software a medida para pymes. Vea una primera versión funcionando en 72 horas, antes de pagar. Precio cerrado, demostraciones cada 2 semanas y garantía de 60 días.",
     title: ["Desarrollamos su", "sitio, app o sistema", "a medida."],
-    lead: "En 72 horas tiene una primera versión funcional de su idea. La prueba con su equipo y recién ahí decide si seguimos. Sin anticipo y sin tarjeta.",
+    lead: "Nos cuenta cómo trabaja su empresa y construimos la herramienta que le falta. Habla siempre con quien la programa, sin intermediarios ni tecnicismos.",
     secondary: "Diagnóstico de 2 minutos",
     trust: ["Precio cerrado antes de avanzar", "Demostración cada 2 semanas", "Garantía de 60 días", "El código es suyo"],
     servicesTitle: "Todo lo que una pyme necesita para vender y trabajar mejor en línea", servicesLead: "Plazos escritos y lo que incluye cada servicio, sin letra chica. Cada proyecto se cotiza según lo que necesita.",
@@ -32,7 +32,7 @@ const copy = {
     compareTitle: "Qué recibe con nosotros y qué con las alternativas", compareLead: "La misma pregunta que se haría usted antes de contratar, respondida con hechos.",
     methodology: "Ver la metodología completa",
     newsTitle: "Lo último", newsAll: "Ver todas las novedades",
-    faqTitle: "Preguntas frecuentes",
+    faqTitle: "Preguntas frecuentes", faqAll: "Ver todas las preguntas",
     byIndustry: "O vea soluciones para su rubro:",
     matchTitle: "¿No sabe cuál elegir?", matchLead: "Marque lo que necesita y le mostramos por dónde empezar.",
     ctaTitle: "Cuéntenos su idea", ctaText: `Treinta minutos alcanzan para saber qué incluiría su primera versión. Cada mes, el proyecto elegido como caso del mes tiene un descuento sobre su cotización.`,
@@ -40,7 +40,7 @@ const copy = {
   en: {
     description: "Websites, online stores and custom software. See a first working version within 72 hours, before you pay. Fixed price, a demo every 2 weeks and a 60-day warranty.",
     title: ["We build your", "website, app or custom system", "tailored to you."],
-    lead: "Within 72 hours you get a first working version of your idea. Try it with your team, and only then decide whether we go ahead. No deposit, no card.",
+    lead: "Tell us how your business works and we build the tool it is missing. You always talk to the person writing it: no middlemen, no jargon.",
     secondary: "2-minute diagnosis",
     trust: ["Fixed price before you commit", "A demo every 2 weeks", "60-day warranty", "You own the code"],
     servicesTitle: "What a business needs to sell and work better online", servicesLead: "Written timelines and exactly what each service includes. Every project is quoted for what it needs.",
@@ -48,7 +48,7 @@ const copy = {
     compareTitle: "What you get with us, and with the alternatives", compareLead: "The question you would ask before hiring, answered with facts.",
     methodology: "See the full methodology",
     newsTitle: "Latest", newsAll: "See all news",
-    faqTitle: "Frequently asked questions",
+    faqTitle: "Frequently asked questions", faqAll: "See every question",
     byIndustry: "Or see solutions for your industry:",
     matchTitle: "Not sure which one?", matchLead: "Tick what you need and we'll show you where to start.",
     ctaTitle: "Tell us your idea", ctaText: "Thirty minutes is enough to know what your first version would include.",
@@ -123,7 +123,8 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
   <section class:list={["section", { soft: lang === "es" }]}>
     <div class="wrap">
       <div class="section-head"><h2 class="reveal">{copy.faqTitle}</h2></div>
-      <Faq lang={lang} items={questions} />
+      <Faq lang={lang} items={questions.slice(0, 6)} />
+      <p class="more-link"><a class="btn btn-ghost" href={path("faq", lang)}>{copy.faqAll}<Icon name="arrow-right" /></a></p>
     </div>
   </section>
 

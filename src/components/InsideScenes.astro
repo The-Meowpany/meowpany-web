@@ -1,0 +1,44 @@
+---
+// How we work inside: each item with its own little machine, always running.
+interface Props { items: string[][] }
+const { items } = Astro.props;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+<ul class="machines">
+  {items.map(([, text], index) => (
+    <li class="reveal">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        {index === 0 && <><path d="M18 94h124" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round" /><g class="bars">{range(6).map((i) => <rect x={24 + i * 20} y={[62, 46, 54, 34, 42, 20][i]} width="13" height={[32, 48, 40, 60, 52, 74][i]} rx="4" style={`--i:${i}`} />)}</g></>}
+        {index === 1 && <><rect x="34" y="10" width="92" height="92" rx="12" fill="#f5dfe8" /><g class="ticks">{range(3).map((i) => <><path d={`M66 ${34 + i * 24}h44`} stroke="#ca678e" stroke-width="6" stroke-linecap="round" /><path class="tick" pathLength="1" d={`m45 ${34 + i * 24} 4 5 8-10`} style={`--i:${i}`} /></>)}</g></>}
+        {index === 2 && <><g stroke="var(--line-strong)" stroke-width="3"><path d="M22 56 62 24 102 24 138 56" fill="none" /></g><path class="critical" pathLength="1" d="M22 56 62 88 102 88 138 56" /><g fill="#ca678e">{[[22, 56], [62, 88], [102, 88], [138, 56]].map(([x, y]) => <circle cx={x} cy={y} r="10" />)}</g><g fill="var(--bg)" stroke="var(--line-strong)" stroke-width="3"><circle cx="62" cy="24" r="8" /><circle cx="102" cy="24" r="8" /></g></>}
+        {index === 3 && <><path d="M66 10v30L36 88a10 10 0 0 0 9 14h70a10 10 0 0 0 9-14L94 40V10z" fill="#f5dfe8" /><path d="M50 66h60l14 22a10 10 0 0 1-9 14H45a10 10 0 0 1-9-14z" fill="#ca678e" /><path d="M58 10h44" stroke="#8f3a60" stroke-width="6" stroke-linecap="round" /><g class="bubbles" fill="#fff">{range(4).map((i) => <circle cx={62 + i * 13} cy="92" r={3 + (i % 2) * 2} style={`--i:${i}`} />)}</g></>}
+        {index === 4 && <><g class="letter"><rect x="44" y="12" width="72" height="62" rx="6" fill="#fff" stroke="#e3a9c1" /><path d="M56 28h48M56 40h48M56 52h28" stroke="#ca678e" stroke-width="5" stroke-linecap="round" /></g><path d="M26 46 80 80l54-34v46a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10z" fill="#8f3a60" /><path d="m30 100 40-30M130 100 90 70" stroke="#aa5580" stroke-width="3" /></>}
+        {index === 5 && <><rect class="ask" x="18" y="12" width="84" height="38" rx="16" fill="#ca678e" /><g class="answer"><rect x="54" y="58" width="90" height="40" rx="16" fill="#43404a" /><g class="typing" fill="#fff">{range(3).map((i) => <circle cx={82 + i * 17} cy="78" r="5" style={`--i:${i}`} />)}</g></g><path d="M34 31h52" stroke="#fff" stroke-width="5" stroke-linecap="round" /></>}
+      </svg>
+      <span>{text}</span>
+    </li>
+  ))}
+</ul>
+<style>
+  .machines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  li { display: grid; justify-items: center; gap: 1.1rem; padding: 2rem 1.75rem; text-align: center; color: var(--ink-2); border-inline-start: 1px dashed var(--line-strong); }
+  li:nth-child(3n + 1) { border-inline-start: 0; }
+  li:nth-child(n + 4) { border-top: 1px dashed var(--line-strong); }
+  svg { width: min(100%, 190px); height: auto; overflow: visible; transition: rotate 400ms var(--ease), scale 400ms var(--ease); }
+  li:hover svg { rotate: -3deg; scale: 1.06; }
+  .bars rect { fill: #ca678e; transform-box: fill-box; transform-origin: bottom; animation: ms-bar 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.4s); }
+  .bars rect:nth-child(even) { fill: #8f3a60; }
+  .tick { fill: none; stroke: #0f6f5c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ms-draw 4s var(--ease) infinite; animation-delay: calc(var(--i) * 0.5s); }
+  .critical { fill: none; stroke: #ca678e; stroke-width: 5; stroke-dasharray: 0.12 0.06; animation: ms-flow 2.4s linear infinite; }
+  .bubbles circle { animation: ms-up 2.4s ease-in infinite; animation-delay: calc(var(--i) * -0.6s); }
+  .letter { animation: ms-letter 3.2s ease-in-out infinite alternate; }
+  .typing circle { animation: ms-dot 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.18s); }
+  @keyframes ms-bar { from { transform: scaleY(0.45); } }
+  @keyframes ms-draw { 0% { stroke-dashoffset: 1; } 20%, 100% { stroke-dashoffset: 0; } }
+  @keyframes ms-flow { to { stroke-dashoffset: -0.54; } }
+  @keyframes ms-up { 70% { opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+  @keyframes ms-letter { from { transform: translateY(26px); } }
+  @keyframes ms-dot { 40% { transform: translateY(-5px); } }
+  @media (max-width: 860px) { .machines { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(n) { grid-template-columns: 92px 1fr; justify-items: start; align-items: center; text-align: left; padding: 1.1rem 0; border: 0; border-top: 1px dashed var(--line-strong); } li:first-child { border-top: 0; } }
+  @media (prefers-reduced-motion: reduce) { svg :global(*) { animation: none !important; } li:hover svg { rotate: none; scale: none; } }
+</style>

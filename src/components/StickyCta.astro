@@ -25,13 +25,13 @@ const skip = [path("book", lang), path("quote", lang)].map(withoutBase).includes
   </div>
 )}
 <script>
-  import { nextSlot, slotLabel } from "../lib/nextSlot";
+  import { whenFree } from "../lib/agenda";
+  import { slotLabel } from "../lib/nextSlot";
 
   const bar = document.querySelector<HTMLElement>("[data-sticky]");
   if (bar) {
-    const start = nextSlot(JSON.parse(bar.dataset.availability!), new Date());
     const slot = bar.querySelector("[data-slot]");
-    if (start && slot) slot.textContent = (bar.dataset.next ?? "").replace("{when}", slotLabel(start, bar.dataset.locale ?? "es-UY"));
+    whenFree(JSON.parse(bar.dataset.availability!), (start) => { if (slot) slot.textContent = (bar.dataset.next ?? "").replace("{when}", slotLabel(start, bar.dataset.locale ?? "es-UY")); });
     const link = bar.querySelector("a");
     // Hidden near the end of the page, where the closing call to action already asks the same thing.
     const ends = [...document.querySelectorAll<HTMLElement>("section.cta, .site-footer")];

@@ -1,0 +1,53 @@
+---
+// What we stand for, each value drawn as a small moving scene in the hero mosaic's palette.
+import Cat from "./Cat.astro";
+
+interface Props { values: string[][] }
+const { values } = Astro.props;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+<ol class="scenes">
+  {values.map(([, name, text], index) => (
+    <li class="reveal">
+      <div class="art" aria-hidden="true">
+        {index === 0 && <><svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><g class="waves">{range(10).map((i) => <path d={`M-20 ${i * 22} C 120 ${i * 22 - 40}, 220 ${i * 22 + 50}, 340 ${i * 22} S 470 ${i * 22 - 20}, 520 ${i * 22 + 16}`} />)}</g></svg><span class="peeking"><Cat /></span></>}
+        {index === 1 && <svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><rect x="90" y="24" width="300" height="210" rx="16" fill="#fff" fill-opacity=".1" /><g class="code">{range(6).map((i) => <rect x={118 + (i % 3) * 18} y={50 + i * 24} width={[150, 196, 120, 170, 210, 90][i]} height="9" rx="4.5" style={`--i:${i}`} />)}</g><g class="stamp"><circle cx="372" cy="104" r="50" fill="#5cc28c" /><path d="m348 104 17 18 32-36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" /></g></svg>}
+        {index === 2 && <svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><rect x="120" y="30" width="240" height="190" rx="18" fill="#fff" /><path d="M120 48a18 18 0 0 1 18-18h204a18 18 0 0 1 18 18v20H120z" fill="#8f3a60" /><path d="M175 18v28M305 18v28" stroke="#43202f" stroke-width="9" stroke-linecap="round" /><g class="days">{range(15).map((i) => <rect x={140 + (i % 5) * 42} y={84 + Math.floor(i / 5) * 36} width="30" height="24" rx="6" style={`--i:${i}`} />)}</g></svg>}
+        {index === 3 && <svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><g><rect x="130" y="156" width="220" height="40" rx="7" fill="#ca678e" /><rect x="150" y="122" width="190" height="34" rx="7" fill="#f5dfe8" /><rect x="138" y="90" width="184" height="32" rx="7" fill="#e8a33d" /><path d="M150 166h30M170 131h24M158 98h24" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round" /></g><g class="cap"><path d="m230 16 96 34-96 34-96-34z" fill="#1e1c20" /><path d="M180 66v26c26 18 74 18 100 0V66l-50 18z" fill="#2b282d" /><path d="M326 50v44" stroke="#e8a33d" stroke-width="5" /><circle cx="326" cy="98" r="8" fill="#e8a33d" /></g></svg>}
+        {index === 4 && <svg viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice"><g class="pulse">{range(5).map((i) => <circle cx="240" cy="104" r={60 + i * 34} style={`--i:${i}`} />)}</g><path d="m240 24 72 26v48c0 42-30 68-72 84-42-16-72-42-72-84V50z" fill="#fff" /><rect x="208" y="92" width="64" height="50" rx="10" fill="#0f6f5c" /><path class="lock" d="M220 92V78a20 20 0 0 1 40 0v14" fill="none" stroke="#0f6f5c" stroke-width="9" /><circle cx="240" cy="116" r="7" fill="#fff" /></svg>}
+      </div>
+      <div class="words"><h3>{name}</h3><p>{text}</p></div>
+    </li>
+  ))}
+</ol>
+<style>
+  .scenes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+  li { grid-column: span 2; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; color: #fff; background: #8f3a60; }
+  li:nth-child(-n + 2) { grid-column: span 3; }
+  li:nth-child(2) { background: #2b282d; }
+  li:nth-child(3) { background: #f5dfe8; color: #43202f; }
+  li:nth-child(4) { background: #3a4354; }
+  li:nth-child(5) { background: #0f6f5c; }
+  .art { position: relative; height: 200px; overflow: hidden; }
+  .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: scale 500ms var(--ease); }
+  li:hover .art > svg { scale: 1.05; }
+  .words { padding: 1.2rem 1.5rem 1.5rem; }
+  h3 { margin: 0 0 0.35rem; color: inherit; font-size: clamp(1.4rem, 2.3vw, 1.9rem); }
+  p { margin: 0; color: inherit; opacity: 0.92; }
+  .waves path { fill: none; stroke: #aa5580; stroke-width: 1.4; animation: vs-wave 8s ease-in-out infinite alternate; }
+  .peeking { position: absolute; left: 50%; bottom: -14%; width: 230px; translate: -50% 0; transition: translate 500ms var(--ease); }
+  li:hover .peeking { translate: -50% -9%; }
+  .code rect { fill: #ebbfd1; transform-box: fill-box; animation: vs-type 5s var(--ease) infinite alternate; animation-delay: calc(var(--i) * 0.18s); }
+  .stamp { transform-box: fill-box; transform-origin: center; animation: vs-stamp 5s var(--ease) infinite alternate; }
+  .days rect { fill: #f5dfe8; animation: vs-day 7.5s linear infinite; animation-delay: calc(var(--i) * 0.3s); }
+  .cap { transform-box: fill-box; transform-origin: center; animation: vs-cap 3.2s ease-in-out infinite alternate; }
+  .pulse circle { fill: none; stroke: #fff; stroke-width: 1.5; animation: vs-pulse 3.5s ease-in-out infinite; animation-delay: calc(var(--i) * 0.3s); }
+  @keyframes vs-wave { to { transform: translateY(14px); } }
+  @keyframes vs-type { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
+  @keyframes vs-stamp { 0%, 45% { transform: scale(2); opacity: 0; } 60%, 100% { transform: none; opacity: 1; } }
+  @keyframes vs-day { 0% { fill: #f5dfe8; } 4%, 70% { fill: #ca678e; } 78%, 100% { fill: #f5dfe8; } }
+  @keyframes vs-cap { from { transform: translateY(6px) rotate(-3deg); } to { transform: translateY(-5px) rotate(4deg); } }
+  @keyframes vs-pulse { 0%, 100% { stroke-opacity: 0.1; } 50% { stroke-opacity: 0.55; } }
+  @media (max-width: 860px) { .scenes { grid-template-columns: minmax(0, 1fr); } li, li:nth-child(-n + 2) { grid-column: auto; } .art { height: 170px; } }
+  @media (prefers-reduced-motion: reduce) { .art :global(*) { animation: none !important; } li:hover .art > svg { scale: none; } li:hover .peeking { translate: -50% 0; } .days rect:nth-child(-n + 9) { fill: #ca678e; } }
+</style>

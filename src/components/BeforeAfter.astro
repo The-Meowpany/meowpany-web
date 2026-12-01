@@ -1,0 +1,91 @@
+---
+// The same day's work, on paper and in a system: a handle uncovers one or the other. It is a native
+// range input, so it works with a finger, a mouse or the arrow keys. The data is made up.
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang; industry: string }
+const { lang, industry } = Astro.props;
+type Row = [time: string, what: string, state: "ok" | "wait" | "no", scribble: string];
+const data: Record<string, Record<Lang, { head: string; rows: Row[] }>> = {
+  clinics: {
+    es: { head: "Turnos del jueves", rows: [["9:00", "Marta Silva", "ok", "Marta 9hs (¿confirmó?)"], ["9:30", "Juan Pereira", "wait", "Juan P. 9:30 llamar!!"], ["10:00", "Libre", "no", "10 ---- tachado"], ["10:30", "Lucía Gómez", "ok", "Lucia o Laura? 10:30"]] },
+    en: { head: "Thursday's appointments", rows: [["9:00", "Martha Silva", "ok", "Martha 9am (confirmed?)"], ["9:30", "John Perry", "wait", "John P. 9:30 CALL!!"], ["10:00", "Free", "no", "10 ---- crossed out"], ["10:30", "Lucy Gomez", "ok", "Lucy or Laura? 10:30"]] },
+  },
+  "clothing-stores": {
+    es: { head: "Pedidos de hoy", rows: [["#104", "Vestido, talle M", "ok", "vestido M ¿pagó?"], ["#105", "2 remeras, talle S", "wait", "2 rem S - transf??"], ["#106", "Campera, sin stock", "no", "campera... ver si queda"], ["#107", "Jean, talle 40", "ok", "jean 40 p/ envío lun"]] },
+    en: { head: "Today's orders", rows: [["#104", "Dress, size M", "ok", "dress M, paid?"], ["#105", "2 T-shirts, size S", "wait", "2 tees S - transfer??"], ["#106", "Jacket, sold out", "no", "jacket... any left?"], ["#107", "Jeans, size 40", "ok", "jeans 40 ship Mon"]] },
+  },
+  "accounting-firms": {
+    es: { head: "Vencimientos de la semana", rows: [["Lun 8", "BPS, Ferretería Sol", "ok", "BPS ferret. listo?"], ["Mar 9", "IVA, Bar Central", "wait", "IVA bar FALTAN FACT."], ["Mié 10", "IRAE, Textil Norte", "no", "irae textil!!! ayer"], ["Jue 11", "Sueldos, Clínica Vega", "ok", "sueldos vega jue"]] },
+    en: { head: "This week's due dates", rows: [["Mon 8", "Payroll tax, Sun Hardware", "ok", "payroll hardware done?"], ["Tue 9", "VAT, Central Bar", "wait", "VAT bar INVOICES?"], ["Wed 10", "Income tax, North Textiles", "no", "inc. tax!!! yesterday"], ["Thu 11", "Salaries, Vega Clinic", "ok", "salaries vega thu"]] },
+  },
+  restaurants: {
+    es: { head: "Pedidos en curso", rows: [["20:10", "Mesa 4, 2 pastas", "ok", "m4 2 past. (salió)"], ["20:15", "Envío, 1 pizza", "wait", "pizza env. ¿dirección?"], ["20:18", "Mesa 7, sin gluten", "no", "m7 ojo c/ algo..."], ["20:22", "Retira, 3 milanesas", "ok", "3 mila retira Gus"]] },
+    en: { head: "Orders in progress", rows: [["8:10", "Table 4, 2 pastas", "ok", "t4 2 past. (out)"], ["8:15", "Delivery, 1 pizza", "wait", "pizza del. address?"], ["8:18", "Table 7, gluten-free", "no", "t7 careful w/ sthg"], ["8:22", "Pick-up, 3 schnitzels", "ok", "3 schn pickup Gus"]] },
+  },
+};
+const copy = { es: { label: "Comparar el cuaderno con el sistema", before: "Hoy", after: "Con su sistema", note: "Arrastre para comparar. Los datos son de ejemplo.", ok: "Listo", wait: "Avisado", no: "Atención" }, en: { label: "Compare the notebook with the system", before: "Today", after: "With your system", note: "Drag to compare. The data is made up.", ok: "Done", wait: "Notified", no: "Attention" } }[lang];
+const scene = data[industry]?.[lang];
+---
+{scene && (
+  <div class="ba" data-ba>
+    <div class="view">
+      <div class="side system" aria-hidden="true">
+        <div class="chrome"><i></i><i></i><i></i><strong>{scene.head}</strong><span class="plus">+</span></div>
+        <ul>{scene.rows.map(([time, what, state]) => <li><b>{time}</b><span>{what}</span><em class={state}>{copy[state]}</em></li>)}</ul>
+      </div>
+      <div class="side paper" aria-hidden="true">
+        <div class="sheet"><strong>{scene.head}</strong><ul>{scene.rows.map(([, , state, scribble], i) => <li class={state} style={`--r:${[-2.2, 1.6, -0.8, 2.1][i]}deg;--x:${[0, 26, 8, 40][i]}px`}>{scribble}</li>)}</ul><svg viewBox="0 0 120 60"><path d="M4 40C20 4 40 8 44 30S70 60 78 34s-18-30-24-10 30 30 60 8" /></svg></div>
+      </div>
+      <span class="tag left" aria-hidden="true">{copy.before}</span><span class="tag right" aria-hidden="true">{copy.after}</span>
+      <span class="handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg></span>
+      <input type="range" min="0" max="100" value="50" aria-label={copy.label} />
+    </div>
+    <p class="hint">{copy.note}</p>
+  </div>
+)}
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-ba]")) {
+    const range = box.querySelector("input")!;
+    range.addEventListener("input", () => box.style.setProperty("--at", `${range.value}%`));
+  }
+</script>
+<style>
+  .ba { --at: 50%; max-width: 900px; margin: 0 auto; }
+  .view { position: relative; height: clamp(310px, 42vw, 390px); overflow: hidden; border-radius: 26px; box-shadow: var(--shadow); isolation: isolate; }
+  .side { position: absolute; inset: 0; }
+  .system { padding: clamp(1.1rem, 3vw, 2.2rem); padding-top: 4rem; background: #8f3a60; }
+  .chrome { display: flex; align-items: center; gap: 7px; padding: 0.8rem 1.1rem; border-radius: 16px 16px 0 0; background: #fff; color: #2b282d; border-bottom: 1px solid #eee3e8; }
+  .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #e9c4d4; }
+  .chrome strong { margin-left: 0.7rem; font-family: var(--font-display); }
+  .plus { display: grid; place-items: center; width: 28px; height: 28px; margin-left: auto; border-radius: 9px; background: #8f3a60; color: #fff; font-weight: 700; }
+  .system ul { margin: 0; padding: 0; list-style: none; border-radius: 0 0 16px 16px; background: #fff; color: #2b282d; overflow: hidden; }
+  .system li { display: grid; grid-template-columns: 4.2rem 1fr auto; align-items: center; gap: 0.75rem; padding: clamp(0.6rem, 1.5vw, 0.95rem) 1.1rem; border-top: 1px solid #f3ecef; }
+  .system em { padding: 0.15rem 0.7rem; border-radius: 99px; font-size: 0.84rem; font-style: normal; font-weight: 700; }
+  .ok { --c: #14663f; } .wait { --c: #8a5206; } .no { --c: #a8261f; }
+  .system em { background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
+  .paper { background: #e6cfa6; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+  .sheet { position: absolute; inset: 3.6rem clamp(1rem, 4vw, 3rem) -2rem; padding: 1.3rem 1.6rem 1.3rem 3.4rem; border-radius: 6px; color: #2d3a78; font: 600 clamp(1.1rem, 2.6vw, 1.45rem)/1.3 "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; transform: rotate(-1.4deg); background: linear-gradient(90deg, transparent 2.6rem, #e98a8a 2.6rem calc(2.6rem + 2px), transparent 0), repeating-linear-gradient(#fffdf4 0 2.6rem, #bfd3ea 2.6rem calc(2.6rem + 1.5px)); }
+  .sheet ul { display: grid; gap: 0.85rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+  .sheet li { width: fit-content; transform: rotate(var(--r)) translateX(var(--x)); white-space: nowrap; }
+  .sheet li.no { text-decoration: line-through 3px #c0392b; }
+  .sheet li.wait { color: #b3261e; }
+  .sheet svg { position: absolute; right: 8%; bottom: 22%; width: 120px; fill: none; stroke: #2d3a78; stroke-width: 2.5; opacity: 0.55; }
+  .tag { position: absolute; top: 1.1rem; z-index: 2; padding: 0.4rem 0.95rem; border-radius: 99px; background: rgb(20 15 18 / 82%); color: #fff; font-weight: 700; pointer-events: none; }
+  .left { left: 1.1rem; } .right { right: 1.1rem; }
+  .handle { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--at); width: 4px; margin-left: -2px; background: #fff; pointer-events: none; }
+  .handle svg { position: absolute; top: 50%; left: 50%; width: 54px; max-width: none; height: 54px; padding: 13px; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / 35%); transform: translate(-50%, -50%); fill: none; stroke: #8f3a60; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .view:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 4px; }
+  @media (max-width: 560px) {
+    .view { height: 370px; }
+    .tag { top: 0.8rem; padding: 0.3rem 0.7rem; font-size: 0.82rem; }
+    .system { padding: 3.4rem 0.8rem 0; }
+    .system li { grid-template-columns: 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0.9rem; font-size: 0.9rem; line-height: 1.25; }
+    .system b { grid-column: 1 / -1; font-size: 0.8rem; color: #8f3a60; }
+    .system em { font-size: 0.76rem; }
+    .sheet { inset: 3.2rem 0.6rem -2rem; padding-left: 3rem; font-size: 1.05rem; }
+    .sheet li { --x: 0px !important; }
+  }
+  .hint { margin: 1rem 0 0; text-align: center; color: var(--muted); font-size: 0.94rem; }
+</style>

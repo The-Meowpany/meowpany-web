@@ -46,13 +46,14 @@ const cat = !sober && route !== "home";
 
 <script>
   // The next opening in the call agenda, in the visitor's time zone: a concrete, low-effort next step.
-  import { nextSlot, slotLabel } from "../lib/nextSlot";
+  import { whenFree } from "../lib/agenda";
+  import { slotLabel } from "../lib/nextSlot";
 
   for (const line of document.querySelectorAll<HTMLElement>("[data-cta-slot]")) {
-    const start = nextSlot(JSON.parse(line.dataset.availability!), new Date());
-    if (!start) continue;
-    line.querySelector("span")!.textContent = (line.dataset.next ?? "").replace("{when}", slotLabel(start, line.dataset.locale ?? "es-UY"));
-    line.hidden = false;
+    whenFree(JSON.parse(line.dataset.availability!), (start) => {
+      line.querySelector("span")!.textContent = (line.dataset.next ?? "").replace("{when}", slotLabel(start, line.dataset.locale ?? "es-UY"));
+      line.hidden = false;
+    });
   }
 </script>
 

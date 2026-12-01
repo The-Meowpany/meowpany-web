@@ -2,15 +2,17 @@
 import { faq } from "../content";
 import type { Lang } from "../i18n";
 
-interface Props { lang: Lang; items?: readonly { q: string; a: string }[] }
-const { lang, items = faq[lang] } = Astro.props;
+type Question = { q: string; a: string };
+/** `also`: questions shown elsewhere on the page that belong to the same structured data; null leaves it to them. */
+interface Props { lang: Lang; items?: readonly Question[]; also?: readonly Question[] | null }
+const { lang, items = faq[lang], also = [] } = Astro.props;
 const schema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: items.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
+  mainEntity: [...items, ...(also ?? [])].map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
 };
 ---
 <div class="faq">
   {items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
 </div>
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+{also && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}

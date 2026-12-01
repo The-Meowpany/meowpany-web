@@ -3,6 +3,7 @@
 // in a headless browser and saves it as public/og/<id>.jpg.
 import "../../styles/global.css";
 import { cards, type Card } from "../../og";
+import Cat from "../../components/Cat.astro";
 import { withBase } from "../../lib/url";
 
 export function getStaticPaths() {
@@ -26,11 +27,10 @@ const promise = {
   </head>
   <body>
     <main class:list={["card", { hero: card.accent }]}>
-      <div class="bg"></div>
-      <img class="watermark" src={withBase("/brand/mark-dark.svg")} alt="" />
+      <svg class="lines" viewBox="0 0 1200 630" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <path d={`M-20 ${6 + i * 31}C260 ${-60 + i * 31} 480 ${110 + i * 31} 720 ${6 + i * 31}S1080 ${-40 + i * 31} 1230 ${40 + i * 31}`} />)}</svg>
+      <span class="buddy"><Cat /></span>
       <header>
-        <img src={withBase("/brand/mark-dark.svg")} width="58" height="46" alt="" />
-        <span class="brand">The Meowpany</span>
+        <img src={withBase("/brand/wordmark-light.png")} width="261" height="33" alt="The Meowpany" />
         {card.label && <span class="label">{card.label}</span>}
       </header>
       <div class="body">
@@ -45,27 +45,24 @@ const promise = {
   </body>
 </html>
 <style is:global>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #1c1418; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #8f3a60; }
   /* The development toolbar must not end up in the screenshot. */
   astro-dev-toolbar { display: none !important; }
   .card { position: relative; box-sizing: border-box; width: 1200px; height: 630px; padding: 56px 72px 0; display: flex; flex-direction: column; overflow: hidden; color: #fff; font-family: var(--font); isolation: isolate; }
-  .card .bg { position: absolute; inset: 0; z-index: -2; background:
-    radial-gradient(55% 75% at 92% 8%, rgb(232 120 164 / 45%), transparent 70%),
-    radial-gradient(45% 60% at 0% 100%, rgb(143 61 95 / 55%), transparent 70%),
-    linear-gradient(135deg, #2a1721 0%, #1a1216 60%, #23141b 100%); }
-  .card .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgb(255 255 255 / 4%) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(to bottom, rgb(255 255 255 / 4%) 1px, transparent 1px) 0 0 / 56px 56px; mask-image: linear-gradient(to bottom, #000, transparent 85%); }
-  .card .watermark { position: absolute; z-index: -1; right: -70px; bottom: 40px; width: 420px; opacity: 0.07; transform: rotate(-8deg); }
+  .card { background: #8f3a60; }
+  .card .lines { position: absolute; inset: 0; z-index: -2; fill: none; stroke: #a24b74; stroke-width: 1.4; }
+  .card .buddy { position: absolute; z-index: -1; right: 22px; bottom: 0; width: 372px; transform: translateY(-34px); }
+  .card .buddy * { animation: none !important; }
   .card header { display: flex; align-items: center; gap: 14px; }
-  .card .brand { font-family: var(--font-display); font-weight: 800; font-size: 28px; letter-spacing: -0.01em; }
   .card .label { margin-left: auto; padding: 8px 18px; border-radius: 999px; background: rgb(255 255 255 / 8%); border: 1px solid rgb(255 255 255 / 18%); color: #f5c6d8; font-weight: 700; font-size: 21px; }
   .card .body { margin: auto 0; }
-  .card h1 { margin: 0 0 22px; font-family: var(--font-display); font-weight: 800; font-size: 62px; line-height: 1.06; letter-spacing: -0.025em; max-width: 1000px; text-wrap: balance; }
-  .card.hero h1 { font-size: 72px; }
-  .card h1 em { font-style: normal; background: linear-gradient(90deg, #ff9cc2, #e8789f); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .card p { margin: 0; font-size: 26px; line-height: 1.45; color: rgb(255 255 255 / 72%); max-width: 900px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .card footer { display: flex; align-items: center; gap: 24px; margin: 0 -72px; padding: 22px 72px; background: rgb(0 0 0 / 28%); border-top: 1px solid rgb(255 255 255 / 10%); }
+  .card h1 { margin: 0 0 22px; font-family: var(--font-display); font-weight: 800; font-size: 57px; line-height: 1.08; letter-spacing: -0.025em; max-width: 760px; text-wrap: balance; }
+  .card.hero h1 { font-size: 59px; }
+  .card h1 em { font-style: normal; background: linear-gradient(90deg, #ffd3e3, #ffc0d7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .card p { margin: 0; font-size: 26px; line-height: 1.45; color: rgb(255 255 255 / 88%); max-width: 680px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card footer { display: flex; align-items: center; gap: 24px; margin: 0 -72px; padding: 22px 72px; background: #5d2340; border-top: 1px solid rgb(255 255 255 / 10%); }
   .card footer ul { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
   .card footer li { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 650; color: rgb(255 255 255 / 88%); white-space: nowrap; }
-  .card footer svg { flex: none; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: #e8789f; stroke: #1c1418; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box; }
+  .card footer svg { flex: none; width: 24px; height: 24px; padding: 3px; border-radius: 50%; background: #ffd3e3; stroke: #8f3a60; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; box-sizing: border-box; }
   .card .domain { margin-left: auto; font-size: 20px; font-weight: 600; color: rgb(255 255 255 / 55%); }
 </style>

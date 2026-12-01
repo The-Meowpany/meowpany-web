@@ -120,6 +120,10 @@ export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
     es: { title: "Charlas y talleres gratuitos para pymes", description: "Charlas prácticas y gratuitas para pymes de Uruguay: vender en línea, facturación electrónica, digitalizar la gestión y cómo contratar software." },
     en: { title: "Free talks and workshops for businesses", description: "Free, practical talks for small businesses: selling online, e-invoicing, going digital and how to hire software well." },
   },
+  faq: {
+    es: { title: "Preguntas frecuentes sobre software a medida", description: "Plazos, precio, pagos, garantía, propiedad del código, soporte y primera versión gratis: las preguntas que nos hacen antes de contratar, respondidas sin vueltas." },
+    en: { title: "Questions about custom software", description: "Timelines, pricing, payments, warranty, code ownership, support and the free first version: what people ask us before hiring, answered plainly." },
+  },
   security: {
     es: { title: "Seguridad y protección de datos", description: "Cómo protegemos los datos y los sistemas de nuestros clientes: accesos con segundo factor, copias cifradas, repositorios privados y la Ley 18.331." },
     en: { title: "Security and data protection", description: "How we protect our clients' data and systems: two-factor access, encrypted backups, private repositories and Uruguay's data protection law." },

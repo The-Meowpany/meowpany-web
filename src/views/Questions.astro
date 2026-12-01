@@ -1,0 +1,22 @@
+---
+// Every question in one place; the home page only shows the first ones.
+import Base from "../layouts/Base.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { faq, firstVersion } from "../content";
+import type { Lang } from "../i18n";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  es: { title: "Preguntas frecuentes", lead: "Lo que nos preguntan antes de contratar, respondido sin vueltas.", first: "La primera versión", rest: "El proyecto, el precio y lo que sigue", ctaTitle: "¿Le quedó otra duda?", ctaText: "Pregúntenos en una llamada de 30 minutos, sin costo." },
+  en: { title: "Questions", lead: "What people ask us before hiring, answered plainly.", first: "The first version", rest: "The project, the price and what comes next", ctaTitle: "Still wondering about something?", ctaText: "Ask us on a 30-minute call, free." },
+}[lang];
+const rest = faq[lang].filter((item) => !/pag|pay/i.test(item.q.slice(0, 12)));
+---
+<Base lang={lang} title={copy.title} description={copy.lead}>
+  <header class="page-head"><div class="wrap"><h1>{copy.title}</h1><p class="lead">{copy.lead}</p></div></header>
+  <section class="section"><div class="wrap"><div class="section-head"><h2>{copy.first}</h2></div><Faq lang={lang} items={firstVersion.faq[lang]} also={rest} /></div></section>
+  <section class="section soft"><div class="wrap"><div class="section-head"><h2>{copy.rest}</h2></div><Faq lang={lang} items={rest} also={null} /></div></section>
+  <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
+</Base>

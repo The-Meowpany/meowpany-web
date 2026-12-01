@@ -43,7 +43,7 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale: "es", locales: { es: "es-UY", en: "en" } },
       // Pages marked noindex stay out of the sitemap too.
-      filter: (page) => !page.includes("/guia/vender-en-linea-uruguay/") && !/\/(charlas|talks)\/[a-z]+\//.test(page),
+      filter: (page) => !page.includes("/guia/vender-en-linea-uruguay/") && !/\/(seguimiento|en\/track)\/$/.test(page) && !/\/(charlas|talks)\/[a-z]+\//.test(page),
     }),
   ],
 });
