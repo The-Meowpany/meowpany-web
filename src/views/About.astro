@@ -182,11 +182,13 @@ const copy = {
   .more { text-align: center; margin: 2.25rem 0 0; }
   /* A poster: the person at the centre, the head inside the "o" of the title. Sizes hang from the figure's width. */
   @media (min-width: 1101px) {
-    .poster { --w: clamp(396px, 36vw, 500px); --o: calc(var(--w) * 0.64); max-width: 1480px; display: grid; grid-template: minmax(calc(var(--w) * 0.82), 1fr) auto auto auto auto / minmax(0, 1fr) var(--w) minmax(0, 1fr); }
+    .poster { --w: clamp(396px, 36vw, 500px); --o: calc(var(--w) * 0.64); max-width: 1480px; container-type: inline-size; display: grid; grid-template: minmax(calc(var(--w) * 0.82), 1fr) auto auto auto auto / minmax(0, 1fr) var(--w) minmax(0, 1fr); }
     .poster::before { content: ""; grid-area: 1 / 1 / 4 / 4; margin-inline: calc(50% - 50vw); background: linear-gradient(165deg, #b8547d, #a3466c 55%, #8f3d5f); }
     .rays { grid-area: 1 / 1 / 4 / 4; position: relative; justify-self: center; align-self: end; width: 1px; height: 1px; overflow: visible; bottom: calc(var(--w) * 1.13 - 1rem); fill: #fff; opacity: 0.07; }
     .rays path { scale: 1400; }
-    .opening h1 { grid-area: 1 / 1 / 4 / 4; align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) var(--o) minmax(0, 1fr); align-items: center; position: relative; bottom: calc(var(--w) * 1.13 - 1rem - var(--o) / 2); height: var(--o); margin: 0; max-width: none; color: #fff; font-size: calc(var(--w) * 0.5); line-height: 1; letter-spacing: -0.035em; }
+    .opening h1 { grid-area: 1 / 1 / 4 / 4; align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) var(--o) minmax(0, 1fr); align-items: center; position: relative; bottom: calc(var(--w) * 1.13 - 1rem - var(--o) / 2); height: var(--o); margin: 0; max-width: none; color: #fff; font-size: min(calc(var(--w) * 0.5), calc((100cqi - var(--o)) / 3.6)); line-height: 1; letter-spacing: -0.035em; }
+    /* Each half of the word stays on one line: it shrinks before it wraps. */
+    .opening h1 > span:not(.o) { white-space: nowrap; }
     .opening h1 span:first-child { text-align: right; padding-right: 0.05em; }
     .opening h1 span:last-child { padding-left: 0.03em; }
     .tall { display: none; }
