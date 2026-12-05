@@ -127,7 +127,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   const chirp = home?.dataset.chirp ? new Audio(home.dataset.chirp) : null;
   if (chirp) {
     chirp.preload = "auto";
-    chirp.volume = 0.25;
+    chirp.volume = 0.2;
   }
   // The chirp is short; re-triggering it faster than it lasts only restarts it,
   // which sounds broken when the logo is spammed, so ignore presses that arrive
