@@ -21,7 +21,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`}><Logo size={30} /></a>
+    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`}><Logo size={30} animated /></a>
     <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open={copy.menu} data-close={copy.close}>
       <span class="bars" aria-hidden="true"></span><span class="toggle-label">{copy.menu}</span>
     </button>
@@ -122,6 +122,45 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+  // The logo answers a click: the cat hops and chirps. With a mouse the page waits for the hop; on a
+  // touch screen the tap goes straight to the page.
+  let sound: AudioContext | undefined;
+  const chirp = () => {
+    if (!window.AudioContext) return;
+    sound ??= new AudioContext();
+    const start = sound.currentTime;
+    const note = (at: number, from: number, to: number, length: number) => {
+      const osc = sound!.createOscillator();
+      const gain = sound!.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(from, at);
+      osc.frequency.exponentialRampToValueAtTime(to, at + length);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.09, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      osc.connect(gain).connect(sound!.destination);
+      osc.start(at);
+      osc.stop(at + length + 0.03);
+    };
+    note(start, 640, 990, 0.13);
+    note(start + 0.08, 900, 1280, 0.12);
+  };
+  const home = document.querySelector<HTMLAnchorElement>(".home");
+  home?.addEventListener("click", (event) => {
+    const mouse = event as MouseEvent;
+    if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) {
+      home.classList.remove("bounce");
+      void home.offsetWidth;
+      home.classList.add("bounce");
+      home.addEventListener("animationend", () => home.classList.remove("bounce"), { once: true });
+    }
+    chirp();
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    event.preventDefault();
+    setTimeout(() => location.assign(home.href), reduced ? 0 : 300);
+  });
 </script>
 
 <style>
@@ -136,6 +175,20 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px -18px rgb(43 40 45 / 35%); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 64px; }
   .home { display: inline-flex; text-decoration: none; flex: none; }
+  /* The cat is the first "o": it leans on hover and hops on click, around its own centre. */
+  .home :global(.cat) { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
+  .home:hover :global(.cat) { transform: rotate(-8deg) scale(1.06); }
+  .home.bounce :global(.cat) { animation: logo-hop 340ms var(--ease); }
+  @keyframes logo-hop {
+    0% { transform: rotate(-8deg) scale(1.06); }
+    30% { transform: translateY(-520px) rotate(6deg) scale(1.12); }
+    65% { transform: translateY(0) rotate(-3deg) scale(0.97); }
+    100% { transform: rotate(-8deg) scale(1.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home :global(.cat) { transition: none; }
+    .home.bounce :global(.cat) { animation: none; }
+  }
   .nav { display: flex; align-items: center; gap: 1rem; flex: 1; justify-content: space-between; }
   .nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0 auto; padding: 0; }
   .nav ul a {

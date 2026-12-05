@@ -1,18 +1,19 @@
 ---
 // The official wordmark: the cat sits inside the first "o" and the domain closes it. One artwork for
-// every surface, since the pink reads on the light pages and on the dark footer alike.
+// every surface, since the pink reads on the light pages and on the dark footer alike. `animated` inlines
+// it, which is what lets the header move the cat; the rest of the pages link the file.
 import { withBase } from "../shared/url";
+import logo from "../../public/brand/logo.svg?raw";
 
-interface Props { size?: number }
-const { size = 34 } = Astro.props;
-// The artwork is 10174 × 2224, about 4.58 : 1.
-const height = size;
-const width = Math.round(height * 4.576);
+interface Props { size?: number; animated?: boolean }
+const { size = 34, animated = false } = Astro.props;
 ---
-<span class="logo">
-  <img src={withBase("/brand/logo.svg")} height={height} width={width} alt="The Meowpany" />
+<span class="logo" style={`--logo-height: ${size}px`}>
+  {animated
+    ? <Fragment set:html={logo} />
+    : <img src={withBase("/brand/logo.svg")} height={size} width={Math.round(size * 4.576)} alt="The Meowpany" />}
 </span>
 <style>
   .logo { display: inline-flex; align-items: center; }
-  .logo img { display: block; }
+  .logo > :global(svg), .logo > img { display: block; height: var(--logo-height); width: auto; overflow: visible; }
 </style>
