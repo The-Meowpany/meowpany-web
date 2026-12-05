@@ -33,14 +33,16 @@ const links = Object.fromEntries(Object.keys(copy.needs).map((need) => [need, `$
     ))}
   </fieldset>
   <div class="answer card reveal" aria-live="polite">
-    <p class="empty" data-empty>{copy.empty}</p>
-    <div class="fit" data-fit hidden>
-      <span class="fits">{copy.fits}</span>
-      <strong data-need></strong>
-      <p class="muted"><span>{copy.covers}</span> <span data-covers></span></p>
-      <div class="actions">
-        <a class="btn btn-primary btn-sm" href={`${path("book", lang)}?for=prototype`}>{copy.book}</a>
-        <a class="btn btn-ghost btn-sm" data-see>{copy.see}</a>
+    <div class="states">
+      <p class="empty" data-empty>{copy.empty}</p>
+      <div class="fit" data-fit hidden>
+        <span class="fits">{copy.fits}</span>
+        <strong data-need></strong>
+        <p class="muted"><span>{copy.covers}</span> <span data-covers></span></p>
+        <div class="actions">
+          <a class="btn btn-primary btn-sm" href={`${path("book", lang)}?for=prototype`}>{copy.book}</a>
+          <a class="btn btn-ghost btn-sm" data-see>{copy.see}</a>
+        </div>
       </div>
     </div>
     <a class="deeper" href={path("diagnosis", lang)}>{copy.deeper}<Icon name="arrow-right" /></a>
@@ -86,7 +88,11 @@ const links = Object.fromEntries(Object.keys(copy.needs).map((need) => [need, `$
   .goal input:checked + span { border-color: var(--primary); background: var(--brand-soft); color: var(--primary); }
   .goal input:checked + span :global(svg) { width: 15px; }
   .goal input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .answer { display: grid; gap: 1rem; min-height: 100%; }
+  .answer { display: grid; gap: 1rem; align-content: start; min-height: 100%; }
+  /* Both states share one cell, so the card keeps its height and nothing below it moves. */
+  .states { display: grid; }
+  .states > * { grid-area: 1 / 1; }
+  .states > [hidden] { display: block; visibility: hidden; }
   .empty { margin: 0; color: var(--muted); }
   .fits { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
   .fit strong { display: block; font-family: var(--font-display); font-size: clamp(1.35rem, 2.4vw, 1.7rem); line-height: 1.2; margin: 0.15rem 0 0.4rem; }
