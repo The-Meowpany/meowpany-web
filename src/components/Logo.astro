@@ -1,29 +1,18 @@
 ---
-// The real brand. The cat is always the pink one, in both themes: a page that also has the big cat
-// (src/components/Cat.astro) never shows two different ones. The wordmark follows the surface it sits on: `tone="light"`
-// gives the light wordmark on surfaces that are always dark (the footer).
+// The official wordmark: the cat sits inside the first "o" and the domain closes it. One artwork for
+// every surface, since the pink reads on the light pages and on the dark footer alike.
 import { withBase } from "../shared/url";
 
-interface Props { size?: number; withText?: boolean; tone?: "auto" | "light" }
-const { size = 34, withText = true, tone = "auto" } = Astro.props;
-// The wordmark artwork is 348 × 44 px; it is shown at half size or less so it stays sharp.
-const wordHeight = Math.round(size * 0.56);
+interface Props { size?: number }
+const { size = 34 } = Astro.props;
+// The artwork is 10174 × 2224, about 4.58 : 1.
+const height = size;
+const width = Math.round(height * 4.576);
 ---
-<span class:list={["logo", `tone-${tone}`]}>
-  <img src={withBase("/brand/mark.svg")} width={Math.round(size * 1.264)} height={size} alt="" />
-  {withText && (
-    <span class="word">
-      <img class="on-light" src={withBase("/brand/wordmark-dark.webp")} height={wordHeight} width={Math.round(wordHeight * 7.91)} alt="The Meowpany" />
-      <img class="on-dark" src={withBase("/brand/wordmark-light.webp")} height={wordHeight} width={Math.round(wordHeight * 7.91)} alt="" />
-    </span>
-  )}
+<span class="logo">
+  <img src={withBase("/brand/logo.svg")} height={height} width={width} alt="The Meowpany" />
 </span>
 <style>
-  .logo { display: inline-flex; align-items: center; gap: 0.6rem; }
-  .word img { display: block; }
-  .on-dark { display: none !important; }
-  .tone-light .on-light { display: none !important; }
-  .tone-light .on-dark { display: block !important; }
-  :global([data-theme="dark"]) .tone-auto .on-light { display: none !important; }
-  :global([data-theme="dark"]) .tone-auto .on-dark { display: block !important; }
+  .logo { display: inline-flex; align-items: center; }
+  .logo img { display: block; }
 </style>

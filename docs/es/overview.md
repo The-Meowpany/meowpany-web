@@ -52,7 +52,7 @@ Web3Forms y el correo como respaldo. Sumar un proveedor es sumar un adaptador, s
 | `src/shared/` | Módulos que usan todas las capas: rutas y textos de interfaz (`i18n.ts`), textos de búsqueda (`seo.ts`) y ayuda de URL |
 | `src/content/site.ts` → `availability` | Horario de llamadas, anticipación, horizonte y feriados de la agenda (`src/domain/slots.ts`) |
 | `src/styles/global.css` | El sistema de diseño, sobre los colores de la marca: rosa capucha #CA678E, carbón #433F45 y gris cálido |
-| `public/brand/` | Los activos reales de la marca, tomados de Core: el gato (SVG) y el logotipo (PNG, con una copia clara para fondos oscuros) |
+| `public/brand/` | Los activos de la marca: el logotipo oficial (`logo.svg`, con el gato dentro de la primera "o"), el gato suelto (SVG) y el logotipo anterior (PNG, con una copia clara para fondos oscuros) |
 | `src/views/` | Diseños de página compartidos por las rutas en español y en inglés |
 | `src/locales/es/` | Las páginas en español, con nombre en inglés según la página que reflejan; sus URL en español salen de `src/shared/i18n.ts`, y las de la guía de `astro.config.mjs` |
 | `src/pages/` | La página de inicio en español y las rutas en inglés bajo `/en/` |

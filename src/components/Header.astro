@@ -136,8 +136,6 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .site-header.scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px -18px rgb(43 40 45 / 35%); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 64px; }
   .home { display: inline-flex; text-decoration: none; flex: none; }
-  .home :global(.mark) { transition: transform 300ms var(--ease); transform-origin: 50% 80%; }
-  .home:hover :global(.mark) { transform: rotate(-8deg) scale(1.06); }
   .nav { display: flex; align-items: center; gap: 1rem; flex: 1; justify-content: space-between; }
   .nav ul { display: flex; gap: 0.25rem; list-style: none; margin: 0 auto; padding: 0; }
   .nav ul a {
