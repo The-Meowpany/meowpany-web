@@ -5,7 +5,7 @@ import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import Search from "./Search.astro";
 import { alternate, languages, path, type Lang, t } from "../shared/i18n";
-import { withoutBase } from "../shared/url";
+import { withBase, withoutBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -21,7 +21,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`}><Logo size={44} animated /></a>
+    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`} data-chirp={withBase("/sounds/logo-chirp.wav")}><Logo size={28} animated /></a>
     <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open={copy.menu} data-close={copy.close}>
       <span class="bars" aria-hidden="true"></span><span class="toggle-label">{copy.menu}</span>
     </button>
@@ -124,38 +124,23 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   onScroll();
   // The logo answers a click: the cat hops and chirps. With a mouse the page waits for the hop; on a
   // touch screen the tap goes straight to the page.
-  let sound: AudioContext | undefined;
-  const wake = () => {
-    if (!window.AudioContext) return;
-    if (!sound || sound.state === "closed") sound = new AudioContext();
-    if (sound.state === "suspended") void sound.resume();
-  };
-  // A context started outside a gesture stays suspended: the first pointer down warms it.
-  addEventListener("pointerdown", wake, { once: true, capture: true, passive: true });
-  const chirp = () => {
-    wake();
-    if (!sound) return;
-    const start = sound.currentTime + 0.02;
-    const note = (at: number, from: number, to: number, length: number) => {
-      const osc = sound!.createOscillator();
-      const gain = sound!.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(from, at);
-      osc.frequency.exponentialRampToValueAtTime(to, at + length);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.09, at + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-      osc.connect(gain).connect(sound!.destination);
-      osc.start(at);
-      osc.stop(at + length + 0.03);
-    };
-    note(start, 640, 990, 0.13);
-    note(start + 0.08, 900, 1280, 0.12);
-  };
   const home = document.querySelector<HTMLAnchorElement>(".home");
+  const chirp = home?.dataset.chirp ? new Audio(home.dataset.chirp) : null;
+  if (chirp) {
+    chirp.preload = "auto";
+    chirp.volume = 0.5;
+  }
+  const play = () => {
+    if (!chirp) return;
+    chirp.currentTime = 0;
+    void chirp.play().catch(() => {});
+  };
+  // Played on the press, before the click moves the page away.
+  home?.addEventListener("pointerdown", (event) => { if ((event as PointerEvent).button === 0) play(); });
   home?.addEventListener("click", (event) => {
     const mouse = event as MouseEvent;
     if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+    if (mouse.detail === 0) play();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) {
       home.classList.remove("bounce");
@@ -163,7 +148,6 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
       home.classList.add("bounce");
       home.addEventListener("animationend", () => home.classList.remove("bounce"), { once: true });
     }
-    chirp();
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     event.preventDefault();
     setTimeout(() => location.assign(home.href), reduced ? 0 : 300);
