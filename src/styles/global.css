@@ -47,7 +47,7 @@
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fira Sans", "Inter Variable", system-ui, sans-serif;
   --max: 1180px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
   color-scheme: light;
 }
 /* Dark mode uses a clean, premium palette: white tones on deep charcoal instead of dusty rose.
@@ -359,7 +359,7 @@ article th, article td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(-
 /* Sections fade in once while scrolling; nothing moves for people who ask for less motion. */
 .reveal {
   opacity: 0; transform: translateY(16px);
-  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.visible { opacity: 1; transform: none; }
@@ -373,7 +373,7 @@ a.card:hover, .service:hover, .model:hover, .plan:hover { transform: translateY(
 .btn-primary::after, .btn-accent::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 28%) 50%, transparent 70%);
-  transform: translateX(-120%); transition: transform 700ms var(--ease);
+  transform: translateX(-120%); transition: transform 500ms var(--ease);
 }
 .btn-primary:hover::after, .btn-accent:hover::after { transform: translateX(120%); }
 .check-list li::before { transition: transform 300ms var(--ease); }
@@ -387,8 +387,8 @@ a.card:hover, .service:hover, .model:hover, .plan:hover { transform: translateY(
 /* Pages fade into each other on browsers with cross-document view transitions. */
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: site-header; }
-::view-transition-old(root) { animation: 160ms var(--ease) both page-out; }
-::view-transition-new(root) { animation: 260ms var(--ease) both page-in; }
+::view-transition-old(root) { animation: 120ms var(--ease) both page-out; }
+::view-transition-new(root) { animation: 200ms var(--ease) both page-in; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
 
@@ -397,9 +397,9 @@ html.theming::view-transition-old(root), html.theming::view-transition-new(root)
 html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 
 /* Page openings: the title rises, its pink rule draws from the centre, then the lead follows. */
-.page-head h1 { animation: rise 700ms var(--ease) both; }
-.page-head h1::after { animation: rule 800ms 350ms var(--ease) both; }
-.page-head h1 ~ * { animation: rise 700ms 140ms var(--ease) both; }
+.page-head h1 { animation: rise 500ms var(--ease) both; }
+.page-head h1::after { animation: rule 500ms 200ms var(--ease) both; }
+.page-head h1 ~ * { animation: rise 500ms 100ms var(--ease) both; }
 .page-head h1 ~ * ~ * { animation-delay: 240ms; }
 .page-head::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -408,7 +408,7 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 }
 .page-head > * { position: relative; }
 /* Section titles draw their rule when they come into view (Base.astro adds .in). */
-.section-head h2::after { transform: scaleX(0); transition: transform 800ms 150ms var(--ease); }
+.section-head h2::after { transform: scaleX(0); transition: transform 500ms 100ms var(--ease); }
 .section-head.in h2::after { transform: scaleX(1); }
 /* Icons in cards answer the pointer. */
 .card .icon, .card .option-icon { transition: transform 350ms var(--ease), background-color 200ms; }

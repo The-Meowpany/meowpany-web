@@ -211,7 +211,7 @@ const contentPolicy = [
       items.forEach((item) => {
         const siblings = [...(item.parentElement?.children ?? [])].filter((el) => el.classList.contains("reveal"));
         const index = Math.min(siblings.indexOf(item), 6);
-        if (index > 0) item.style.setProperty("--reveal-delay", `${index * 80}ms`);
+        if (index > 0) item.style.setProperty("--reveal-delay", `${index * 50}ms`);
       });
       if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver((entries) => {
