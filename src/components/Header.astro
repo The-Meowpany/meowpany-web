@@ -130,8 +130,18 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     chirp.preload = "auto";
     chirp.volume = 0.5;
   }
+  // The chirp is short; re-triggering it faster than it lasts only restarts it,
+  // which sounds broken when the logo is spammed, so ignore presses that arrive
+  // inside that window. With reduced motion the hop does not play either, so the
+  // sound stays in step with the visual.
+  const CHIRP_GAP = 280;
+  let lastPlayed = 0;
   const play = () => {
     if (!chirp) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const now = performance.now();
+    if (now - lastPlayed < CHIRP_GAP) return;
+    lastPlayed = now;
     chirp.currentTime = 0;
     void chirp.play().catch(() => {});
   };
