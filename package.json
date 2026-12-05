@@ -10,7 +10,8 @@
     "check": "astro check",
     "postinstall": "node scripts/use-wasm-compiler.mjs",
     "telemetry-off": "astro telemetry disable",
-    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -21,6 +22,7 @@
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
-    "@astrojs/compiler-binding-wasm32-wasi": "^0.5.3"
+    "@astrojs/compiler-binding-wasm32-wasi": "^0.5.3",
+    "@playwright/test": "^1.59.1"
   }
 }
