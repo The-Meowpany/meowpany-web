@@ -125,10 +125,17 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   // The logo answers a click: the cat hops and chirps. With a mouse the page waits for the hop; on a
   // touch screen the tap goes straight to the page.
   let sound: AudioContext | undefined;
-  const chirp = () => {
+  const wake = () => {
     if (!window.AudioContext) return;
-    sound ??= new AudioContext();
-    const start = sound.currentTime;
+    if (!sound || sound.state === "closed") sound = new AudioContext();
+    if (sound.state === "suspended") void sound.resume();
+  };
+  // A context started outside a gesture stays suspended: the first pointer down warms it.
+  addEventListener("pointerdown", wake, { once: true, capture: true, passive: true });
+  const chirp = () => {
+    wake();
+    if (!sound) return;
+    const start = sound.currentTime + 0.02;
     const note = (at: number, from: number, to: number, length: number) => {
       const osc = sound!.createOscillator();
       const gain = sound!.createGain();
