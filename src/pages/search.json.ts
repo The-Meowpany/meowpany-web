@@ -1,11 +1,11 @@
 // The site search index, built with the site: every page with search copy, every news post and
 // every industry page, in both languages. The search box (Search.astro) loads it on first use.
 import type { APIRoute } from "astro";
-import { type Lang, languages, routes } from "../i18n";
-import { industries, industryPath } from "../industries";
-import { withBase } from "../lib/url";
-import { newsPath, posts } from "../news";
-import { seo } from "../seo";
+import { type Lang, languages, routes } from "../shared/i18n";
+import { industries, industryPath } from "../content/industries";
+import { withBase } from "../shared/url";
+import { newsPath, posts } from "../content/news";
+import { seo } from "../shared/seo";
 
 type Entry = { lang: Lang; kind: "page" | "news" | "industry"; title: string; text: string; url: string };
 

@@ -1,8 +1,8 @@
 ---
 // The free tools, the first thing on the resources page: a mosaic of small scenes, one per tool.
 import Icon from "./Icon.astro";
-import { tools } from "../content";
-import { path, type Lang } from "../i18n";
+import { tools } from "../content/pages";
+import { path, type Lang } from "../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

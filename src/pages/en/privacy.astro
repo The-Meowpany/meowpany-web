@@ -1,10 +1,10 @@
 ---
 import Simple from "../../views/Simple.astro";
-import { controller } from "../../controller";
-import { inbox } from "../../site";
+import { dataController } from "../../content/privacy";
+import { inbox } from "../../content/site";
 ---
 <Simple lang="en" title="Privacy policy" description="How The Meowpany handles your personal data under Uruguayan Law 18,331.">
-  <p>The Meowpany ("we") is responsible for the personal data you send through this site{controller.name && controller.address && <span data-nosnippet>{` (${controller.name}, at ${controller.address})`}</span>}. We handle it under Uruguay's Personal Data Protection Law 18,331.</p>
+  <p>The Meowpany ("we") is responsible for the personal data you send through this site{dataController.name && dataController.address && <span data-nosnippet>{` (${dataController.name}, at ${dataController.address})`}</span>}. We handle it under Uruguay's Personal Data Protection Law 18,331.</p>
   <h2>What we collect</h2>
   <p>Only what you type into the forms: name, company, email, phone, your project description and, in the audit, the address of the site to check. We use no tracking or advertising cookies.</p>
   <h2>Why</h2>
@@ -20,5 +20,5 @@ import { inbox } from "../../site";
   <h2>How long we keep it</h2>
   <p>Certificates, until the date shown when registering, and up to 7 more days in recovery copies. Everything else, for as long as the business relationship lasts and legal and accounting duties require.</p>
   <h2>Your rights</h2>
-  <p>You can ask to access, correct, update, add or delete your data, and withdraw your consent, free and with an answer within 5 working days, at <a href={`mailto:${inbox("privacidad")}`}>{inbox("privacidad")}</a>. You can also complain to Uruguay's data protection authority, the URCDP.{controller.registry && ` Registered database: ${controller.registry}.`}</p>
+  <p>You can ask to access, correct, update, add or delete your data, and withdraw your consent, free and with an answer within 5 working days, at <a href={`mailto:${inbox("privacidad")}`}>{inbox("privacidad")}</a>. You can also complain to Uruguay's data protection authority, the URCDP.{dataController.registry && ` Registered database: ${dataController.registry}.`}</p>
 </Simple>

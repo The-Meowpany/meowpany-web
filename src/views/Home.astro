@@ -10,11 +10,11 @@ import Comparison from "../components/Comparison.astro";
 import NewsCover from "../components/NewsCover.astro";
 import HeroMosaic from "../components/HeroMosaic.astro";
 import Matcher from "../components/Matcher.astro";
-import { industries, industryPath } from "../industries";
-import { formatDate, newsPath, posts } from "../news";
-import { faq, firstVersion } from "../content";
-import { path, type Lang, t } from "../i18n";
-import { withBase } from "../lib/url";
+import { industries, industryPath } from "../content/industries";
+import { formatDate, newsPath, posts } from "../content/news";
+import { faq, firstVersion } from "../content/pages";
+import { path, type Lang, t } from "../shared/i18n";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

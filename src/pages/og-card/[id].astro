@@ -2,9 +2,9 @@
 // The template for share images. Only built in development: scripts/og-images.mjs opens each card
 // in a headless browser and saves it as public/og/<id>.jpg.
 import "../../styles/global.css";
-import { cards, type Card } from "../../og";
+import { cards, type Card } from "../../content/share-cards";
 import Cat from "../../components/Cat.astro";
-import { withBase } from "../../lib/url";
+import { withBase } from "../../shared/url";
 
 export function getStaticPaths() {
   if (import.meta.env.PROD) return [];

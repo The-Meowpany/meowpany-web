@@ -2,9 +2,9 @@
 // A case that illustrates the page it is on: its cover on one side, why it matters here on the other.
 import Icon from "./Icon.astro";
 import CaseArt from "./CaseArt.astro";
-import { caseOf } from "../cases";
-import type { Related } from "../caseLinks";
-import { path, type Lang } from "../i18n";
+import { caseOf } from "../content/cases/index";
+import type { Related } from "../content/cases/related";
+import { path, type Lang } from "../shared/i18n";
 
 interface Props { lang: Lang; related: Related }
 const { lang, related } = Astro.props;

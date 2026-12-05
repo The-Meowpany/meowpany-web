@@ -2,7 +2,7 @@
 // The real brand. The cat is always the pink one, in both themes: a page that also has the big cat
 // (src/components/Cat.astro) never shows two different ones. The wordmark follows the surface it sits on: `tone="light"`
 // gives the light wordmark on surfaces that are always dark (the footer).
-import { withBase } from "../lib/url";
+import { withBase } from "../shared/url";
 
 interface Props { size?: number; withText?: boolean; tone?: "auto" | "light" }
 const { size = 34, withText = true, tone = "auto" } = Astro.props;

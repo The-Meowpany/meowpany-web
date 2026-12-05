@@ -2,10 +2,10 @@
 // A partner's workbench: what they would earn, their link and QR, what to say, whether a contact fits,
 // answers to the usual doubts, and the form that registers a business under their name.
 import Icon from "./Icon.astro";
-import { industries } from "../industries";
-import { path, type Lang } from "../i18n";
-import { commissions } from "../pricing";
-import { inbox, services } from "../site";
+import { industries } from "../content/industries";
+import { path, type Lang } from "../shared/i18n";
+import { commissions } from "../content/pricing";
+import { inbox, services } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -182,10 +182,10 @@ const data = { pages, say: copy.say, hooks: copy.hooks, fits: copy.fits, someone
 </section>
 
 <script>
-  import { isBot, isEmail, leadSink } from "../lib/leads";
-  import { confetti } from "../lib/motion";
-  import { earnings, fit, message, partnerLink } from "../lib/partner";
-  import { recall, remember } from "../lib/memory";
+  import { isBot, isEmail, leadSink } from "../services/leads";
+  import { confetti } from "../presentation/motion";
+  import { earnings, fit, message, partnerLink } from "../domain/partner";
+  import { recall, remember } from "../domain/memory";
 
   const root = document.querySelector<HTMLElement>("[data-partner]");
   if (root) {

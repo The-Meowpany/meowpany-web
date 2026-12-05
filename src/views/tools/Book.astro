@@ -1,14 +1,14 @@
 ---
 // Interactive agenda for a 30-minute intro call. Slots come from the weekly availability in
-// src/site.ts (src/lib/slots.ts) and are shown in the visitor's time zone. A static site cannot lock
-// a slot, so the request reaches the team through src/lib/leads.ts and is confirmed by email; the
+// src/content/site.ts (src/domain/slots.ts) and are shown in the visitor's time zone. A static site cannot lock
+// a slot, so the request reaches the team through src/services/leads.ts and is confirmed by email; the
 // visitor can hold the time in their calendar meanwhile. "?for=prototype" preselects the free first
 // working version, the entry point of that offer.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import Guarantees from "../../components/Guarantees.astro";
-import type { Lang } from "../../i18n";
-import { availability, inbox, services } from "../../site";
+import type { Lang } from "../../shared/i18n";
+import { availability, inbox, services } from "../../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -133,9 +133,9 @@ const copy = {
 </Base>
 
 <script>
-  import { byDay, googleCalendarUrl, icsEvent, slots, zonedDate, type Availability } from "../../lib/slots";
-  import { isFree } from "../../lib/backend";
-  import { bookCall, isBot, isEmail, leadSink, takenTimes, type Lead } from "../../lib/leads";
+  import { byDay, googleCalendarUrl, icsEvent, slots, zonedDate, type Availability } from "../../domain/slots";
+  import { isFree } from "../../domain/calendar";
+  import { bookCall, isBot, isEmail, leadSink, takenTimes, type Lead } from "../../services/leads";
 
   const root = document.getElementById("agenda") as HTMLElement;
   const text = JSON.parse(root.dataset.text!);

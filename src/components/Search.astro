@@ -1,9 +1,9 @@
 ---
 // Site search: a dialog opened from the header (or with Ctrl+K / "/"). The index is a static file
-// (/search.json) fetched on first open; matching runs in the browser (src/lib/search.ts).
+// (/search.json) fetched on first open; matching runs in the browser (src/domain/search.ts).
 import Icon from "./Icon.astro";
-import { type Lang } from "../i18n";
-import { withBase } from "../lib/url";
+import { type Lang } from "../shared/i18n";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -22,7 +22,7 @@ const copy = {
   <p class="note" data-note>{copy.hint}</p>
 </dialog>
 <script>
-  import { search, type SearchEntry } from "../lib/search";
+  import { search, type SearchEntry } from "../domain/search";
 
   const dialog = document.querySelector<HTMLDialogElement>("[data-search]");
   const opener = document.querySelector<HTMLButtonElement>("[data-search-open]");

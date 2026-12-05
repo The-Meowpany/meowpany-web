@@ -1,10 +1,10 @@
 ---
 import Simple from "../../views/Simple.astro";
-import { controller } from "../../controller";
-import { inbox } from "../../site";
+import { dataController } from "../../content/privacy";
+import { inbox } from "../../content/site";
 ---
 <Simple lang="es" title="Política de privacidad" description="Cómo The Meowpany trata sus datos personales según la Ley 18.331.">
-  <p>The Meowpany (en adelante, "nosotros") es responsable de los datos personales que usted nos envía a través de este sitio{controller.name && controller.address && <span data-nosnippet>{` (${controller.name}, con domicilio en ${controller.address})`}</span>}. Los tratamos según la Ley 18.331 de Protección de Datos Personales de Uruguay.</p>
+  <p>The Meowpany (en adelante, "nosotros") es responsable de los datos personales que usted nos envía a través de este sitio{dataController.name && dataController.address && <span data-nosnippet>{` (${dataController.name}, con domicilio en ${dataController.address})`}</span>}. Los tratamos según la Ley 18.331 de Protección de Datos Personales de Uruguay.</p>
   <h2>Qué datos recogemos</h2>
   <p>Solo los que usted escribe en los formularios: nombre, empresa, correo, teléfono, la descripción de su proyecto y, en la auditoría, la dirección del sitio analizado. No usamos cookies de seguimiento ni publicidad.</p>
   <h2>Para qué los usamos</h2>
@@ -20,5 +20,5 @@ import { inbox } from "../../site";
   <h2>Cuánto tiempo los guardamos</h2>
   <p>Los certificados, hasta la fecha que se muestra al registrarse, y hasta 7 días más en copias de recuperación. El resto, mientras dure la relación comercial y el tiempo que exijan las obligaciones legales y contables.</p>
   <h2>Sus derechos</h2>
-  <p>Usted puede solicitar el acceso, la rectificación, la actualización, la inclusión o la supresión de sus datos, y retirar su consentimiento, gratis y con respuesta en 5 días hábiles, escribiendo a <a href={`mailto:${inbox("privacidad")}`}>{inbox("privacidad")}</a>. También puede presentar un reclamo ante la Unidad Reguladora y de Control de Datos Personales (URCDP).{controller.registry && ` Base inscripta: ${controller.registry}.`}</p>
+  <p>Usted puede solicitar el acceso, la rectificación, la actualización, la inclusión o la supresión de sus datos, y retirar su consentimiento, gratis y con respuesta en 5 días hábiles, escribiendo a <a href={`mailto:${inbox("privacidad")}`}>{inbox("privacidad")}</a>. También puede presentar un reclamo ante la Unidad Reguladora y de Control de Datos Personales (URCDP).{dataController.registry && ` Base inscripta: ${dataController.registry}.`}</p>
 </Simple>

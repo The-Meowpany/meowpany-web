@@ -1,10 +1,10 @@
 ---
 // Three-step quote request. There is no price list, so it collects what drives the price and
-// delivers it through src/lib/leads.ts: straight to the company inbox, or as an email ready to send.
+// delivers it through src/services/leads.ts: straight to the company inbox, or as an email ready to send.
 import Cat from "./Cat.astro";
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
-import { inbox, services } from "../site";
+import { path, type Lang } from "../shared/i18n";
+import { inbox, services } from "../content/site";
 
 const icons = { website: "layout-template", store: "shopping-bag", custom: "workflow", support: "life-buoy", hours: "globe" };
 
@@ -109,8 +109,8 @@ const privacyHref = path("privacy", lang);
 </form>
 
 <script>
-  import { isBot, isEmail, leadSink } from "../lib/leads";
-  import { forget, isFresh, recall, remember } from "../lib/memory";
+  import { isBot, isEmail, leadSink } from "../services/leads";
+  import { forget, isFresh, recall, remember } from "../domain/memory";
 
   for (const form of document.querySelectorAll<HTMLFormElement>("form.quote")) {
     const text = JSON.parse(form.dataset.text ?? "{}");

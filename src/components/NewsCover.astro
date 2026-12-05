@@ -3,7 +3,7 @@
 // without stock photos. The topic picks the colourway; the post's own icon picks the symbol and one
 // of four compositions, so stories on the same topic never look alike side by side.
 import Icon from "./Icon.astro";
-import type { Topic } from "../news";
+import type { Topic } from "../content/news";
 
 interface Props { topic: Topic; size?: "lg" | "md"; label: string; icon?: string }
 const { topic, size = "md", label } = Astro.props;

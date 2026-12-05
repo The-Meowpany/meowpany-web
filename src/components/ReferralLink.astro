@@ -1,10 +1,10 @@
 ---
-// A client creates their personal referral link: the code comes from their email (src/lib/referral.ts),
+// A client creates their personal referral link: the code comes from their email (src/domain/referral.ts),
 // the team gets a note of whose code it is, and the link can be copied or shared on WhatsApp.
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
-import { withBase } from "../lib/url";
-import { inbox, services } from "../site";
+import { path, type Lang } from "../shared/i18n";
+import { withBase } from "../shared/url";
+import { inbox, services } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -41,8 +41,8 @@ const origin = new URL(withBase(lang === "es" ? "/" : "/en/"), Astro.site).toStr
   </div>
 </form>
 <script>
-  import { isEmail, leadSink } from "../lib/leads";
-  import { codeFor, referralLink } from "../lib/referral";
+  import { isEmail, leadSink } from "../services/leads";
+  import { codeFor, referralLink } from "../domain/referral";
 
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-referral]")) {
     const text = JSON.parse(form.dataset.text!);

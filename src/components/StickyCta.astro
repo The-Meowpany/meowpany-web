@@ -2,9 +2,9 @@
 // On phones, a slim bar with the main action follows the reader once the first screen is behind
 // them. It shows the next opening in the call agenda and steps aside near the closing call to action
 // and the footer, and on pages that already are the booking or quote form.
-import { path, type Lang } from "../i18n";
-import { withoutBase } from "../lib/url";
-import { availability } from "../site";
+import { path, type Lang } from "../shared/i18n";
+import { withoutBase } from "../shared/url";
+import { availability } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -25,8 +25,8 @@ const skip = [path("book", lang), path("quote", lang)].map(withoutBase).includes
   </div>
 )}
 <script>
-  import { whenFree } from "../lib/agenda";
-  import { slotLabel } from "../lib/nextSlot";
+  import { whenFree } from "../services/agenda";
+  import { slotLabel } from "../domain/nextSlot";
 
   const bar = document.querySelector<HTMLElement>("[data-sticky]");
   if (bar) {

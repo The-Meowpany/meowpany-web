@@ -2,8 +2,8 @@
 // "See it working before you pay": how the free first working version goes, and what it promises.
 import Icon from "./Icon.astro";
 import ProjectPanel from "./ProjectPanel.astro";
-import { firstVersion } from "../content";
-import { path, type Lang, t } from "../i18n";
+import { firstVersion } from "../content/pages";
+import { path, type Lang, t } from "../shared/i18n";
 
 interface Props { lang: Lang; id?: string }
 const { lang, id } = Astro.props;

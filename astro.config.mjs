@@ -3,11 +3,11 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { routes } from "./src/i18n.ts";
+import { routes } from "./src/shared/i18n.ts";
 
 // Spanish pages keep their Spanish URLs (/agendar/) while their files are named in English, after the
 // English page they mirror (src/locales/es/book.astro). Each URL comes from the route table in
-// src/i18n.ts, the single source of truth for both languages, and a page without a route fails the build.
+// src/shared/i18n.ts, the single source of truth for both languages, and a page without a route fails the build.
 const localizedRoutes = {
   name: "localized-routes",
   hooks: {
@@ -20,7 +20,7 @@ const localizedRoutes = {
         if (!files.delete(file)) throw new Error(`No Spanish page src/locales/es/${file} for the route ${es}`);
         injectRoute({ pattern: es.slice(0, -1), entrypoint: `./src/locales/es/${file}` });
       }
-      if (files.size) throw new Error(`Spanish pages without a route in src/i18n.ts: ${[...files].join(", ")}`);
+      if (files.size) throw new Error(`Spanish pages without a route in src/shared/i18n.ts: ${[...files].join(", ")}`);
     },
   },
 };

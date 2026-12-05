@@ -7,10 +7,10 @@ import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
 import InDevelopment from "../components/InDevelopment.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { cases, logoSize } from "../cases";
-import { path, type Lang } from "../i18n";
-import { withBase } from "../lib/url";
-import { site } from "../site";
+import { cases, logoSize } from "../content/cases/index";
+import { path, type Lang } from "../shared/i18n";
+import { withBase } from "../shared/url";
+import { site } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

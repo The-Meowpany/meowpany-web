@@ -1,7 +1,7 @@
 ---
-// The badges and gifts below a certificate, filled in by src/lib/gifts.ts.
-import type { Lang } from "../i18n";
-import { workshopCopy } from "../workshops";
+// The badges and gifts below a certificate, filled in by src/presentation/gifts.ts.
+import type { Lang } from "../shared/i18n";
+import { workshopCopy } from "../content/workshop-copy";
 
 interface Props { lang: Lang }
 const copy = workshopCopy[Astro.props.lang].gifts;

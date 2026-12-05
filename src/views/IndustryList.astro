@@ -3,9 +3,9 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { type Lang } from "../i18n";
-import { industries, industryPath } from "../industries";
-import { withBase } from "../lib/url";
+import { type Lang } from "../shared/i18n";
+import { industries, industryPath } from "../content/industries";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

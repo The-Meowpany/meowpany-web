@@ -2,9 +2,9 @@
 // The badges of the talks, drawn by the same code that draws the ones people earn. A topic's badge can
 // be picked to ask for that talk, and whoever organizes an event can try how theirs would look.
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
-import { services } from "../site";
-import { themes } from "../lib/art/themes";
+import { path, type Lang } from "../shared/i18n";
+import { services } from "../content/site";
+import { themes } from "../presentation/art/themes";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -103,15 +103,15 @@ const copy = {
 </section>
 
 <script>
-  import { themes } from "../lib/art/themes";
-  import { confetti, tilt } from "../lib/motion";
+  import { themes } from "../presentation/art/themes";
+  import { confetti, tilt } from "../presentation/motion";
 
   const root = document.querySelector<HTMLElement>("[data-talk-badges]");
   const maker = document.querySelector<HTMLElement>("[data-maker]");
   if (root && maker) {
     const palette = themes;
     const text = JSON.parse(root.dataset.text!) as Record<string, string>;
-    const art = () => import("../lib/art/badge");
+    const art = () => import("../presentation/art/badge");
     // Drawn when they are about to be seen: the code and the font are only fetched by who scrolls here.
     const seen = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {

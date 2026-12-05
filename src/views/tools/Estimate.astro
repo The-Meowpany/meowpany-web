@@ -1,13 +1,13 @@
 ---
-// Project estimator. The visitor describes the system in business terms and src/lib/estimator.ts
+// Project estimator. The visitor describes the system in business terms and src/domain/estimator.ts
 // turns the answers into function points, with the same rules and calibration the team uses in Core.
 // The estimate updates live as they answer; if they leave an email, the proposal is also delivered
-// to the team (src/lib/leads.ts).
+// to the team (src/services/leads.ts).
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import Guarantees from "../../components/Guarantees.astro";
-import { path, type Lang } from "../../i18n";
-import { inbox, services } from "../../site";
+import { path, type Lang } from "../../shared/i18n";
+import { inbox, services } from "../../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -205,8 +205,8 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
 </Base>
 
 <script>
-  import { COMPLEXITY_LABELS, estimate, InvalidAnswers, KIND_LABELS, type Answers, type Estimate } from "../../lib/estimator";
-  import { isBot, isEmail, leadSink } from "../../lib/leads";
+  import { COMPLEXITY_LABELS, estimate, InvalidAnswers, KIND_LABELS, type Answers, type Estimate } from "../../domain/estimator";
+  import { isBot, isEmail, leadSink } from "../../services/leads";
 
   const form = document.getElementById("estimate-form") as HTMLFormElement;
   const output = document.getElementById("proposal") as HTMLElement;

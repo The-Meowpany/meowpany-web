@@ -7,8 +7,8 @@ import Audiences from "../components/Audiences.astro";
 import ValueScenes from "../components/ValueScenes.astro";
 import InsideScenes from "../components/InsideScenes.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { path, type Lang } from "../i18n";
-import { withBase } from "../lib/url";
+import { path, type Lang } from "../shared/i18n";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -119,7 +119,7 @@ const copy = {
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
 </Base>
 <script>
-  import { confetti, tilt } from "../lib/motion";
+  import { confetti, tilt } from "../presentation/motion";
 
   const cards = document.querySelectorAll<HTMLElement>("[data-value]");
   cards.forEach((card) => tilt(card, 9));

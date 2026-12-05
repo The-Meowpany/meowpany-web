@@ -1,12 +1,12 @@
 ---
 // Partner program: accountants who refer clients, independent closers who bring them in, and
-// business chambers that get terms for their members. Commission rates come from src/pricing.ts.
+// business chambers that get terms for their members. Commission rates come from src/content/pricing.ts.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import PartnerTools from "../components/PartnerTools.astro";
 import LeadForm from "../components/LeadForm.astro";
-import { path, type Lang } from "../i18n";
-import { commissions } from "../pricing";
+import { path, type Lang } from "../shared/i18n";
+import { commissions } from "../content/pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

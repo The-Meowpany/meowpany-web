@@ -1,9 +1,9 @@
 ---
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
-import { path, type Lang, t } from "../i18n";
-import { withBase } from "../lib/url";
-import { inbox, services, site, whatsappLink } from "../site";
+import { path, type Lang, t } from "../shared/i18n";
+import { withBase } from "../shared/url";
+import { inbox, services, site, whatsappLink } from "../content/site";
 
 interface Props { lang: Lang; newsletter?: boolean }
 const { lang, newsletter = true } = Astro.props;
@@ -91,7 +91,7 @@ const guide = withBase("/guia/");
 </footer>
 
 <script>
-  import { isBot, isEmail, leadSink, subscribe } from "../lib/leads";
+  import { isBot, isEmail, leadSink, subscribe } from "../services/leads";
 
   const form = document.querySelector<HTMLFormElement>("[data-subscribe]");
   form?.addEventListener("submit", async (event) => {

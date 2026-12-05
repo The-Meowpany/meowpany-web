@@ -4,9 +4,9 @@
 // rates) are left to each provider's own page on purpose.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
-import { path } from "../../i18n";
-import { withBase } from "../../lib/url";
-import { chapters, reviewed } from "../../guide";
+import { path } from "../../shared/i18n";
+import { withBase } from "../../shared/url";
+import { chapters, reviewed } from "../../content/guide";
 
 const date = reviewed.toLocaleDateString("es-UY", { month: "long", year: "numeric", timeZone: "UTC" });
 const checklist = [

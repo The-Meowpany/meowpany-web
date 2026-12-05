@@ -1,12 +1,12 @@
 ---
-// A certificate, empty until src/lib/certificate.ts fills it in. The drawing is followed by the same
+// A certificate, empty until src/presentation/certificate.ts fills it in. The drawing is followed by the same
 // information as text, which small screens and screen readers need.
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import Gifts from "./Gifts.astro";
-import { path, type Lang } from "../i18n";
-import { services } from "../site";
-import { workshopCopy } from "../workshops";
+import { path, type Lang } from "../shared/i18n";
+import { services } from "../content/site";
+import { workshopCopy } from "../content/workshop-copy";
 
 interface Props { lang: Lang; another?: boolean }
 const { lang, another = false } = Astro.props;

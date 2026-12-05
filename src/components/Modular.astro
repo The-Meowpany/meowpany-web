@@ -1,8 +1,8 @@
 ---
 // How projects are engineered: the module library and what it means for the client.
 import Icon from "./Icon.astro";
-import { modular } from "../content";
-import type { Lang } from "../i18n";
+import { modular } from "../content/pages";
+import type { Lang } from "../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

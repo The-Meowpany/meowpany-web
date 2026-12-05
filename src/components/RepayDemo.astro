@@ -2,7 +2,7 @@
 // POOLPA's idea, to play with: the same commitment as a fixed instalment or at the pace of sales. The
 // year is made up and has no rates or amounts: it shows a shape, it doesn't offer anything.
 import Icon from "./Icon.astro";
-import type { Lang } from "../i18n";
+import type { Lang } from "../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -29,7 +29,7 @@ const copy = {
 </div>
 
 <script>
-  import { year } from "../lib/repay";
+  import { year } from "../domain/repay";
 
   const root = document.querySelector<HTMLElement>("[data-repay]");
   if (root) {

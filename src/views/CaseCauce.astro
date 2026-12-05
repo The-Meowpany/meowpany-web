@@ -6,11 +6,11 @@ import Icon from "../components/Icon.astro";
 import CaseArt from "../components/CaseArt.astro";
 import InDevelopment from "../components/InDevelopment.astro";
 import NextCase from "../components/NextCase.astro";
-import { logoSize } from "../cases";
-import { seo } from "../seo";
+import { logoSize } from "../content/cases/index";
+import { seo } from "../shared/seo";
 import CtaBand from "../components/CtaBand.astro";
-import { path, type Lang } from "../i18n";
-import { withBase } from "../lib/url";
+import { path, type Lang } from "../shared/i18n";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

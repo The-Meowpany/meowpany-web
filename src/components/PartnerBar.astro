@@ -2,9 +2,9 @@
 // A slim bar under the header that points to the partner program. It stays out of the partner page
 // itself, and once dismissed it stays closed on this device (the flag is read before first paint).
 import Icon from "./Icon.astro";
-import { path, type Lang, t } from "../i18n";
-import { withoutBase } from "../lib/url";
-import { commissions } from "../pricing";
+import { path, type Lang, t } from "../shared/i18n";
+import { withoutBase } from "../shared/url";
+import { commissions } from "../content/pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

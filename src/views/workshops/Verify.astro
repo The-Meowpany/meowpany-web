@@ -1,9 +1,9 @@
 ---
 // Public verification, reached from a certificate's QR code.
 import Base from "../../layouts/Base.astro";
-import type { Lang } from "../../i18n";
-import { services } from "../../site";
-import { workshopCopy } from "../../workshops";
+import type { Lang } from "../../shared/i18n";
+import { services } from "../../content/site";
+import { workshopCopy } from "../../content/workshop-copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -47,11 +47,13 @@ const copy = text.verify;
 </Base>
 
 <script>
-  import { ApiError, cleanCode, errorText, formatDate, groupCode, keepHashOnSwitch, request, type Verification } from "../../lib/workshops";
-  import type { WorkshopCopy } from "../../workshops";
+  import { ApiError, WorkshopApi, type Verification } from "../../services/workshops-api";
+  import { cleanCode, errorText, formatDate, groupCode, keepHashOnSwitch } from "../../presentation/workshop-ui";
+  import type { WorkshopCopy } from "../../content/workshop-copy";
 
   const root = document.querySelector<HTMLElement>("[data-verify-page]")!;
   const { api = "" } = root.dataset;
+  const client = new WorkshopApi(api);
   const lang = root.dataset.lang === "en" ? "en" : "es";
   keepHashOnSwitch();
 
@@ -71,7 +73,7 @@ const copy = text.verify;
       if (code.length !== 16) return input.focus();
       button.disabled = true;
       try {
-        const seen = await request<Verification>(api, `/verify/${code}`);
+        const seen = await client.get<Verification>(`/verify/${code}`);
         result.dataset.state = seen.status;
         set("status", text.status[seen.status]);
         set("status-text", text.statusText[seen.status]);

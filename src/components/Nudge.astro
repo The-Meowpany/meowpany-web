@@ -4,11 +4,11 @@
 //   1. a returning visitor with a recent diagnosis is offered the call it recommended;
 //   2. a quote request left half done can be resumed;
 //   3. a first-time reader halfway down a page is offered the free guide (Spanish) or the diagnosis.
-// It reads only what this device stored (src/lib/memory.ts), shows at most once per visit, and a
+// It reads only what this device stored (src/domain/memory.ts), shows at most once per visit, and a
 // dismissal is respected for days.
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
-import { withBase, withoutBase } from "../lib/url";
+import { path, type Lang } from "../shared/i18n";
+import { withBase, withoutBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -49,7 +49,7 @@ const links = {
   </aside>
 )}
 <script>
-  import { isFresh, recall, remember } from "../lib/memory";
+  import { isFresh, recall, remember } from "../domain/memory";
 
   const card = document.querySelector<HTMLElement>("[data-nudge]");
   const seen = (() => { try { return sessionStorage.getItem("mp:nudged"); } catch { return null; } })();

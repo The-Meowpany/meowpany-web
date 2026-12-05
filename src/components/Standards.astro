@@ -1,8 +1,8 @@
 ---
 // Standards behind each project, and how the company protects information.
 import Icon from "./Icon.astro";
-import { security, standards } from "../content";
-import type { Lang } from "../i18n";
+import { security, standards } from "../content/pages";
+import type { Lang } from "../shared/i18n";
 
 interface Props { lang: Lang; withSecurity?: boolean }
 const { lang, withSecurity = true } = Astro.props;

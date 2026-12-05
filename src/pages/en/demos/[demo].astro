@@ -1,6 +1,6 @@
 ---
 import DemoPage from "../../../views/DemoPage.astro";
-import { industries, type DemoKey } from "../../../industries";
+import { industries, type DemoKey } from "../../../content/industries";
 
 export function getStaticPaths() {
   return industries.filter((industry) => industry.demo).map((industry) => ({ params: { demo: industry.demo as DemoKey } }));

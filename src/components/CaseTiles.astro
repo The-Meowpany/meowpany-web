@@ -1,8 +1,8 @@
 ---
 // A few cases side by side, for pages where they support a decision rather than being the subject.
 import CaseArt from "./CaseArt.astro";
-import { caseOf } from "../cases";
-import { path, type Lang, type RouteKey } from "../i18n";
+import { caseOf } from "../content/cases/index";
+import { path, type Lang, type RouteKey } from "../shared/i18n";
 
 interface Props { lang: Lang; keys: RouteKey[]; title: string }
 const { lang, keys, title } = Astro.props;

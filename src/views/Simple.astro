@@ -2,7 +2,7 @@
 // A content page: a header band (title and lead) and free-form content. Used by about, work,
 // resources, contact, process, privacy and terms.
 import Base from "../layouts/Base.astro";
-import type { Lang } from "../i18n";
+import type { Lang } from "../shared/i18n";
 
 interface Props { lang: Lang; title: string; description: string; lead?: string; noindex?: boolean; wide?: boolean }
 const { lang, title, description, lead, noindex, wide = false } = Astro.props;

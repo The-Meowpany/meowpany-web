@@ -8,11 +8,11 @@ import WhatsAppFloat from "../components/WhatsAppFloat.astro";
 import PartnerBar from "../components/PartnerBar.astro";
 import StickyCta from "../components/StickyCta.astro";
 import Nudge from "../components/Nudge.astro";
-import { alternate, type Lang, t } from "../i18n";
-import { services as integrations, site } from "../site";
-import { services } from "../content";
-import { withBase } from "../lib/url";
-import { routeOf, seoFor } from "../seo";
+import { alternate, type Lang, t } from "../shared/i18n";
+import { services as integrations, site } from "../content/site";
+import { services } from "../content/pages";
+import { withBase } from "../shared/url";
+import { routeOf, seoFor } from "../shared/seo";
 // Headings use Fira Sans 700 and 800: preloading them avoids a visible font swap on the first paint.
 import fira700 from "../styles/fonts/fira-sans-latin-700-normal.woff2?url";
 import fira800 from "../styles/fonts/fira-sans-latin-800-normal.woff2?url";
@@ -36,7 +36,7 @@ interface Props {
   ogId?: string;
 }
 const { lang, noindex = false, plain = false, parent, article = false, graph = [] } = Astro.props;
-// Route-level search copy (src/seo.ts) wins over what the view passes in.
+// Route-level search copy (src/shared/seo.ts) wins over what the view passes in.
 const tuned = seoFor(Astro.url.pathname, lang);
 const route = routeOf(Astro.url.pathname, lang);
 const title = tuned?.title ?? Astro.props.title;
@@ -111,7 +111,7 @@ const contentPolicy = [
   "font-src 'self'",
   // Newsletter (Buttondown) and the follow-up sheet (Google Apps Script) only when configured.
   "connect-src 'self' https://api.web3forms.com https://www.googleapis.com https://buttondown.com https://script.google.com https://script.googleusercontent.com" + (analytics ? " https://cloudflareinsights.com" : "") + (integrations.workshopsApi ? ` ${new URL(integrations.workshopsApi).origin}` : ""),
-  // Cal.com, when a booking link is configured (src/site.ts), shows its calendar in a frame.
+  // Cal.com, when a booking link is configured (src/content/site.ts), shows its calendar in a frame.
   "frame-src 'self' https://cal.com https://app.cal.com",
   "object-src 'none'",
   "base-uri 'self'",

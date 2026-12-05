@@ -2,9 +2,9 @@
 import Icon from "./Icon.astro";
 import Cat from "./Cat.astro";
 import Guarantees from "./Guarantees.astro";
-import { path, type Lang, t } from "../i18n";
-import { availability } from "../site";
-import { routeOf } from "../seo";
+import { path, type Lang, t } from "../shared/i18n";
+import { availability } from "../content/site";
+import { routeOf } from "../shared/seo";
 
 interface Props { lang: Lang; title: string; text: string; note?: { text: string; href: string; label: string } }
 const { lang, title, text, note } = Astro.props;
@@ -46,8 +46,8 @@ const cat = !sober && route !== "home";
 
 <script>
   // The next opening in the call agenda, in the visitor's time zone: a concrete, low-effort next step.
-  import { whenFree } from "../lib/agenda";
-  import { slotLabel } from "../lib/nextSlot";
+  import { whenFree } from "../services/agenda";
+  import { slotLabel } from "../domain/nextSlot";
 
   for (const line of document.querySelectorAll<HTMLElement>("[data-cta-slot]")) {
     whenFree(JSON.parse(line.dataset.availability!), (start) => {

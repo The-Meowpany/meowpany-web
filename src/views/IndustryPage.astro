@@ -7,11 +7,11 @@ import BeforeAfter from "../components/BeforeAfter.astro";
 import Faq from "../components/Faq.astro";
 import CtaBand from "../components/CtaBand.astro";
 import Guarantees from "../components/Guarantees.astro";
-import { path, type Lang } from "../i18n";
-import { industries, industryPath, type Industry } from "../industries";
+import { path, type Lang } from "../shared/i18n";
+import { industries, industryPath, type Industry } from "../content/industries";
 import RelatedCase from "../components/RelatedCase.astro";
-import { byIndustry } from "../caseLinks";
-import { withBase } from "../lib/url";
+import { byIndustry } from "../content/cases/related";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang; industry: Industry }
 const { lang, industry } = Astro.props;

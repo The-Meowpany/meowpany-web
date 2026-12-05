@@ -4,8 +4,8 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import Search from "./Search.astro";
-import { alternate, languages, path, type Lang, t } from "../i18n";
-import { withoutBase } from "../lib/url";
+import { alternate, languages, path, type Lang, t } from "../shared/i18n";
+import { withoutBase } from "../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

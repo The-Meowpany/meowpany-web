@@ -10,7 +10,7 @@
     "check": "astro check",
     "postinstall": "node scripts/use-wasm-compiler.mjs",
     "telemetry-off": "astro telemetry disable",
-    "test": "node --experimental-strip-types --test src/lib/*.test.ts"
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

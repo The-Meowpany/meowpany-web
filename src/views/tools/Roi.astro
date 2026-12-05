@@ -1,7 +1,7 @@
 ---
 // Return-on-investment calculator. Runs entirely in the browser with the tested function in lib/roi.ts.
 import Base from "../../layouts/Base.astro";
-import { path, type Lang } from "../../i18n";
+import { path, type Lang } from "../../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -99,7 +99,7 @@ const copy = {
 </style>
 
 <script>
-  import { roi, type RoiInput } from "../../lib/roi";
+  import { roi, type RoiInput } from "../../domain/roi";
 
   const form = document.getElementById("roi-form") as HTMLFormElement;
   const text = JSON.parse(form.dataset.text!);

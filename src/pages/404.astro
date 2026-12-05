@@ -1,17 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import Cat from "../components/Cat.astro";
-import { path } from "../i18n";
+import { path, t } from "../shared/i18n";
+const es = t("es").notFound;
+const en = t("en").notFound;
 ---
-<Base lang="es" title="Página no encontrada" description="Esta página no existe." noindex>
+<Base lang="es" title={es.title} description={es.description} noindex>
   <section class="section center">
     <div class="wrap">
-      <span class="lost"><span class="bubble">¿Miau?</span><Cat /></span>
-      <h1>Este gato se perdió</h1>
-      <p class="lead">La página que busca no existe o cambió de lugar. <span lang="en">This page doesn't exist.</span></p>
+      <span class="lost"><span class="bubble">{es.bubble}</span><Cat /></span>
+      <h1>{es.heading}</h1>
+      <p class="lead">{es.text} <span lang="en">{en.text}</span></p>
       <div class="actions" style="justify-content:center">
-        <a class="btn btn-accent" href={path("home", "es")}>Volver al inicio</a>
-        <a class="btn btn-ghost" href={path("home", "en")} lang="en">English home</a>
+        <a class="btn btn-accent" href={path("home", "es")}>{es.back}</a>
+        <a class="btn btn-ghost" href={path("home", "en")} lang="en">{es.other}</a>
       </div>
     </div>
   </section>

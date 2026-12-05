@@ -2,8 +2,8 @@
 // The end of a case leads to the next one, so reading them all never takes going back.
 import Icon from "./Icon.astro";
 import CaseArt from "./CaseArt.astro";
-import { cases } from "../cases";
-import { path, type Lang, type RouteKey } from "../i18n";
+import { cases } from "../content/cases/index";
+import { path, type Lang, type RouteKey } from "../shared/i18n";
 
 interface Props { lang: Lang; id: RouteKey }
 const { lang, id } = Astro.props;

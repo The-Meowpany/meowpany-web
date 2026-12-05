@@ -2,9 +2,9 @@
 // A person's certificate. Its key travels after the "#", which browsers never send to the web server.
 import Base from "../../layouts/Base.astro";
 import CertificateCard from "../../components/CertificateCard.astro";
-import type { Lang } from "../../i18n";
-import { services } from "../../site";
-import { workshopCopy } from "../../workshops";
+import type { Lang } from "../../shared/i18n";
+import { services } from "../../content/site";
+import { workshopCopy } from "../../content/workshop-copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -25,9 +25,10 @@ const text = workshopCopy[lang];
 </Base>
 
 <script>
-  import { showCertificate } from "../../lib/certificate";
-  import { ApiError, errorText, keepHashOnSwitch, request, type Certificate } from "../../lib/workshops";
-  import type { WorkshopCopy } from "../../workshops";
+  import { showCertificate } from "../../presentation/certificate";
+  import { ApiError, WorkshopApi, type Certificate } from "../../services/workshops-api";
+  import { errorText, keepHashOnSwitch } from "../../presentation/workshop-ui";
+  import type { WorkshopCopy } from "../../content/workshop-copy";
 
   const card = document.querySelector<HTMLElement>("[data-certificate]")!;
   const box = document.querySelector<HTMLElement>("[data-message]")!;
@@ -45,7 +46,7 @@ const text = workshopCopy[lang];
     if (!token) { message.textContent = text.certificate.missing; return; }
     message.textContent = text.loading;
     try {
-      const cert = await request<Certificate>(api, "/certificate", { headers: { Authorization: `Bearer ${token.replace(/[^\w-]/g, "")}` } });
+      const cert = await new WorkshopApi(api).get<Certificate>("/certificate", { headers: { Authorization: `Bearer ${token.replace(/[^\w-]/g, "")}` } });
       box.hidden = true;
       showCertificate(card, cert, token);
     } catch (error) {

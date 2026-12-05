@@ -1,7 +1,7 @@
 ---
 // The line drawing behind each case's name, on its card and at the top of its page. Each one says
 // something about the project. Colours come from --ln (lines) set by whoever uses it.
-import type { Art } from "../cases";
+import type { Art } from "../content/cases/index";
 interface Props { art: Art }
 const { art } = Astro.props;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);

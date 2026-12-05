@@ -1,6 +1,6 @@
 // robots.txt, built from the site's own address so the sitemap link follows the domain.
 import type { APIRoute } from "astro";
-import { withBase } from "../lib/url";
+import { withBase } from "../shared/url";
 
 export const GET: APIRoute = ({ site }) => {
   const sitemap = new URL(withBase("/sitemap-index.xml"), site);

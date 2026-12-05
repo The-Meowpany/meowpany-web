@@ -4,9 +4,9 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import NewsCover from "../components/NewsCover.astro";
-import { formatDate, newsPath, posts, readingMinutes } from "../news";
-import { withBase } from "../lib/url";
-import type { Lang } from "../i18n";
+import { formatDate, newsPath, posts, readingMinutes } from "../content/news";
+import { withBase } from "../shared/url";
+import type { Lang } from "../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
-import { posts } from "../../../news";
-import { withBase } from "../../../lib/url";
+import { posts } from "../../../content/news";
+import { withBase } from "../../../shared/url";
 
 const escape = (text: string) => text.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 

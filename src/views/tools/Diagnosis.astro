@@ -1,11 +1,11 @@
 ---
-// The 2-minute diagnosis: one question at a time, scored in the browser by src/lib/diagnosis.ts.
+// The 2-minute diagnosis: one question at a time, scored in the browser by src/domain/diagnosis.ts.
 // Nothing is sent anywhere; the result ends in a concrete next step.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import LeadForm from "../../components/LeadForm.astro";
-import { path, type Lang } from "../../i18n";
-import { withBase } from "../../lib/url";
+import { path, type Lang } from "../../shared/i18n";
+import { withBase } from "../../shared/url";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -128,8 +128,8 @@ const serviceLinks = Object.fromEntries(["website", "store", "custom", "support"
 </Base>
 
 <script>
-  import { diagnose, type Question } from "../../lib/diagnosis";
-  import { remember } from "../../lib/memory";
+  import { diagnose, type Question } from "../../domain/diagnosis";
+  import { remember } from "../../domain/memory";
 
   const root = document.querySelector<HTMLElement>("[data-quiz]")!;
   const text = JSON.parse(root.dataset.text!);

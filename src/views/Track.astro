@@ -4,8 +4,8 @@
 import Base from "../layouts/Base.astro";
 import Cat from "../components/Cat.astro";
 import Icon from "../components/Icon.astro";
-import { path, type Lang } from "../i18n";
-import { services, whatsappLink } from "../site";
+import { path, type Lang } from "../shared/i18n";
+import { services, whatsappLink } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -69,7 +69,7 @@ const mouths = ["M-14 8q14-13 28 0", "M-13 5q13-6 26 0", "M-13 3q13 3 26 0", "M-
 </Base>
 
 <script>
-  import { DELIVERED, keyOf, readProject, sendReview } from "../lib/project";
+  import { DELIVERED, keyOf, readProject, sendReview } from "../domain/project";
 
   const root = document.querySelector<HTMLElement>("[data-track]")!;
   const text = JSON.parse(root.dataset.text!);

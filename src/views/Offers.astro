@@ -1,12 +1,12 @@
 ---
-// Standing offers. Every figure comes from src/pricing.ts, and every benefit is written into the
+// Standing offers. Every figure comes from src/content/pricing.ts, and every benefit is written into the
 // client's proposal, so nothing here depends on a deadline or a countdown.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CtaBand from "../components/CtaBand.astro";
 import ReferralLink from "../components/ReferralLink.astro";
-import { path, type Lang } from "../i18n";
-import { offers } from "../pricing";
+import { path, type Lang } from "../shared/i18n";
+import { offers } from "../content/pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

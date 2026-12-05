@@ -3,10 +3,10 @@
 // `detailed` shows the full card (services page); without it the card is a summary.
 import Icon from "./Icon.astro";
 import ServiceArt from "./ServiceArt.astro";
-import { byService } from "../caseLinks";
-import { caseOf } from "../cases";
-import { services } from "../content";
-import { path, type Lang } from "../i18n";
+import { byService } from "../content/cases/related";
+import { caseOf } from "../content/cases/index";
+import { services } from "../content/pages";
+import { path, type Lang } from "../shared/i18n";
 
 interface Props { lang: Lang; detailed?: boolean; only?: string[] }
 const { lang, detailed = false, only } = Astro.props;

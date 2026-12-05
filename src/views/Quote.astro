@@ -4,11 +4,11 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CaseTiles from "../components/CaseTiles.astro";
-import { onQuote } from "../caseLinks";
+import { onQuote } from "../content/cases/related";
 import QuoteForm from "../components/QuoteForm.astro";
 import Guarantees from "../components/Guarantees.astro";
-import { path, type Lang } from "../i18n";
-import { inbox } from "../site";
+import { path, type Lang } from "../shared/i18n";
+import { inbox } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

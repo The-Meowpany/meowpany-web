@@ -1,13 +1,13 @@
 ---
-// Talks and workshops: the next ones when there are any (src/events.ts), the topics we cover, and a
+// Talks and workshops: the next ones when there are any (src/content/events.ts), the topics we cover, and a
 // way to be notified. Nothing is listed until it is actually scheduled.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import LeadForm from "../components/LeadForm.astro";
 import TalkBadges from "../components/TalkBadges.astro";
-import { upcoming } from "../events";
-import { path, type Lang } from "../i18n";
-import { services } from "../site";
+import { upcoming } from "../content/events";
+import { path, type Lang } from "../shared/i18n";
+import { services } from "../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;

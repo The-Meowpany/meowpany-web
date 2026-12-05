@@ -1,10 +1,10 @@
 ---
 // Free website audit. The visitor's browser asks Google PageSpeed Insights to run Lighthouse on the
-// site (src/lib/audit.ts) and this page renders the report. If the visitor leaves an email, the
-// summary also reaches the team (src/lib/leads.ts).
+// site (src/domain/audit.ts) and this page renders the report. If the visitor leaves an email, the
+// summary also reaches the team (src/services/leads.ts).
 import Base from "../../layouts/Base.astro";
-import { path, type Lang } from "../../i18n";
-import { inbox, services } from "../../site";
+import { path, type Lang } from "../../shared/i18n";
+import { inbox, services } from "../../content/site";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -66,8 +66,8 @@ const copy = {
 </Base>
 
 <script>
-  import { normalizeUrl, runAudit, type Report } from "../../lib/audit";
-  import { isBot, isEmail, leadSink } from "../../lib/leads";
+  import { normalizeUrl, runAudit, type Report } from "../../domain/audit";
+  import { isBot, isEmail, leadSink } from "../../services/leads";
 
   const form = document.getElementById("audit-form") as HTMLFormElement;
   const output = document.getElementById("audit-report") as HTMLElement;

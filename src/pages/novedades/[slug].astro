@@ -1,6 +1,6 @@
 ---
 import NewsPost from "../../views/NewsPost.astro";
-import { posts } from "../../news";
+import { posts } from "../../content/news";
 
 export function getStaticPaths() {
   return posts("es").map((post) => ({ params: { slug: post.slug }, props: { post } }));

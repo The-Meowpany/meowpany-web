@@ -1,5 +1,5 @@
 ---
-// The page cases share. Its content is in src/cases.ts and src/casesOwn.ts.
+// The page cases share. Its content is in src/content/cases/index.ts and src/content/cases/own.ts.
 import "@fontsource/instrument-serif/latin-400.css";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
@@ -7,10 +7,10 @@ import CaseArt from "../components/CaseArt.astro";
 import NextCase from "../components/NextCase.astro";
 import RepayDemo from "../components/RepayDemo.astro";
 import CtaBand from "../components/CtaBand.astro";
-import { caseOf } from "../cases";
-import { path, type Lang, type RouteKey } from "../i18n";
-import { withBase } from "../lib/url";
-import { seo } from "../seo";
+import { caseOf } from "../content/cases/index";
+import { path, type Lang, type RouteKey } from "../shared/i18n";
+import { withBase } from "../shared/url";
+import { seo } from "../shared/seo";
 
 interface Props { lang: Lang; id: RouteKey }
 const { lang, id } = Astro.props;

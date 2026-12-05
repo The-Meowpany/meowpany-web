@@ -3,17 +3,17 @@
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import CertificateCard from "../../components/CertificateCard.astro";
-import { path, type Lang } from "../../i18n";
-import { controller } from "../../controller";
-import { inbox, services } from "../../site";
-import { fill } from "../../lib/workshops";
-import { workshopCopy } from "../../workshops";
+import { path, type Lang } from "../../shared/i18n";
+import { dataController } from "../../content/privacy";
+import { inbox, services } from "../../content/site";
+import { fill } from "../../presentation/workshop-ui";
+import { workshopCopy } from "../../content/workshop-copy";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const text = workshopCopy[lang];
 const copy = text.register;
-const responsible = controller.name && controller.address ? fill(copy.controllerAt, controller) : "The Meowpany";
+const responsible = dataController.name && dataController.address ? fill(copy.controllerAt, dataController) : "The Meowpany";
 const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-pin", "clock", "mail"];
 ---
 <Base lang={lang} title={copy.title} description={copy.description} noindex plain>
@@ -71,7 +71,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
                     <div><dt><span class="tile"><Icon name={noticeIcons[i]} /></span>{term}</dt><dd data-template={detail}></dd></div>
                   ))}
                 </dl>
-                {controller.registry && <p class="registry">{copy.registry.replace("{registry}", controller.registry)}</p>}
+                {dataController.registry && <p class="registry">{copy.registry.replace("{registry}", dataController.registry)}</p>}
               </details>
             </div>
             <fieldset class="field" aria-describedby="consent-error">
@@ -94,15 +94,17 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
 </Base>
 
 <script>
-  import { showCertificate } from "../../lib/certificate";
-  import { ApiError, cleanCode, errorText, fill, formatDate, keepHashOnSwitch, newToken, organizersOf, request, type Certificate, type Lookup } from "../../lib/workshops";
-  import type { WorkshopCopy } from "../../workshops";
+  import { showCertificate } from "../../presentation/certificate";
+  import { ApiError, WorkshopApi, type Certificate, type Lookup } from "../../services/workshops-api";
+  import { cleanCode, errorText, fill, formatDate, keepHashOnSwitch, newToken, organizersOf } from "../../presentation/workshop-ui";
+  import type { WorkshopCopy } from "../../content/workshop-copy";
 
   const root = document.querySelector<HTMLElement>("[data-register]")!;
   const updateSwitch = keepHashOnSwitch();
 
   if (root.dataset.api) {
     const { api = "", privacy = "", page = "", controller = "" } = root.dataset;
+    const client = new WorkshopApi(api);
     const lang = root.dataset.lang === "en" ? "en" : "es";
     const text = JSON.parse(root.dataset.text!) as WorkshopCopy;
     const copy = text.register;
@@ -147,7 +149,7 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
       button.textContent = text.loading;
       showError("");
       try {
-        const found = await request<Lookup>(api, `/events/${code}`);
+        const found = await client.get<Lookup>(`/events/${code}`);
         if (found.state === "open") {
           history.replaceState(null, "", `#${code}`);
           updateSwitch();
@@ -231,10 +233,8 @@ const noticeIcons = ["shield-check", "file-text", "award", "info", "eye", "map-p
         token ||= newToken();
       }
       try {
-        const cert = await request<Certificate>(api, "/registrations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code: lookup.event.code, token, name, minor: minor === "yes", guardian: minor === "yes", consent: lookup.consentVersion }),
+        const cert = await client.post<Certificate>("/registrations", {
+          code: lookup.event.code, token, name, minor: minor === "yes", guardian: minor === "yes", consent: lookup.consentVersion,
         });
         try { sessionStorage.removeItem(pending); } catch { /* no storage, nothing to clear */ }
         const another = card.querySelector<HTMLAnchorElement>("[data-another]")!;

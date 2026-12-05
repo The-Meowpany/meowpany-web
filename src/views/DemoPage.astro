@@ -8,9 +8,9 @@ import CtaBand from "../components/CtaBand.astro";
 import DemoClinic from "../components/demos/DemoClinic.astro";
 import DemoStore from "../components/demos/DemoStore.astro";
 import DemoRestaurant from "../components/demos/DemoRestaurant.astro";
-import { type Lang } from "../i18n";
-import { industries, industryPath, type DemoKey } from "../industries";
-import { withBase } from "../lib/url";
+import { type Lang } from "../shared/i18n";
+import { industries, industryPath, type DemoKey } from "../content/industries";
+import { withBase } from "../shared/url";
 
 interface Props { lang: Lang; demo: DemoKey }
 const { lang, demo } = Astro.props;

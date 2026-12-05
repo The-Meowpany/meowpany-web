@@ -1,8 +1,8 @@
 ---
 // "What do you need?" on the home page: tick goals, see the matching service at once. Runs in the
-// browser with src/lib/matcher.ts and sends nothing.
+// browser with src/domain/matcher.ts and sends nothing.
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
+import { path, type Lang } from "../shared/i18n";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -47,7 +47,7 @@ const links = Object.fromEntries(Object.keys(copy.needs).map((need) => [need, `$
   </div>
 </div>
 <script>
-  import { match, type Goal } from "../lib/matcher";
+  import { match, type Goal } from "../domain/matcher";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-matcher]")) {
     const text = JSON.parse(root.dataset.text!);
