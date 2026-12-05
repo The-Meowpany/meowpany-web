@@ -131,9 +131,8 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   }
   // The chirp is short; re-triggering it faster than it lasts only restarts it,
   // which sounds broken when the logo is spammed, so ignore presses that arrive
-  // inside that window. With reduced motion the hop does not play either, so the
-  // sound stays in step with the visual.
-  const CHIRP_GAP = 280;
+  // inside that window. Matches the hop duration so sound and motion stay in step.
+  const CHIRP_GAP = 340;
   let lastPlayed = 0;
   const play = () => {
     if (!chirp) return;
