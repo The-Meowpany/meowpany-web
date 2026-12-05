@@ -79,7 +79,14 @@ async function open(file) {
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve) => { socket.onopen = resolve; });
   let id = 0; const pending = new Map();
-  socket.onmessage = (event) => { const message = JSON.parse(event.data); pending.get(message.id)?.(message.result); pending.delete(message.id); };
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (typeof message?.id !== "number") return;
+    const resolve = pending.get(message.id);
+    if (typeof resolve !== "function") return;
+    resolve(message.result);
+    pending.delete(message.id);
+  };
   const send = (method, params = {}) => new Promise((resolve) => { pending.set(++id, resolve); socket.send(JSON.stringify({ id, method, params })); });
   await send("Emulation.setDeviceMetricsOverride", { width: 600, height: 340, deviceScaleFactor: 2, mobile: false });
   await send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
