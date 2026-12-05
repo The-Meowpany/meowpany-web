@@ -170,6 +170,10 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .home :global(.cat) { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
   .home:hover :global(.cat) { transform: rotate(-8deg) scale(1.06); }
   .home.bounce :global(.cat) { animation: logo-hop 340ms var(--ease); }
+  @media (prefers-reduced-motion: reduce) {
+    .home :global(.cat) { transition: none; }
+    .home.bounce :global(.cat) { animation: none; }
+  }
   @keyframes logo-hop {
     0% { transform: rotate(-8deg) scale(1.06); }
     30% { transform: translateY(-520px) rotate(6deg) scale(1.12); }
