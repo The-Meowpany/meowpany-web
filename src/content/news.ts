@@ -3,7 +3,7 @@
 import type { Lang } from "../shared/i18n";
 import { withBase } from "../shared/url";
 
-type Module = { frontmatter: { title: string; date: string | Date; summary: string; tag: string; topic?: Topic; icon?: string; pinned?: boolean }; compiledContent?: () => string | Promise<string> };
+type Module = { frontmatter: { title: string; date: string | Date; summary: string; tag: string; topic?: Topic; icon?: string; pinned?: boolean; /** Public slug, when the file is named differently. */ slug?: string }; compiledContent?: () => string | Promise<string> };
 
 const sources: Record<Lang, Record<string, Module>> = {
   es: import.meta.glob<Module>("./news/es/*.md", { eager: true }),
@@ -18,7 +18,7 @@ export type Post = { slug: string; title: string; date: Date; summary: string; /
 export function posts(lang: Lang): Post[] {
   return Object.entries(sources[lang])
     .map(([file, module]) => ({
-      slug: file.split("/").pop()!.replace(/\.md$/, ""),
+      slug: module.frontmatter.slug ?? file.split("/").pop()!.replace(/\.md$/, ""),
       title: module.frontmatter.title,
       date: new Date(module.frontmatter.date),
       summary: module.frontmatter.summary,

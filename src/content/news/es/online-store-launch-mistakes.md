@@ -1,4 +1,5 @@
 ---
+slug: "errores-al-lanzar-una-tienda"
 title: "7 errores comunes al lanzar una tienda en línea"
 date: 2026-11-27
 summary: "Los tropiezos que más ventas cuestan en los primeros meses, y cómo evitarlos antes de abrir."

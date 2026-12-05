@@ -1,4 +1,5 @@
 ---
+slug: "puntos-de-funcion"
 title: "Cómo estimamos un proyecto: los puntos de función, explicados"
 date: 2026-11-26
 summary: "El método IFPUG que usamos para pasar de «qué tiene que hacer el sistema» a horas, plazo y precio, con un ejemplo completo."
