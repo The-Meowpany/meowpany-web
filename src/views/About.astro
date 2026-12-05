@@ -212,7 +212,6 @@ const copy = {
     .opening h1 i:hover { translate: 0 -0.07em; }
     @keyframes ab-letter { from { opacity: 0; transform: translateY(0.55em) rotate(14deg); } 65% { opacity: 1; transform: translateY(-0.06em) rotate(-2deg); } }
     .opening h1 .o { position: relative; overflow: visible; }
-    .opening h1 .o::after { content: ""; position: absolute; inset: calc(var(--o) * -0.115); border-radius: 50%; background: conic-gradient(transparent 0 78%, rgb(202 103 142 / 60%) 92%, transparent); mask: radial-gradient(closest-side, transparent 76%, #000 77.5%); animation: ab-turn 5s linear infinite; }
     .opening h1 .o { animation: ab-pop 800ms var(--ease) both; }
     .person { animation: ab-rise 1000ms 200ms var(--ease) both; }
     .poster .lead, .poster h2 { animation: rise 800ms 600ms var(--ease) both; }
