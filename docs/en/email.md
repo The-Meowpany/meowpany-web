@@ -10,7 +10,7 @@ filter per alias puts each message under its own label.
 
 ## Aliases the site uses
 
-Defined in `src/site.ts` (`inbox(...)`). Adding one means adding it here and in Gmail too.
+Defined in `src/content/site.ts` (`inbox(...)`). Adding one means adding it here and in Gmail too.
 
 | Alias | Used by | Suggested label |
 | --- | --- | --- |

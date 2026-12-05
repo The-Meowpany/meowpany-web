@@ -12,7 +12,7 @@ Dos aclaraciones:
 
 ## Alias que usa el sitio
 
-Están definidos en `src/site.ts` (`inbox(...)`). Si se agrega uno, se agrega también aquí y en Gmail.
+Están definidos en `src/content/site.ts` (`inbox(...)`). Si se agrega uno, se agrega también aquí y en Gmail.
 
 | Alias | Lo usa | Etiqueta sugerida |
 | --- | --- | --- |
@@ -74,4 +74,4 @@ escrito y dirigido al alias del canal (tabla de arriba), así cae en la etiqueta
 - Quien vea un alias puede deducir la dirección principal. No es un mecanismo de seguridad, solo de
   orden.
 - Cuando exista el dominio `meowpany.com`, los alias pasan a ser buzones o reenvíos
-  (`cotizaciones@meowpany.com`); basta con cambiar `inbox()` en `src/site.ts`.
+  (`cotizaciones@meowpany.com`); basta con cambiar `inbox()` en `src/content/site.ts`.

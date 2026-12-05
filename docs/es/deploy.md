@@ -6,12 +6,12 @@ El sitio son archivos estáticos que se publican con GitHub Pages, gratuito para
 ## La primera vez
 
 1. Hacer público el repositorio (en el plan Free, Pages solo sirve repositorios públicos). No hay
-   nada secreto en él: las claves de `src/site.ts` son públicas por diseño.
+   nada secreto en él: las claves de `src/content/site.ts` son públicas por diseño.
 2. En la configuración del repositorio, en **Pages**, elegir **GitHub Actions** como **Source**.
 3. Hacer push a `master` o ejecutar a mano el workflow `pages`. El sitio queda en
    `https://meowpany.us.ci/`. La dirección de GitHub Pages
    (`https://the-meowpany.github.io/meowpany-web/`) redirige a la dirección propia.
-4. Completar `src/site.ts`: la clave de acceso de Web3Forms (gratuita, ligada al correo de la empresa),
+4. Completar `src/content/site.ts`: la clave de acceso de Web3Forms (gratuita, ligada al correo de la empresa),
    una clave de la API de PageSpeed Insights restringida al dominio del sitio (gratuita; la auditoría
    la necesita) y, si se quiere, el enlace de reservas de Cal.com.
 5. Comprobarlo: ejecutar PageSpeed Insights sobre la página de inicio (objetivo: 95 o más en celular)

@@ -6,12 +6,12 @@ The site is plain static files published with GitHub Pages, which is free for pu
 ## First time
 
 1. Make the repository public (Pages on the Free plan only serves public repositories). Nothing in
-   it is secret: the keys in `src/site.ts` are public by design.
+   it is secret: the keys in `src/content/site.ts` are public by design.
 2. In the repository settings, under **Pages**, set **Source** to **GitHub Actions**.
 3. Push to `master`, or run the `pages` workflow by hand. The site appears at
    `https://meowpany.us.ci/`. The GitHub Pages address
    (`https://the-meowpany.github.io/meowpany-web/`) redirects to the custom domain.
-4. Fill in `src/site.ts`: the Web3Forms access key (free, tied to the company inbox) and a PageSpeed
+4. Fill in `src/content/site.ts`: the Web3Forms access key (free, tied to the company inbox) and a PageSpeed
    Insights API key restricted to the site's domain (free; audits need it), and optionally the
    Cal.com booking link.
 5. Check it: run PageSpeed Insights on the home page (goal: 95 or more on mobile) and send a test

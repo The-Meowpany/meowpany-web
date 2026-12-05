@@ -1,11 +1,11 @@
 # Integraciones
 
 El sitio es estático (GitHub Pages): todo lo que necesita un servicio externo funciona desde el navegador
-con claves públicas, que cada servicio ata al dominio. Los valores van en `src/site.ts`. Mientras un valor
+con claves públicas, que cada servicio ata al dominio. Los valores van en `src/content/site.ts`. Mientras un valor
 está vacío, el sitio sigue funcionando: los formularios abren el correo del visitante y los bloques que
 dependen de ese servicio no se muestran.
 
-| Valor en `src/site.ts` | Servicio | Qué habilita |
+| Valor en `src/content/site.ts` | Servicio | Qué habilita |
 | --- | --- | --- |
 | `services.backend` | Google Apps Script | Formularios, agenda, boletín y planilla, gratis y en una sola cuenta |
 | `services.analytics` | Cloudflare Web Analytics | Visitas, sin cookies |
@@ -21,7 +21,7 @@ dependen de ese servicio no se muestran.
 
 Un script en la cuenta de Google de la empresa recibe los formularios, avisa por correo, llena la planilla,
 reserva las llamadas en el calendario (con enlace de Meet) y lleva el boletín con doble confirmación. El código
-está en `integrations/google/Code.js` y sus pruebas en `src/lib/backend.test.ts`.
+está en `integrations/google/Code.js` y sus pruebas en `src/services/backend.test.ts`.
 
 1. Con la cuenta `themeowpany@gmail.com`, cree una planilla de Google llamada «Meowpany web».
 2. *Extensiones → Apps Script*: borre lo que haya y pegue el contenido de `integrations/google/Code.js`.
@@ -34,7 +34,7 @@ está en `integrations/google/Code.js` y sus pruebas en `src/lib/backend.test.ts
 Para enviar un boletín, complete la pestaña «Envío» de la planilla (asunto en B1, texto en B2) y use su menú
 *The Meowpany*. La cuenta gratuita permite 100 correos por día. Al cambiar el script, use
 *Administrar implementaciones → Editar → Nueva versión*, para conservar la URL. Si cambia `availability` en
-`src/site.ts`, cambie también `HOURS` en el script.
+`src/content/site.ts`, cambie también `HOURS` en el script.
 
 ## Medición sin cookies
 

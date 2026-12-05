@@ -1,11 +1,11 @@
 # Integrations
 
 The site is static (GitHub Pages). Everything that needs an outside service runs from the browser with
-public keys, and each service ties its key to the domain. The values live in `src/site.ts`. While a value
+public keys, and each service ties its key to the domain. The values live in `src/content/site.ts`. While a value
 is empty the site keeps working: forms open the visitor's email app, and blocks that depend on that service
 stay hidden.
 
-| Value in `src/site.ts` | Service | What it enables |
+| Value in `src/content/site.ts` | Service | What it enables |
 | --- | --- | --- |
 | `services.backend` | Google Apps Script | Forms, agenda, newsletter and sheet, free on one account |
 | `services.analytics` | Cloudflare Web Analytics | Visits, without cookies |

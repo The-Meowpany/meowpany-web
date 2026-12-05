@@ -26,41 +26,44 @@ el workflow de Pages los completa. Sin ellos, la compilación asume la raíz del
 
 | Página | Qué obtiene el visitante | Respaldada por |
 | --- | --- | --- |
-| `/auditoria/`, `/en/audit/` | Una auditoría real de su sitio, con las correcciones ordenadas por impacto | `src/lib/audit.ts`: Google PageSpeed Insights desde el navegador |
-| `/estimar/`, `/en/estimate/` | Una propuesta imprimible dimensionada con puntos de función IFPUG | `src/lib/estimator.ts`, en el navegador, con la calibración de Core |
-| `/retorno/`, `/en/roi/` | Cuánto le cuesta el trabajo manual y en cuánto tiempo se recupera la inversión | `src/lib/roi.ts`, en el navegador |
-| `/agendar/`, `/en/book/` | Una llamada de 30 minutos, o la primera versión funcional gratis (`?for=prototype`) | Enlace de Cal.com, o una solicitud por `src/lib/leads.ts` |
+| `/auditoria/`, `/en/audit/` | Una auditoría real de su sitio, con las correcciones ordenadas por impacto | `src/domain/audit.ts`: Google PageSpeed Insights desde el navegador |
+| `/estimar/`, `/en/estimate/` | Una propuesta imprimible dimensionada con puntos de función IFPUG | `src/domain/estimator.ts`, en el navegador, con la calibración de Core |
+| `/retorno/`, `/en/roi/` | Cuánto le cuesta el trabajo manual y en cuánto tiempo se recupera la inversión | `src/domain/roi.ts`, en el navegador |
+| `/agendar/`, `/en/book/` | Una llamada de 30 minutos, o la primera versión funcional gratis (`?for=prototype`) | Enlace de Cal.com, o una solicitud por `src/services/leads.ts` |
 
-Todos los formularios entregan por `src/lib/leads.ts`: un contrato `LeadSink` con un adaptador de
+Todos los formularios entregan por `src/services/leads.ts`: un contrato `LeadSink` con un adaptador de
 Web3Forms y el correo como respaldo. Sumar un proveedor es sumar un adaptador, sin tocar los formularios.
 
-`npm test` ejecuta las pruebas unitarias de `src/lib/`.
+`npm test` ejecuta las pruebas unitarias que están junto a su módulo en `src/domain/`, `src/services/` y
+`src/presentation/`.
 
 ## Dónde está cada cosa
 
 | Ruta | Qué contiene |
 | --- | --- |
-| `src/i18n.ts` | Las rutas en ambos idiomas y los textos compartidos de la interfaz |
-| `src/content.ts` | Todo dato que afirma el sitio, en ambos idiomas: servicios, proceso, garantías, cifras de mercado con su fuente, herramientas, preguntas frecuentes y la oferta de primera versión. Las cifras salen del plan de negocio (revisión 99) |
-| `src/pricing.ts` | Condiciones de lanzamiento y planes de soporte. No hay lista de precios: cada proyecto se cotiza aparte |
-| `src/site.ts` | Correo, número de WhatsApp, LinkedIn y las claves públicas de los servicios de formularios, agenda y auditoría |
-| `src/lib/` | Lógica del navegador con pruebas unitarias. `leads.ts`, `audit.ts` y `estimator.ts` son los módulos `web-leads`, `web-audit` y `estimator` de meowpany-engineering (0.1.0); se cambian primero allí |
-| `src/news/` | Novedades en Markdown (`es/` y `en/`): un archivo nuevo es una novedad nueva, en el listado, en el RSS y en la portada |
-| `src/site.ts` → `availability` | Horario de llamadas, anticipación, horizonte y feriados de la agenda (`src/lib/slots.ts`) |
-| `src/views/Brand.astro` | El manual de marca (`/marca/`, `/en/brand/`) |
+| `src/shared/i18n.ts` | Las rutas en ambos idiomas y los textos compartidos de la interfaz |
+| `src/content/pages.ts` | Todo dato que afirma el sitio, en ambos idiomas: servicios, proceso, garantías, cifras de mercado con su fuente, herramientas, preguntas frecuentes y la oferta de primera versión. Las cifras salen del plan de negocio (revisión 99) |
+| `src/content/pricing.ts` | Condiciones de lanzamiento y planes de soporte. No hay lista de precios: cada proyecto se cotiza aparte |
+| `src/content/site.ts` | Correo, número de WhatsApp, LinkedIn y las claves públicas de los servicios de formularios, agenda y auditoría |
+| `src/content/` | Todo lo que publica el sitio: configuración, textos de página, precios, rubros, casos y novedades en Markdown (`news/es/`, `news/en/`) |
+| `src/domain/` | Reglas de negocio con pruebas unitarias, sin red ni DOM: agenda, estimación, retorno, diagnóstico, búsqueda. `audit.ts` y `estimator.ts` son los módulos `web-audit` y `estimator` de meowpany-engineering (0.1.0); se cambian primero allí |
+| `src/services/` | Adaptadores hacia lo que vive fuera del sitio: el backend de formularios, los destinos de consultas, la agenda y el servidor de talleres |
+| `src/presentation/` | Código solo del navegador que dibuja o da formato: certificados, insignias, PDF, movimiento y los textos de las páginas de talleres |
+| `src/shared/` | Módulos que usan todas las capas: rutas y textos de interfaz (`i18n.ts`), textos de búsqueda (`seo.ts`) y ayuda de URL |
+| `src/content/site.ts` → `availability` | Horario de llamadas, anticipación, horizonte y feriados de la agenda (`src/domain/slots.ts`) |
 | `src/styles/global.css` | El sistema de diseño, sobre los colores de la marca: rosa capucha #CA678E, carbón #433F45 y gris cálido |
 | `public/brand/` | Los activos reales de la marca, tomados de Core: el gato (SVG) y el logotipo (PNG, con una copia clara para fondos oscuros) |
 | `src/views/` | Diseños de página compartidos por las rutas en español y en inglés |
-| `src/locales/es/` | Las páginas en español, con nombre en inglés según la página que reflejan; sus URL en español salen de `src/i18n.ts` |
+| `src/locales/es/` | Las páginas en español, con nombre en inglés según la página que reflejan; sus URL en español salen de `src/shared/i18n.ts` |
 | `src/pages/` | La página de inicio en español y las rutas en inglés bajo `/en/` |
 | `src/layouts/Base.astro` | La estructura de la página, incluida la Content-Security-Policy (Pages no puede enviar encabezados) |
 
 ## Antes de publicar
 
-- Configure el número de WhatsApp en `src/site.ts`; mientras esté vacío, los botones de WhatsApp
+- Configure el número de WhatsApp en `src/content/site.ts`; mientras esté vacío, los botones de WhatsApp
   quedan ocultos.
 - Cree una clave de acceso gratuita de Web3Forms con themeowpany+web@gmail.com (ver [email.md](email.md)) y póngala en
-  `services.web3formsKey` de `src/site.ts`. Mientras tanto, los formularios abren el correo del visitante.
+  `services.web3formsKey` de `src/content/site.ts`. Mientras tanto, los formularios abren el correo del visitante.
 - Cree una clave gratuita de la API de PageSpeed Insights restringida al dominio del sitio y póngala
   en `services.pagespeedKey`: sin ella, Google suele rechazar las auditorías por falta de cupo.
 - Opcional: un enlace de reservas de Cal.com (`services.bookingUrl`).
