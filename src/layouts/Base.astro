@@ -98,8 +98,8 @@ const schema = {
   ],
 };
 
-// Participants' pages are not measured.
-const analytics = plain ? "" : integrations.analytics;
+// Participants' pages are not measured; the beacon also stays off in dev so it never pollutes the console.
+const analytics = import.meta.env.PROD && !plain ? integrations.analytics : "";
 
 // GitHub Pages cannot send response headers, so the content policy travels in the page itself.
 // connect-src lists the only services the browser talks to: the form inbox and PageSpeed Insights.

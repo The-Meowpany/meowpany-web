@@ -20,15 +20,17 @@ test("WhatsApp float is present with a link", async ({ page }) => {
   await expect(link).toHaveAttribute("href", /wa\.me/);
 });
 
-test("no console errors on home", async ({ page }) => {
+test("no console errors or uncaught exceptions on home", async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (msg) => {
     if (msg.type() !== "error") return;
-    const text = msg.text();
-    // Cloudflare insights is blocked on localhost; not an app error.
-    if (text.includes("cloudflareinsights") || text.includes("ERR_CONNECTION_REFUSED") || text.includes("ERR_FAILED")) return;
-    errors.push(text);
+    const url = msg.location().url;
+    // Known third-party / optional-backend noise that is not an app error.
+    if (url.includes("cloudflareinsights") || url.includes("localhost:8787")) return;
+    if (msg.text().includes("cloudflareinsights")) return;
+    errors.push(msg.text());
   });
+  page.on("pageerror", (err) => errors.push(err.message));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   expect(errors).toEqual([]);

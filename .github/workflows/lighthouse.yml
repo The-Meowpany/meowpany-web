@@ -25,6 +25,5 @@ jobs:
       - name: Run Lighthouse on the built site
         uses: treosh/lighthouse-ci-action@v12
         with:
-          uploadArtifacts: true
           temporaryPublicStorage: true
           configPath: ./.lighthouserc.json
