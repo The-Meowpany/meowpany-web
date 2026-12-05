@@ -60,8 +60,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     event.preventDefault();
     langs.style.setProperty("--at", link.dataset.switch ?? "0");
     langs.classList.add("switching");
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => location.assign(link.href), reduced ? 0 : 260);
+    setTimeout(() => location.assign(link.href), 260);
   });
   // A small menu toggle for phones; on wider screens the navigation is always visible.
   const header = document.querySelector<HTMLElement>("[data-header]");
@@ -99,7 +98,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
       try { localStorage.setItem("theme", next); } catch {}
       syncTheme();
     };
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+    if (!document.startViewTransition) return apply();
     const { left, top, width, height } = themeButton.getBoundingClientRect();
     const x = left + width / 2;
     const y = top + height / 2;
@@ -138,7 +137,6 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   let lastPlayed = 0;
   const play = () => {
     if (!chirp) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const now = performance.now();
     if (now - lastPlayed < CHIRP_GAP) return;
     lastPlayed = now;
@@ -151,16 +149,13 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
     const mouse = event as MouseEvent;
     if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
     if (mouse.detail === 0) play();
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) {
-      home.classList.remove("bounce");
-      void home.offsetWidth;
-      home.classList.add("bounce");
-      home.addEventListener("animationend", () => home.classList.remove("bounce"), { once: true });
-    }
+    home.classList.remove("bounce");
+    void home.offsetWidth;
+    home.classList.add("bounce");
+    home.addEventListener("animationend", () => home.classList.remove("bounce"), { once: true });
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     event.preventDefault();
-    setTimeout(() => location.assign(home.href), reduced ? 0 : 300);
+    setTimeout(() => location.assign(home.href), 300);
   });
 </script>
 
@@ -180,10 +175,6 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   .home :global(.cat) { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--ease); }
   .home:hover :global(.cat) { transform: rotate(-8deg) scale(1.06); }
   .home.bounce :global(.cat) { animation: logo-hop 340ms var(--ease); }
-  @media (prefers-reduced-motion: reduce) {
-    .home :global(.cat) { transition: none; }
-    .home.bounce :global(.cat) { animation: none; }
-  }
   @keyframes logo-hop {
     0% { transform: rotate(-8deg) scale(1.06); }
     30% { transform: translateY(-520px) rotate(6deg) scale(1.12); }

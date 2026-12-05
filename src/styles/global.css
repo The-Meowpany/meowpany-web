@@ -460,25 +460,4 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 .wrap > p.limits { max-width: 44rem; }
 main .wrap > p.note { max-width: 38rem; }
 
-/* Respect the visitor's request for less motion: keep the content, drop the choreography. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .reveal.visible { opacity: 1; transform: none; }
-  .page-head h1, .page-head h1 ~ *, .page-head h1 ~ * ~ * { animation: none; opacity: 1; transform: none; }
-  .page-head h1::after { animation: none; transform: scaleX(1); }
-  .section-head h2::after { transition: none; transform: scaleX(1); }
-  .section-head.in h2::after { transform: scaleX(1); }
-  .wa-float, .nudge { animation: none; opacity: 1; transition: none; }
-  .quiet .wa-float, .quiet .nudge { opacity: 0; }
-  /* Inputs and dialogs keep their focus ring; only motion is removed. */
-  input, select, textarea, button, a { transition: none; }
-  @view-transition { navigation: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
-}
+
