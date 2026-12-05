@@ -109,6 +109,12 @@ test("the client sends a simple request and survives an unreachable calendar", a
   assert.equal(isFree(new Date(2000), 30, [[1000, 2000]]), true);
 });
 
+/** Every URL in a text, parsed, so checks compare the address itself and not a substring of it. */
+const linksIn = (text: string) =>
+  [...text.matchAll(/https?:\/\/[^\s"'<>]+/g)].flatMap(([raw]) => {
+    try { return [new URL(raw.replace(/[.,;:!?)]+$/, ""))]; } catch { return []; }
+  });
+
 test("a request opens a private page and is acknowledged once, without echoing the form", () => {
   const s = script();
   const send = () => s.post({ action: "lead", kind: "quote", name: "Ana Ruiz <b>win</b>", email: "ana@example.com", language: "es", message: "Buy at http://spam.example" });
@@ -117,7 +123,8 @@ test("a request opens a private page and is acknowledged once, without echoing t
   assert.equal(mine.length, 1);
   assert.ok(!/spam|win/.test(mine[0].body));
   const token = s.sheets.Proyectos[1][1];
-  assert.ok(mine[0].body.includes(`https://meowpany.us.ci/seguimiento/#${token}`));
+  const tracking = new URL(`https://meowpany.us.ci/seguimiento/#${token}`);
+  assert.ok(linksIn(mine[0].body).some((link) => link.href === tracking.href));
   const page = s.context.doGet({ parameter: { action: "project", token } });
   assert.deepEqual({ name: page.name, step: page.step, preview: page.preview, reviewed: page.reviewed }, { name: "Ana", step: 0, preview: "", reviewed: false });
   assert.ok(!JSON.stringify(page).includes("example.com"), "no address leaves the sheet");
@@ -150,5 +157,5 @@ test("tomorrow's calls are reminded once, and only ours", () => {
   s.context.remindCalls();
   s.context.remindCalls();
   assert.deepEqual(s.mails.map((m) => m.to), ["ana@example.com"]);
-  assert.ok(s.mails[0].body.includes("https://meet.example/x"));
+  assert.ok(linksIn(s.mails[0].body).some((link) => link.hostname === "meet.example" && link.pathname === "/x"));
 });
