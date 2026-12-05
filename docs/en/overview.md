@@ -54,7 +54,7 @@ an email fallback. Adding a provider means adding an adapter, not touching the f
 | `src/styles/global.css` | The design system, built on the brand colours: hood pink #CA678E, charcoal #433F45, warm grey |
 | `public/brand/` | The real brand assets from Core: the cat mark (SVG) and the wordmark (PNG, plus a light copy for dark backgrounds) |
 | `src/views/` | Page layouts shared by the Spanish and English routes |
-| `src/locales/es/` | Spanish pages, named in English after the page they mirror; their Spanish URLs come from `src/shared/i18n.ts` |
+| `src/locales/es/` | Spanish pages, named in English after the page they mirror; their Spanish URLs come from `src/shared/i18n.ts`, and the guide's from `astro.config.mjs` |
 | `src/pages/` | The Spanish home page and the English routes under `/en/` |
 | `src/layouts/Base.astro` | Page shell, including the Content-Security-Policy (Pages cannot send headers) |
 
