@@ -153,7 +153,7 @@ const contentPolicy = [
           const ref = new URLSearchParams(location.search).get("ref");
           if (ref && /^[0-9A-Za-z]{4,12}$/.test(ref)) localStorage.setItem("mp:ref", JSON.stringify({ code: ref.toUpperCase(), at: Date.now() }));
         } catch {}
-        const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        const dark = stored ? stored === "dark" : false;
         root.dataset.theme = dark ? "dark" : "light";
       })();
     </script>
