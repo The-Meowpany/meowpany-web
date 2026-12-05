@@ -99,7 +99,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
       try { localStorage.setItem("theme", next); } catch {}
       syncTheme();
     };
-    if (!document.startViewTransition) return apply();
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
     const { left, top, width, height } = themeButton.getBoundingClientRect();
     const x = left + width / 2;
     const y = top + height / 2;
