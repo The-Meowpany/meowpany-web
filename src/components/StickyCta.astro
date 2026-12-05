@@ -55,7 +55,7 @@ const skip = [path("book", lang), path("quote", lang)].map(withoutBase).includes
       padding: 0.7rem max(16px, env(safe-area-inset-left)) calc(0.7rem + env(safe-area-inset-bottom));
       background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px);
       border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -20px rgb(0 0 0 / 35%);
-      transform: translateY(110%); transition: transform 320ms var(--ease);
+      transform: translateY(110%); transition: transform 420ms var(--ease), opacity 300ms var(--ease);
     }
     .sticky-cta.on { transform: none; }
     .text { display: grid; line-height: 1.25; min-width: 0; }

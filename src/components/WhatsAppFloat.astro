@@ -50,6 +50,6 @@ const onFormPage = formPages.has(withoutBase(Astro.url.pathname).replace(/\/$/, 
   @media (max-width: 560px) { .wa-float span { display: none; } .wa-float { padding: 0; width: 54px; justify-content: center; } }
   @media print { .wa-float { display: none; } }
   /* On phones the sticky call-to-action bar takes the bottom edge; the button moves up above it. */
-  .wa-float { transition: bottom 320ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  .wa-float { transition: bottom 420ms var(--ease), transform 200ms var(--ease), box-shadow 200ms var(--ease); }
   @media (max-width: 720px) { :global(.has-sticky) .wa-float { bottom: calc(78px + env(safe-area-inset-bottom)); } }
 </style>

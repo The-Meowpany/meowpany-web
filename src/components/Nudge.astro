@@ -76,11 +76,25 @@ const links = {
       card.querySelector("[data-text]")!.textContent = text[`${kind}Text`];
       card.querySelector("[data-cta]")!.textContent = text[`${kind}Cta`];
       card.querySelector<HTMLAnchorElement>("[data-go]")!.href = links[kind];
+      card.classList.remove("closing");
       card.hidden = false;
       document.documentElement.classList.add("has-nudge");
       try { sessionStorage.setItem("mp:nudged", "1"); } catch { /* fine without */ }
     };
-    card.querySelector("[data-close]")?.addEventListener("click", () => { mark(); card.hidden = true; document.documentElement.classList.remove("has-nudge"); });
+    const dismiss = () => {
+      if (card.hidden || card.classList.contains("closing")) return;
+      card.classList.add("closing");
+      let closed = false;
+      const done = () => {
+        if (closed) return;
+        closed = true;
+        card.hidden = true;
+        document.documentElement.classList.remove("has-nudge");
+      };
+      card.addEventListener("transitionend", done, { once: true });
+      setTimeout(done, 350);
+    };
+    card.querySelector("[data-close]")?.addEventListener("click", () => { mark(); dismiss(); });
     card.querySelector("[data-go]")?.addEventListener("click", mark);
 
     if (kind === "resume" || kind === "draft") {
@@ -102,8 +116,10 @@ const links = {
     width: min(360px, calc(100vw - 2rem)); display: grid; grid-template-columns: auto 1fr auto; gap: 0.85rem; align-items: start;
     padding: 1rem 0.85rem 1rem 1rem; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--bg); box-shadow: var(--shadow-lg);
     animation: nudge-in 450ms var(--ease) both;
+    transition: opacity 280ms var(--ease), transform 280ms var(--ease);
   }
   .nudge[hidden] { display: none; }
+  .nudge.closing { opacity: 0; transform: translateY(10px); }
   .icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--primary); }
   .icon :global(svg) { width: 18px; height: 18px; }
   .body strong { display: block; font-size: 0.95rem; line-height: 1.3; }
