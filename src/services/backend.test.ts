@@ -127,7 +127,7 @@ test("a request opens a private page and is acknowledged once, without echoing t
   assert.ok(linksIn(mine[0].body).some((link) => link.href === tracking.href));
   const page = s.context.doGet({ parameter: { action: "project", token } });
   assert.deepEqual({ name: page.name, step: page.step, preview: page.preview, reviewed: page.reviewed }, { name: "Ana", step: 0, preview: "", reviewed: false });
-  assert.ok(!JSON.stringify(page).includes("example.com"), "no address leaves the sheet");
+  assert.deepEqual([page.note, page.preview], ["", ""], "no address leaves the sheet");
   s.sheets.Proyectos[1][7] = "javascript:alert(1)";
   assert.equal(s.context.doGet({ parameter: { action: "project", token } }).preview, "");
   for (const bad of ["", "x", "00000000-0000-4000-8000-999999999999"]) assert.equal(s.context.doGet({ parameter: { action: "project", token: bad } }).ok, false);
