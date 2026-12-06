@@ -17,8 +17,10 @@ const guide = withBase("/guia/");
     <div class="brand">
       <Logo size={25} />
       <p class="blurb">{copy.footer.blurb}</p>
-      <p class="meta"><Icon name="map-pin" />{copy.footer.meta}</p>
-      <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
+      <div class="contact">
+        <p class="meta"><Icon name="map-pin" />{copy.footer.meta}</p>
+        <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
+      </div>
     </div>
 
     <nav aria-label={copy.footer.services}>
@@ -64,8 +66,8 @@ const guide = withBase("/guia/");
       <ul>
         <li><a href={path("book", lang)}>{copy.nav.book}</a></li>
         <li><a href={path("contact", lang)}>{copy.nav.contact}</a></li>
-        {whatsapp && <li><a href={whatsapp} rel="noopener" target="_blank">{copy.whatsapp}</a></li>}
-        {site.linkedin && <li><a href={site.linkedin} rel="noopener" target="_blank">{copy.footer.linkedin}</a></li>}
+        {whatsapp && <li><a class="ext" href={whatsapp} rel="noopener" target="_blank">{copy.whatsapp}<Icon name="arrow-up-right" /></a></li>}
+        {site.linkedin && <li><a class="ext" href={site.linkedin} rel="noopener" target="_blank">{copy.footer.linkedin}<Icon name="arrow-up-right" /></a></li>}
       </ul>
     </nav>
   </div>
@@ -100,7 +102,7 @@ const guide = withBase("/guia/");
         <a href={path("security", lang)}>{copy.footer.security}</a>
         <a href={path("terms", lang)}>{copy.footer.terms}</a>
       </nav>
-      <a class="to-top" href="#top">{copy.footer.top}<Icon name="arrow-up" /></a>
+      <button type="button" class="to-top" data-to-top>{copy.footer.top}<Icon name="arrow-up" /></button>
     </div>
   </div>
 </footer>
@@ -124,22 +126,30 @@ const guide = withBase("/guia/");
     status.textContent = delivery === "sent" ? text.done : text.drafted;
     if (delivery === "sent") form.querySelector(".row")?.setAttribute("hidden", "");
   });
+
+  // No hash in the address: the reader stays on the same page and the link keeps working on reload.
+  for (const button of document.querySelectorAll("[data-to-top]")) {
+    button.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
 </script>
 
 <style>
   .site-footer {
     background: var(--surface-dark); color: #c9c3cb;
-    border-top: 1px solid #2b272e;
+    position: relative;
     padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(2.25rem, 4vw, 3rem);
   }
-  .grid { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3rem); align-items: start; }
+  /* A short brand line where the footer begins, so it does not start as one more grey block. */
+  .site-footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 40%, transparent) 35%, transparent 72%); }
+  .grid { display: grid; grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr)); gap: clamp(1.75rem, 3vw, 2.5rem); align-items: start; }
 
   .brand .blurb { max-width: 34ch; margin: 1.1rem 0 0; color: #b8b0ba; font-size: 0.92rem; line-height: 1.65; }
-  .brand .meta { display: flex; align-items: center; gap: 0.4rem; margin: 0.9rem 0 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
+  .brand .contact { display: grid; gap: 0.3rem; margin-top: 0.9rem; }
+  .brand .meta { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
   .brand .meta :global(svg) { flex: none; width: 14px; height: 14px; }
   .email {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    margin-top: 1rem; min-height: 36px;
+    min-height: 36px;
     color: #f3f0f2; font-size: 0.9rem; font-weight: 600; text-decoration: none;
     border-bottom: 1px solid #3a353c;
   }
@@ -153,9 +163,11 @@ const guide = withBase("/guia/");
   ul { display: grid; gap: 0.1rem; list-style: none; margin: 0; padding: 0; }
   ul a {
     display: inline-flex; align-items: center; min-height: 34px; padding: 0.2rem 0;
-    color: #cfc8d2; font-size: 0.91rem; line-height: 1.4; text-decoration: none;
+    color: #cfc8d2; font-size: 0.9rem; line-height: 1.4; text-decoration: none;
   }
   ul a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  ul a.ext :global(svg) { width: 11px; height: 11px; margin-left: 0.1rem; opacity: 0.5; }
+  ul a.ext:hover :global(svg) { opacity: 1; }
   a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 2px; }
 
   /* The newsletter belongs across the full width: inside the brand column it made that column
@@ -194,20 +206,22 @@ const guide = withBase("/guia/");
   .legal nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
   .legal a { display: inline-flex; align-items: center; min-height: 34px; color: #b8b0ba; text-decoration: none; }
   .legal a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
-  .to-top { gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid #3a353c; border-radius: 999px; font-size: 0.78rem; }
+  .to-top { gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid #3a353c; border-radius: 999px; background: none; color: #b8b0ba; font: inherit; font-size: 0.78rem; cursor: pointer; }
   .to-top :global(svg) { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
-  .to-top:hover { border-color: #4a444c; text-decoration: none; }
+  .to-top:hover { border-color: #4a444c; color: #ffffff; }
   .to-top:hover :global(svg) { transform: translateY(-2px); }
 
   /* Tablet landscape still fits four columns of links; from there down, the brand takes the full
      width and the links sit in two rows of two, so nothing is squeezed into a narrow column. */
-  @media (max-width: 1080px) {
+  @media (max-width: 1200px) {
     .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .brand { grid-column: 1 / -1; }
-    .brand .blurb { max-width: 52ch; }
+    .brand .blurb { max-width: 62ch; }
+    /* With the whole width, the place and the address share one line. */
+    .brand .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.4rem; }
   }
   @media (max-width: 860px) {
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(1.75rem, 4vw, 2.5rem); }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.5rem; }
     ul a { min-height: 38px; }
   }
   @media (max-width: 760px) {
@@ -220,6 +234,7 @@ const guide = withBase("/guia/");
     .subscribe input[type="email"] { min-height: 48px; padding: 0.65rem 0.9rem; font-size: 1rem; }
     .legal { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
     .legal .end { width: 100%; margin-left: 0; justify-content: flex-start; gap: 0.25rem 1.25rem; }
+    .legal .to-top { margin-left: auto; }
     .legal a { display: inline-flex; align-items: center; min-height: 40px; }
   }
   @media (max-width: 400px) {
