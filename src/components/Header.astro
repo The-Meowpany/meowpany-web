@@ -121,9 +121,9 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  // The logo answers a click: the cat hops and chirps. With a mouse the page waits for the hop; on a
-  // touch screen the tap goes straight to the page.
-  const home = document.querySelector<HTMLAnchorElement>(".home");
+  // The logo answers a click: the cat hops and chirps. Navigation waits for the hop, so the
+  // chirp is heard on touch screens too.
+  const home = document.querySelector<HTMLAnchorElement>(".site-header .home");
   const chirp = home?.dataset.chirp ? new Audio(home.dataset.chirp) : null;
   if (chirp) {
     chirp.preload = "auto";
@@ -147,12 +147,11 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
   home?.addEventListener("click", (event) => {
     const mouse = event as MouseEvent;
     if (mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
-    if (mouse.detail === 0) play();
+    play();
     home.classList.remove("bounce");
     void home.offsetWidth;
     home.classList.add("bounce");
     home.addEventListener("animationend", () => home.classList.remove("bounce"), { once: true });
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     event.preventDefault();
     setTimeout(() => location.assign(home.href), 300);
   });
