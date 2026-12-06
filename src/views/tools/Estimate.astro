@@ -403,74 +403,75 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
   form.addEventListener("submit", (event) => { event.preventDefault(); submit(); });
 
   // ---------- Shareable link ----------
+  const TOGGLES = ["online_payments", "notifications", "multiple_locations", "multilingual"];
+  const fieldsetFor = (list: string) => form.querySelector<HTMLElement>(`[data-list=${list}]`)!.closest("fieldset") as HTMLElement;
+
   function shareUrl() {
     const data = new FormData(form);
+    const field = (key: string) => String(data.get(key) ?? "").trim();
     const state = {
-      p: String(data.get("project_name") ?? "").trim(),
-      e: collect("entities").map((x) => `${x.name}|${x.size ?? ""}`).join(","),
-      r: collect("reports").map((x) => `${x.name}|${x.complexity ?? ""}`).join(","),
-      i: collect("integrations").map((x) => x.name).join(","),
-      t: ["online_payments", "notifications", "multiple_locations", "multilingual"].filter((k) => data.has(k)),
+      p: field("project_name"),
+      e: collect("entities").map((x) => [x.name, x.size ?? ""]),
+      r: collect("reports").map((x) => [x.name, x.complexity ?? ""]),
+      i: collect("integrations").map((x) => x.name),
+      t: TOGGLES.filter((key) => data.has(key)),
       roles: Number(data.get("roles") || 1),
       scale: String(data.get("scale") ?? ""),
       logic: String(data.get("logic") ?? ""),
-      name: String(data.get("name") ?? ""),
-      company: String(data.get("company") ?? ""),
-      email: String(data.get("email") ?? ""),
+      name: field("name"),
+      company: field("company"),
+      email: field("email"),
     };
-    const url = new URL(location.href);
     const bytes = new TextEncoder().encode(JSON.stringify(state));
-    const bin = String.fromCharCode(...bytes);
-    url.search = `?e=${encodeURIComponent(btoa(bin))}`;
+    const url = new URL(location.href);
+    url.search = `?e=${encodeURIComponent(btoa(String.fromCharCode(...bytes)))}`;
     return url.toString();
   }
 
   function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
-    const raw = params.get("e");
+    const raw = new URLSearchParams(location.search).get("e");
     if (!raw) return;
-    let state: any;
+    let state: Record<string, any>;
     try {
       const bin = atob(raw);
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      state = JSON.parse(new TextDecoder().decode(bytes));
+      state = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     } catch { return; }
     if (!state || typeof state !== "object") return;
-    const nameInput = form.querySelector<HTMLInputElement>("input[name=project_name]")!;
-    nameInput.value = String(state.p ?? "");
-    // Reset dynamic rows
+
     for (const list of ["entities", "reports", "integrations"]) {
-      const fs = form.querySelector<HTMLElement>(`[data-list=${list}]`)!.closest("fieldset") as HTMLElement;
-      fs.querySelectorAll("[data-rows] li").forEach((li) => li.remove());
+      fieldsetFor(list).querySelectorAll("[data-rows] li").forEach((li) => li.remove());
     }
-    const split = (s: string) => (s ? s.split(",").map((x) => x.split("|")) : []);
-    for (const [name] of split(state.e)) if (name) addRow(form.querySelector<HTMLElement>("[data-list=entities]")!.closest("fieldset") as HTMLElement, name, false);
-    // set sizes
-    [...form.querySelectorAll<HTMLElement>("[data-list=entities] li")].forEach((li, idx) => {
-      const sel = li.querySelector<HTMLSelectElement>("select[name=size]");
-      const v = split(state.e)[idx]?.[1];
-      if (sel && v) sel.value = v;
-    });
-    for (const [name] of split(state.r)) if (name) addRow(form.querySelector<HTMLElement>("[data-list=reports]")!.closest("fieldset") as HTMLElement, name, false);
-    [...form.querySelectorAll<HTMLElement>("[data-list=reports] li")].forEach((li, idx) => {
-      const sel = li.querySelector<HTMLSelectElement>("select[name=complexity]");
-      const v = split(state.r)[idx]?.[1];
-      if (sel && v) sel.value = v;
-    });
-    for (const name of (state.i ? String(state.i).split(",") : [])) if (name) addRow(form.querySelector<HTMLElement>("[data-list=integrations]")!.closest("fieldset") as HTMLElement, name, false);
-    for (const key of ["online_payments", "notifications", "multiple_locations", "multilingual"]) {
+    const fillPairs = (list: string, rows: unknown, select: string) => {
+      if (!Array.isArray(rows)) return;
+      const fs = fieldsetFor(list);
+      for (const pair of rows) {
+        if (!Array.isArray(pair) || !pair[0]) continue;
+        addRow(fs, String(pair[0]), false);
+        const all = fs.querySelectorAll<HTMLLIElement>("[data-rows] li");
+        const sel = all[all.length - 1].querySelector<HTMLSelectElement>(`select[name=${select}]`);
+        if (sel && pair[1]) sel.value = String(pair[1]);
+      }
+    };
+    fillPairs("entities", state.e, "size");
+    fillPairs("reports", state.r, "complexity");
+    if (Array.isArray(state.i)) for (const name of state.i) if (name) addRow(fieldsetFor("integrations"), String(name), false);
+
+    form.querySelector<HTMLInputElement>("input[name=project_name]")!.value = String(state.p ?? "");
+    for (const key of TOGGLES) {
       const cb = form.querySelector<HTMLInputElement>(`input[name=${key}]`);
       if (cb) cb.checked = Array.isArray(state.t) && state.t.includes(key);
     }
-    const roles = form.querySelector<HTMLInputElement>("input[name=roles]");
-    if (roles) roles.value = String(state.roles ?? 1);
-    const scale = form.querySelector<HTMLSelectElement>("select[name=scale]");
-    if (scale) scale.value = String(state.scale ?? "");
-    const logic = form.querySelector<HTMLSelectElement>("select[name=logic]");
-    if (logic) logic.value = String(state.logic ?? "");
-    const n = form.querySelector<HTMLInputElement>("input[name=name]"); if (n) n.value = String(state.name ?? "");
-    const c = form.querySelector<HTMLInputElement>("input[name=company]"); if (c) c.value = String(state.company ?? "");
-    const em = form.querySelector<HTMLInputElement>("input[name=email]"); if (em) em.value = String(state.email ?? "");
+    const set = (selector: string, value: unknown) => {
+      const node = form.querySelector<HTMLInputElement | HTMLSelectElement>(selector);
+      if (node) node.value = String(value ?? "");
+    };
+    set("input[name=roles]", state.roles ?? 1);
+    set("select[name=scale]", state.scale);
+    set("select[name=logic]", state.logic);
+    set("input[name=name]", state.name);
+    set("input[name=company]", state.company);
+    set("input[name=email]", state.email);
+
     update();
     // Auto-render the proposal (without re-sending a lead)
     submit(true).catch(() => {});
