@@ -1,6 +1,7 @@
 // Client of the Google Apps Script web app (integrations/google/Code.js) that receives the forms,
 // books calls in the team's calendar and keeps the newsletter list.
 import type { Busy } from "../domain/calendar.ts";
+export type { Busy };
 
 export type Reply = { ok: boolean; error?: string };
 

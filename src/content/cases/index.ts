@@ -4,6 +4,7 @@
 import { favus } from "./favus.ts";
 import { bonvia, chronocode, poolpa, sitedock } from "./own.ts";
 import type { Case } from "./types.ts";
+import type { RouteKey } from "../../shared/i18n";
 
 export type { Art, Case, Screen, Study } from "./types.ts";
 

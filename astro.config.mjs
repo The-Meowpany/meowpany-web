@@ -11,6 +11,7 @@ import { routes } from "./src/shared/i18n.ts";
 const localizedRoutes = {
   name: "localized-routes",
   hooks: {
+    /** @param {{ injectRoute: (options: { pattern: string; entrypoint: string }) => void }} params */
     "astro:config:setup": ({ injectRoute }) => {
       const dir = fileURLToPath(new URL("./src/locales/es", import.meta.url));
       const files = new Set(readdirSync(dir).filter((f) => f.endsWith(".astro")));
