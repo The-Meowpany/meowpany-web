@@ -17,7 +17,7 @@ const guide = withBase("/guia/");
     <div class="brand">
       <Logo size={25} />
       <p class="blurb">{copy.footer.blurb}</p>
-      <p class="meta">{copy.footer.meta}</p>
+      <p class="meta"><Icon name="map-pin" />{copy.footer.meta}</p>
       <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
       {newsletter && <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
         data-text={JSON.stringify({ done: services.backend ? copy.footer.newsConfirm : copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
@@ -75,18 +75,21 @@ const guide = withBase("/guia/");
         <li><a href={path("book", lang)}>{copy.nav.book}</a></li>
         <li><a href={path("contact", lang)}>{copy.nav.contact}</a></li>
         {whatsapp && <li><a href={whatsapp} rel="noopener" target="_blank">{copy.whatsapp}</a></li>}
+        {site.linkedin && <li><a href={site.linkedin} rel="noopener" target="_blank">{copy.footer.linkedin}</a></li>}
       </ul>
     </nav>
   </div>
 
   <div class="wrap legal">
-    <p>© {year} {site.name}™. {copy.footer.rights}</p>
+    <div class="copy">
+      <p>© {year} {site.name}™. {copy.footer.rights}</p>
+      <p class="cookies"><Icon name="shield-check" />{copy.footer.cookies}</p>
+    </div>
     <nav aria-label={copy.footer.legal}>
       <a href={path("privacy", lang)}>{copy.footer.privacy}</a>
       <a href={path("security", lang)}>{copy.footer.security}</a>
       <a href={path("terms", lang)}>{copy.footer.terms}</a>
     </nav>
-    <p class="cookies">{copy.footer.cookies}</p>
   </div>
 </footer>
 
@@ -130,7 +133,8 @@ const guide = withBase("/guia/");
   .grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: clamp(2rem, 4vw, 3rem); }
 
   .brand .blurb { max-width: 34ch; margin: 1.1rem 0 0; color: #b8b0ba; font-size: 0.92rem; line-height: 1.65; }
-  .brand .meta { margin: 0.9rem 0 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
+  .brand .meta { display: flex; align-items: center; gap: 0.4rem; margin: 0.9rem 0 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
+  .brand .meta :global(svg) { flex: none; width: 14px; height: 14px; }
   .email {
     display: inline-flex; align-items: center; gap: 0.4rem;
     margin-top: 1rem; min-height: 36px;
@@ -153,16 +157,20 @@ const guide = withBase("/guia/");
   a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 2px; }
 
   .legal {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 0.65rem 2rem;
     margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.4rem;
     border-top: 1px solid #2b272e;
     color: #9a939c; font-size: 0.82rem;
   }
   .legal p { margin: 0; }
+  .legal .copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+  /* A claim worth showing as a badge, not as one more line of small print. */
+  .legal .cookies { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.65rem 0.22rem 0.5rem; border: 1px solid #3a353c; border-radius: 999px; color: #b8b0ba; font-size: 0.76rem; }
+  .legal .cookies :global(svg) { flex: none; width: 14px; height: 14px; color: #8f8792; }
   .legal nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
   .legal a { display: inline-flex; align-items: center; min-height: 34px; color: #b8b0ba; text-decoration: none; }
-  .legal a:hover { color: #ffffff; }
+  .legal a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
 
   @media (max-width: 1000px) {
     .grid { grid-template-columns: repeat(4, 1fr); }
