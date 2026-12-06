@@ -19,16 +19,6 @@ const guide = withBase("/guia/");
       <p class="blurb">{copy.footer.blurb}</p>
       <p class="meta"><Icon name="map-pin" />{copy.footer.meta}</p>
       <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
-      {newsletter && <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
-        data-text={JSON.stringify({ done: services.backend ? copy.footer.newsConfirm : copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
-        <label for="subscribe-email"><strong>{copy.footer.newsTitle}</strong><span>{copy.footer.newsText}</span></label>
-        <div class="row">
-          <input id="subscribe-email" name="email" type="email" autocomplete="email" placeholder={copy.footer.newsEmail} required maxlength="254" />
-          <button type="submit" class="btn btn-primary btn-sm">{copy.footer.newsSend}</button>
-        </div>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <p class="status" role="status" aria-live="polite"></p>
-      </form>}
     </div>
 
     <nav aria-label={copy.footer.services}>
@@ -80,16 +70,38 @@ const guide = withBase("/guia/");
     </nav>
   </div>
 
+  {newsletter && (
+    <div class="wrap band">
+      <div class="band-copy">
+        <p class="band-title">{copy.footer.newsTitle}</p>
+        <p class="band-text">{copy.footer.newsText}</p>
+      </div>
+      <form class="subscribe" novalidate data-subscribe data-lang={lang} data-email={inbox("novedades")} data-inbox={services.web3formsKey}
+        data-text={JSON.stringify({ done: services.backend ? copy.footer.newsConfirm : copy.footer.newsDone, drafted: copy.footer.newsDrafted, invalid: copy.footer.newsInvalid })}>
+        <label class="hidden-label" for="subscribe-email">{copy.footer.newsTitle}</label>
+        <div class="row">
+          <input id="subscribe-email" name="email" type="email" autocomplete="email" placeholder={copy.footer.newsEmail} required maxlength="254" />
+          <button type="submit" class="btn btn-primary btn-sm">{copy.footer.newsSend}</button>
+        </div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  )}
+
   <div class="wrap legal">
     <div class="copy">
       <p>© {year} {site.name}™. {copy.footer.rights}</p>
       <p class="cookies"><Icon name="shield-check" />{copy.footer.cookies}</p>
     </div>
-    <nav aria-label={copy.footer.legal}>
-      <a href={path("privacy", lang)}>{copy.footer.privacy}</a>
-      <a href={path("security", lang)}>{copy.footer.security}</a>
-      <a href={path("terms", lang)}>{copy.footer.terms}</a>
-    </nav>
+    <div class="end">
+      <nav aria-label={copy.footer.legal}>
+        <a href={path("privacy", lang)}>{copy.footer.privacy}</a>
+        <a href={path("security", lang)}>{copy.footer.security}</a>
+        <a href={path("terms", lang)}>{copy.footer.terms}</a>
+      </nav>
+      <a class="to-top" href="#top">{copy.footer.top}<Icon name="arrow-up" /></a>
+    </div>
   </div>
 </footer>
 
@@ -115,22 +127,12 @@ const guide = withBase("/guia/");
 </script>
 
 <style>
-  .subscribe { margin-top: 1.75rem; max-width: 22rem; }
-  .subscribe label { display: grid; gap: 0.2rem; margin-bottom: 0.65rem; }
-  .subscribe strong { color: #f3f0f2; font-size: 0.9rem; }
-  .subscribe label span { color: #9a939c; font-size: 0.8rem; line-height: 1.5; }
-  .subscribe .row { display: flex; gap: 0.5rem; }
-  .subscribe input[type="email"] { flex: 1; min-width: 0; min-height: 40px; padding: 0.5rem 0.75rem; border-radius: 10px; border: 1px solid #3a353c; background: #221f24; color: #f3f0f2; font: inherit; font-size: 0.88rem; }
-  .subscribe input[type="email"]:focus { outline: none; border-color: var(--brand); }
-  .subscribe .status { margin: 0.5rem 0 0; font-size: 0.82rem; color: #c9c3cb; }
-  .subscribe .status:empty { display: none; }
-  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .site-footer {
     background: var(--surface-dark); color: #c9c3cb;
     border-top: 1px solid #2b272e;
-    padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(3.5rem, 6vw, 4.5rem);
+    padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(2.25rem, 4vw, 3rem);
   }
-  .grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: clamp(2rem, 4vw, 3rem); }
+  .grid { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3rem); align-items: start; }
 
   .brand .blurb { max-width: 34ch; margin: 1.1rem 0 0; color: #b8b0ba; font-size: 0.92rem; line-height: 1.65; }
   .brand .meta { display: flex; align-items: center; gap: 0.4rem; margin: 0.9rem 0 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
@@ -153,13 +155,33 @@ const guide = withBase("/guia/");
     display: inline-flex; align-items: center; min-height: 34px; padding: 0.2rem 0;
     color: #cfc8d2; font-size: 0.91rem; line-height: 1.4; text-decoration: none;
   }
-  ul a:hover { color: #ffffff; }
+  ul a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 2px; }
+
+  /* The newsletter belongs across the full width: inside the brand column it made that column
+     twice as tall as the others and left the links hanging. */
+  .band {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 1.25rem 3rem;
+    margin-top: clamp(2rem, 4vw, 2.75rem); padding-top: clamp(1.5rem, 2.5vw, 2rem);
+    border-top: 1px solid #2b272e;
+  }
+  .band-copy { max-width: 42ch; }
+  .band-title { margin: 0 0 0.3rem; color: #f3f0f2; font-size: 1rem; font-weight: 650; }
+  .band-text { margin: 0; color: #9a939c; font-size: 0.86rem; line-height: 1.5; }
+  .subscribe { width: min(100%, 25rem); }
+  .subscribe .row { display: flex; gap: 0.5rem; }
+  .subscribe input[type="email"] { flex: 1; min-width: 0; min-height: 42px; padding: 0.5rem 0.8rem; border-radius: 10px; border: 1px solid #3a353c; background: #221f24; color: #f3f0f2; font: inherit; font-size: 0.9rem; }
+  .subscribe input[type="email"]:focus { outline: none; border-color: var(--brand); }
+  .subscribe .status { margin: 0.45rem 0 0; font-size: 0.82rem; color: #c9c3cb; }
+  .subscribe .status:empty { display: none; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .legal {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 0.65rem 2rem;
-    margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.4rem;
+    margin-top: clamp(1.75rem, 3.5vw, 2.25rem); padding-top: 1.25rem;
     border-top: 1px solid #2b272e;
     color: #9a939c; font-size: 0.82rem;
   }
@@ -168,25 +190,40 @@ const guide = withBase("/guia/");
   /* A claim worth showing as a badge, not as one more line of small print. */
   .legal .cookies { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.22rem 0.65rem 0.22rem 0.5rem; border: 1px solid #3a353c; border-radius: 999px; color: #b8b0ba; font-size: 0.76rem; }
   .legal .cookies :global(svg) { flex: none; width: 14px; height: 14px; color: #8f8792; }
+  .legal .end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; margin-left: auto; }
   .legal nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
   .legal a { display: inline-flex; align-items: center; min-height: 34px; color: #b8b0ba; text-decoration: none; }
   .legal a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  .to-top { gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid #3a353c; border-radius: 999px; font-size: 0.78rem; }
+  .to-top :global(svg) { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
+  .to-top:hover { border-color: #4a444c; text-decoration: none; }
+  .to-top:hover :global(svg) { transform: translateY(-2px); }
 
-  @media (max-width: 1000px) {
-    .grid { grid-template-columns: repeat(4, 1fr); }
+  /* Tablet landscape still fits four columns of links; from there down, the brand takes the full
+     width and the links sit in two rows of two, so nothing is squeezed into a narrow column. */
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .brand { grid-column: 1 / -1; }
-    .brand .blurb { max-width: 46ch; }
+    .brand .blurb { max-width: 52ch; }
   }
-  @media (max-width: 700px) {
-    .grid { grid-template-columns: 1fr 1fr; }
-    .brand { grid-column: 1 / -1; }
-    ul a { display: flex; align-items: center; min-height: 40px; padding: 0.35rem 0; }
-    .legal nav a { display: inline-flex; align-items: center; min-height: 40px; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(1.75rem, 4vw, 2.5rem); }
+    ul a { min-height: 38px; }
   }
-  /* Phones make form buttons full width, so the field goes on its own line above the button. */
+  @media (max-width: 760px) {
+    .band { flex-direction: column; align-items: stretch; }
+    .band-copy { max-width: none; }
+    .subscribe { width: 100%; }
+  }
   @media (max-width: 640px) {
-    .subscribe { max-width: none; }
     .subscribe .row { flex-direction: column; gap: 0.6rem; }
     .subscribe input[type="email"] { min-height: 48px; padding: 0.65rem 0.9rem; font-size: 1rem; }
+    .legal { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .legal .end { width: 100%; margin-left: 0; justify-content: flex-start; gap: 0.25rem 1.25rem; }
+    .legal a { display: inline-flex; align-items: center; min-height: 40px; }
+  }
+  @media (max-width: 400px) {
+    ul a { font-size: 0.88rem; }
+    h2 { font-size: 0.74rem; letter-spacing: 0.06em; }
   }
 </style>
