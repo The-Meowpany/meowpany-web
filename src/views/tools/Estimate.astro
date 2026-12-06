@@ -49,7 +49,7 @@ const copy = {
     terms: "Condiciones", termsList: ["Es una estimación previa: el precio cerrado se fija después de una reunión de relevamiento.", "Antes de pagar nada, ve una primera versión funcional en 24 horas. Si no lo convence, no sigue y no paga.", "Si decide avanzar: 50 % al continuar y 50 % en la entrega; por hitos en los proyectos más grandes.", "Una demostración cada 2 semanas y garantía de 60 días.", "Clientes de Uruguay: + IVA."],
     sent: "También le enviamos esta propuesta a nuestro equipo: lo contactamos en menos de un día hábil.",
     drafted: "Abrimos su correo con la propuesta para enviárnosla. Así la revisamos con usted.",
-    print: "Guardar como PDF", book: "Agendar una llamada", edit: "Modificar las respuestas",
+    print: "Guardar como PDF", copyLink: "Copiar enlace", copied: "Enlace copiado", book: "Agendar una llamada", edit: "Modificar las respuestas",
     vat: "+ IVA",
   },
   en: {
@@ -89,7 +89,7 @@ const copy = {
     terms: "Terms", termsList: ["This is a preliminary estimate: the fixed price is set after a discovery meeting.", "Before paying anything, you see a first working version within 24 hours. If it doesn't convince you, you stop and pay nothing.", "If you go ahead: 50 % to continue and 50 % on delivery; milestones for larger projects.", "A demo every 2 weeks and a 60-day warranty."],
     sent: "We also sent this proposal to our team: we'll reach out within one business day.",
     drafted: "Your email app opened with the proposal, ready to send us so we can go through it with you.",
-    print: "Save as PDF", book: "Book a call", edit: "Change the answers",
+    print: "Save as PDF", copyLink: "Copy link", copied: "Link copied", book: "Book a call", edit: "Change the answers",
     vat: "",
   },
 }[lang];
@@ -339,6 +339,7 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
       el("div", [
         el("a", text.book, { href: output.dataset.book!, class: "btn btn-primary" }),
         el("button", text.print, { type: "button", class: "btn btn-ghost", "data-print": "" }),
+        el("button", text.copyLink, { type: "button", class: "btn btn-ghost", "data-copylink": "" }),
         el("button", text.edit, { type: "button", class: "btn btn-ghost", "data-edit": "" }),
       ], { class: "actions" }),
     );
@@ -346,6 +347,11 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
     form.hidden = true;
     document.querySelector<HTMLElement>(".live")!.hidden = true;
     output.querySelector("[data-print]")!.addEventListener("click", () => window.print());
+    output.querySelector("[data-copylink]")!.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(shareUrl()); } catch { /* ignore */ }
+      const btn = output.querySelector<HTMLButtonElement>("[data-copylink]")!;
+      const prev = btn.textContent; btn.textContent = text.copied; setTimeout(() => { btn.textContent = prev; }, 1600);
+    });
     output.querySelector("[data-edit]")!.addEventListener("click", () => {
       output.hidden = true; form.hidden = false; document.querySelector<HTMLElement>(".live")!.hidden = false;
     });
@@ -353,8 +359,7 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
     output.scrollIntoView({ block: "start" });
   }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  async function submit(silent = false) {
     if (isBot(form)) return;
     const data = new FormData(form);
     const projectName = String(data.get("project_name") ?? "").trim().slice(0, 150);
@@ -374,7 +379,7 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
 
     let note = "";
     const email = String(data.get("email") ?? "").trim();
-    if (isEmail(email)) {
+    if (!silent && isEmail(email)) {
       const sink = leadSink({ web3formsKey: form.dataset.inbox ?? "", email: form.dataset.email ?? "" });
       const delivery = await sink.send({
         kind: "estimate", language: lang, name: String(data.get("name") ?? "").trim() || email, email,
@@ -393,7 +398,85 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
       note = delivery === "sent" ? text.sent : text.drafted;
     }
     render(result, note);
-  });
+    try { history.replaceState(null, "", shareUrl()); } catch { /* ignore */ }
+  }
+  form.addEventListener("submit", (event) => { event.preventDefault(); submit(); });
+
+  // ---------- Shareable link ----------
+  function shareUrl() {
+    const data = new FormData(form);
+    const state = {
+      p: String(data.get("project_name") ?? "").trim(),
+      e: collect("entities").map((x) => `${x.name}|${x.size ?? ""}`).join(","),
+      r: collect("reports").map((x) => `${x.name}|${x.complexity ?? ""}`).join(","),
+      i: collect("integrations").map((x) => x.name).join(","),
+      t: ["online_payments", "notifications", "multiple_locations", "multilingual"].filter((k) => data.has(k)),
+      roles: Number(data.get("roles") || 1),
+      scale: String(data.get("scale") ?? ""),
+      logic: String(data.get("logic") ?? ""),
+      name: String(data.get("name") ?? ""),
+      company: String(data.get("company") ?? ""),
+      email: String(data.get("email") ?? ""),
+    };
+    const url = new URL(location.href);
+    const bytes = new TextEncoder().encode(JSON.stringify(state));
+    const bin = String.fromCharCode(...bytes);
+    url.search = `?e=${encodeURIComponent(btoa(bin))}`;
+    return url.toString();
+  }
+
+  function restoreFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("e");
+    if (!raw) return;
+    let state: any;
+    try {
+      const bin = atob(raw);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      state = JSON.parse(new TextDecoder().decode(bytes));
+    } catch { return; }
+    if (!state || typeof state !== "object") return;
+    const nameInput = form.querySelector<HTMLInputElement>("input[name=project_name]")!;
+    nameInput.value = String(state.p ?? "");
+    // Reset dynamic rows
+    for (const list of ["entities", "reports", "integrations"]) {
+      const fs = form.querySelector<HTMLElement>(`[data-list=${list}]`)!.closest("fieldset") as HTMLElement;
+      fs.querySelectorAll("[data-rows] li").forEach((li) => li.remove());
+    }
+    const split = (s: string) => (s ? s.split(",").map((x) => x.split("|")) : []);
+    for (const [name] of split(state.e)) if (name) addRow(form.querySelector<HTMLElement>("[data-list=entities]")!.closest("fieldset") as HTMLElement, name, false);
+    // set sizes
+    [...form.querySelectorAll<HTMLElement>("[data-list=entities] li")].forEach((li, idx) => {
+      const sel = li.querySelector<HTMLSelectElement>("select[name=size]");
+      const v = split(state.e)[idx]?.[1];
+      if (sel && v) sel.value = v;
+    });
+    for (const [name] of split(state.r)) if (name) addRow(form.querySelector<HTMLElement>("[data-list=reports]")!.closest("fieldset") as HTMLElement, name, false);
+    [...form.querySelectorAll<HTMLElement>("[data-list=reports] li")].forEach((li, idx) => {
+      const sel = li.querySelector<HTMLSelectElement>("select[name=complexity]");
+      const v = split(state.r)[idx]?.[1];
+      if (sel && v) sel.value = v;
+    });
+    for (const name of (state.i ? String(state.i).split(",") : [])) if (name) addRow(form.querySelector<HTMLElement>("[data-list=integrations]")!.closest("fieldset") as HTMLElement, name, false);
+    for (const key of ["online_payments", "notifications", "multiple_locations", "multilingual"]) {
+      const cb = form.querySelector<HTMLInputElement>(`input[name=${key}]`);
+      if (cb) cb.checked = Array.isArray(state.t) && state.t.includes(key);
+    }
+    const roles = form.querySelector<HTMLInputElement>("input[name=roles]");
+    if (roles) roles.value = String(state.roles ?? 1);
+    const scale = form.querySelector<HTMLSelectElement>("select[name=scale]");
+    if (scale) scale.value = String(state.scale ?? "");
+    const logic = form.querySelector<HTMLSelectElement>("select[name=logic]");
+    if (logic) logic.value = String(state.logic ?? "");
+    const n = form.querySelector<HTMLInputElement>("input[name=name]"); if (n) n.value = String(state.name ?? "");
+    const c = form.querySelector<HTMLInputElement>("input[name=company]"); if (c) c.value = String(state.company ?? "");
+    const em = form.querySelector<HTMLInputElement>("input[name=email]"); if (em) em.value = String(state.email ?? "");
+    update();
+    // Auto-render the proposal (without re-sending a lead)
+    submit(true).catch(() => {});
+  }
+  // Defer restore so the default row setup has run.
+  setTimeout(restoreFromUrl, 0);
 </script>
 
 <style>
