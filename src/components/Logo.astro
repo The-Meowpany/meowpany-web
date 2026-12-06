@@ -7,13 +7,17 @@ import wordmark from "../../public/brand/wordmark.svg?raw";
 
 interface Props { size?: number; animated?: boolean }
 const { size = 26, animated = false } = Astro.props;
+const lightSrc = withBase("/brand/wordmark.svg");
+const darkSrc = withBase("/brand/wordmark-dark.webp");
+const markup = wordmark.replace(/fill="#CA678E"/g, 'fill="var(--logo-fill, #CA678E)"');
 ---
-<span class="logo" style={`--logo-height: ${size}px`}>
+<span class="logo" style={`--logo-height: ${size}px`} data-logo>
   {animated
-    ? <Fragment set:html={wordmark} />
-    : <img src={withBase("/brand/wordmark.svg")} height={size} width={Math.round(size * 7.13)} alt="The Meowpany" />}
+    ? <Fragment set:html={markup} />
+    : <img class="logo-img" data-logo-img data-light={lightSrc} data-dark={darkSrc} src={lightSrc} height={size} width={Math.round(size * 7.13)} alt="The Meowpany" loading="lazy" decoding="async" />}
 </span>
 <style>
-  .logo { display: inline-flex; align-items: center; }
+  .logo { display: inline-flex; align-items: center; --logo-fill: #CA678E; }
+  :global([data-theme="dark"]) .logo { --logo-fill: #433F45; }
   .logo > :global(svg), .logo > img { display: block; height: var(--logo-height); width: auto; overflow: visible; }
 </style>

@@ -27,7 +27,7 @@ export const industries: Industry[] = [
       name: "Clínicas y consultorios",
       title: "Software de turnos y gestión para clínicas en Uruguay",
       seoTitle: "Software para clínicas y consultorios en Uruguay",
-      description: "Turnos en línea, recordatorios, agenda por profesional e historia de cada paciente, en un sistema a medida para su clínica. Primera versión gratis en 72 horas.",
+      description: "Turnos en línea, recordatorios, agenda por profesional e historia de cada paciente, en un sistema a medida para su clínica. Primera versión gratis en 24 horas.",
       lead: "Turnos en línea, recordatorios y la agenda de cada profesional en un solo lugar, para que la recepción deje de vivir en el teléfono y la planilla.",
       problems: ["Los turnos se dan por teléfono y WhatsApp, y la agenda vive en una planilla o un cuaderno.", "Los pacientes faltan sin avisar y el hueco no se vuelve a ocupar.", "Cada profesional lleva su agenda por separado y nadie ve el día completo."],
       features: [
@@ -49,7 +49,7 @@ export const industries: Industry[] = [
       name: "Clinics and practices",
       title: "Booking and practice management software for clinics",
       seoTitle: "Booking software for clinics and practices",
-      description: "Online booking, reminders, a calendar per practitioner and patient records, in a custom system for your clinic. Free first version within 72 hours.",
+      description: "Online booking, reminders, a calendar per practitioner and patient records, in a custom system for your clinic. Free first version within 24 hours.",
       lead: "Online booking, reminders and every practitioner's calendar in one place, so the front desk stops living on the phone and in a spreadsheet.",
       problems: ["Appointments are taken by phone and WhatsApp, and the calendar lives in a spreadsheet or a notebook.", "Patients miss appointments without notice and the slot stays empty.", "Each practitioner keeps their own calendar and nobody sees the whole day."],
       features: [
@@ -74,7 +74,7 @@ export const industries: Industry[] = [
       name: "Tiendas de ropa",
       title: "Tienda en línea para marcas de ropa en Uruguay",
       seoTitle: "Tienda en línea para marcas de ropa en Uruguay",
-      description: "Tienda propia con talles y colores, stock real, Mercado Pago, envíos a todo el país y facturación electrónica. Vea su tienda funcionando en 72 horas.",
+      description: "Tienda propia con talles y colores, stock real, Mercado Pago, envíos a todo el país y facturación electrónica. Vea su tienda funcionando en 24 horas.",
       lead: "Una tienda propia con talles, colores y stock real, cobros con Mercado Pago, envíos a todo el país y la facturación electrónica conectada.",
       problems: ["Las ventas llegan por Instagram y WhatsApp, y cada consulta de talle o precio se responde a mano.", "El stock del local y el de las redes no coinciden, y se vende lo que no hay.", "Cada venta se factura y se anota por separado."],
       features: [
@@ -96,7 +96,7 @@ export const industries: Industry[] = [
       name: "Clothing brands",
       title: "Online store for clothing brands",
       seoTitle: "Online store for clothing brands",
-      description: "Your own store with sizes and colours, real stock, online payments, nationwide shipping and e-invoicing. See your store working within 72 hours.",
+      description: "Your own store with sizes and colours, real stock, online payments, nationwide shipping and e-invoicing. See your store working within 24 hours.",
       lead: "Your own store with sizes, colours and real stock, online payments, nationwide shipping and e-invoicing connected.",
       problems: ["Sales come through Instagram and WhatsApp, and every size or price question is answered by hand.", "In-store stock and online stock don't match, so you sell what you don't have.", "Every sale is invoiced and recorded separately."],
       features: [
@@ -182,7 +182,7 @@ export const industries: Industry[] = [
       faq: [
         { q: "¿Tengo que dejar las aplicaciones de reparto?", a: "No. Muchos locales usan los pedidos propios para sus clientes habituales y mantienen las aplicaciones para llegar a nuevos." },
         { q: "¿Se puede usar con mi propio cadete?", a: "Sí. Usted define las zonas, los costos de envío y quién reparte." },
-        { q: "¿Cuánto tarda en estar funcionando?", a: "La primera versión la ve en 72 horas, gratis. Un sistema completo de pedidos suele llevar de 4 a 6 semanas." },
+        { q: "¿Cuánto tarda en estar funcionando?", a: "La primera versión la ve en 24 horas, gratis. Un sistema completo de pedidos suele llevar de 1 a 2 semanas." },
       ],
       whatsapp: "Hola, quiero consultar por pedidos en línea para mi restaurante.",
     },
@@ -204,7 +204,7 @@ export const industries: Industry[] = [
       faq: [
         { q: "Do I have to leave the delivery apps?", a: "No. Many places use their own ordering for regulars and keep the apps to reach new customers." },
         { q: "Can I use my own courier?", a: "Yes. You set the zones, the delivery fees and who delivers." },
-        { q: "How long until it's running?", a: "You see the first version within 72 hours, free. A complete ordering system usually takes 4 to 6 weeks." },
+        { q: "How long until it's running?", a: "You see the first version within 24 hours, free. A complete ordering system usually takes 1 to 2 weeks." },
       ],
       whatsapp: "Hi, I'd like to ask about online ordering for my restaurant.",
     },

@@ -47,7 +47,7 @@
   --font: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fira Sans", "Inter Variable", system-ui, sans-serif;
   --max: 1180px;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 /* Dark mode uses a clean, premium palette: white tones on deep charcoal instead of dusty rose.

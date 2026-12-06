@@ -30,7 +30,7 @@ export const services: Record<Lang, Service[]> = {
         "Capacitación para editar los contenidos",
       ],
       notIncluded: ["Redacción de textos largos y fotografía profesional", "El costo del dominio y del alojamiento, que se paga a cada proveedor"],
-      time: "2 a 3 semanas",
+      time: "3 a 5 días",
     },
     {
       key: "store", icon: "shopping-bag", title: "Tienda en línea",
@@ -45,7 +45,7 @@ export const services: Record<Lang, Service[]> = {
         "Capacitación para su equipo",
       ],
       notIncluded: ["La carga inicial de catálogos grandes, que se cotiza según la cantidad de productos", "Las comisiones de las pasarelas de pago y del proveedor de facturación"],
-      time: "4 a 6 semanas",
+      time: "1 a 2 semanas",
     },
     {
       key: "custom", icon: "workflow", title: "Software y aplicaciones a medida",
@@ -59,7 +59,7 @@ export const services: Record<Lang, Service[]> = {
         "Manuales, capacitación y traspaso del código y de los accesos",
       ],
       notIncluded: ["Licencias o servicios de terceros que el sistema use", "Cambios fuera del alcance aprobado, que se cotizan aparte"],
-      time: "2 a 4 meses",
+      time: "1 a 2 meses",
     },
     {
       key: "support", icon: "life-buoy", title: "Soporte y mantenimiento",
@@ -92,7 +92,7 @@ export const services: Record<Lang, Service[]> = {
         "Training to edit the content",
       ],
       notIncluded: ["Long-form copywriting and professional photography", "Domain and hosting fees, paid to each provider"],
-      time: "2 to 3 weeks",
+      time: "3 to 5 days",
     },
     {
       key: "store", icon: "shopping-bag", title: "Online store",
@@ -107,7 +107,7 @@ export const services: Record<Lang, Service[]> = {
         "Training for your team",
       ],
       notIncluded: ["Initial upload of large catalogs, quoted by number of products", "Payment gateway and e-invoicing provider fees"],
-      time: "4 to 6 weeks",
+      time: "1 to 2 weeks",
     },
     {
       key: "custom", icon: "workflow", title: "Custom software and apps",
@@ -121,7 +121,7 @@ export const services: Record<Lang, Service[]> = {
         "Manuals, training and hand-over of the code and every credential",
       ],
       notIncluded: ["Third-party licences or services the system uses", "Changes outside the approved scope, quoted separately"],
-      time: "2 to 4 months",
+      time: "1 to 2 months",
     },
     {
       key: "support", icon: "life-buoy", title: "Support and maintenance",
@@ -146,19 +146,19 @@ export const services: Record<Lang, Service[]> = {
 export const process: Record<Lang, { title: string; time: string; text: string }[]> = {
   es: [
     { title: "Llamada inicial", time: "30 minutos", text: "Entendemos el problema, quién va a usar la solución y qué tiene que hacer la primera versión. Le enviamos ese alcance por escrito." },
-    { title: "Primera versión", time: "72 horas", text: "Una versión funcional, sin costo, que prueba con un enlace privado. Si no lo convence, termina ahí." },
-    { title: "Propuesta", time: "2 días", text: "Si decide avanzar: especificación, precio cerrado, cronograma y contrato. Se paga el 50 % para continuar." },
-    { title: "Diseño", time: "1 a 2 semanas", text: "Pantallas y recorridos para su aprobación antes de construir el resto." },
-    { title: "Desarrollo", time: "2 a 8 semanas", text: "Ciclos de 2 semanas, cada uno con una demostración y un informe de avance." },
-    { title: "Pruebas y entrega", time: "1 semana", text: "Pruebas, capacitación, puesta en producción y el 50 % restante. Empiezan los 60 días de garantía." },
+    { title: "Primera versión", time: "24 horas", text: "Una versión funcional, sin costo, que prueba con un enlace privado. Si no lo convence, termina ahí." },
+    { title: "Propuesta", time: "1 día", text: "Si decide avanzar: especificación, precio cerrado, cronograma y contrato. Se paga el 50 % para continuar." },
+    { title: "Diseño", time: "3 a 5 días", text: "Pantallas y recorridos para su aprobación antes de construir el resto." },
+    { title: "Desarrollo", time: "1 a 3 semanas", text: "Ciclos de 2 semanas, cada uno con una demostración y un informe de avance." },
+    { title: "Pruebas y entrega", time: "3 días", text: "Pruebas, capacitación, puesta en producción y el 50 % restante. Empiezan los 60 días de garantía." },
   ],
   en: [
     { title: "First call", time: "30 minutes", text: "We understand the problem, who will use the solution and what the first version must do. You get that scope in writing." },
-    { title: "First version", time: "72 hours", text: "A working version, free of charge, that you try through a private link. If it doesn't convince you, that's the end of it." },
-    { title: "Proposal", time: "2 days", text: "If you go ahead: specification, fixed price, timeline and contract. You pay 50 % to continue." },
-    { title: "Design", time: "1 to 2 weeks", text: "Screens and flows for your approval before the rest is built." },
-    { title: "Development", time: "2 to 8 weeks", text: "Two-week cycles, each with a demo and a progress report." },
-    { title: "Testing and launch", time: "1 week", text: "Testing, training, go-live and the remaining 50 %. The 60-day warranty starts." },
+    { title: "First version", time: "24 hours", text: "A working version, free of charge, that you try through a private link. If it doesn't convince you, that's the end of it." },
+    { title: "Proposal", time: "1 day", text: "If you go ahead: specification, fixed price, timeline and contract. You pay 50 % to continue." },
+    { title: "Design", time: "3 to 5 days", text: "Screens and flows for your approval before the rest is built." },
+    { title: "Development", time: "1 to 3 weeks", text: "Two-week cycles, each with a demo and a progress report." },
+    { title: "Testing and launch", time: "3 days", text: "Testing, training, go-live and the remaining 50 %. The 60-day warranty starts." },
   ],
 };
 
@@ -218,7 +218,7 @@ export const tools: Record<Lang, { key: "diagnosis" | "audit" | "estimate" | "ro
 
 export const faq: Record<Lang, { q: string; a: string }[]> = {
   es: [
-    { q: "¿Cuánto tarda un proyecto?", a: "La primera versión, 72 horas desde que acordamos su alcance. Después: un sitio, de 2 a 3 semanas; una app, de 4 a 6; un sistema a medida, de 2 a 4 meses. La fecha queda escrita en la propuesta." },
+    { q: "¿Cuánto tarda un proyecto?", a: "La primera versión, 24 horas desde que acordamos su alcance. Después: un sitio, de 1 a 2 semanas; una app, de 1 a 2 semanas; un sistema a medida, de 2 a 6 semanas. La fecha queda escrita en la propuesta." },
     { q: "¿Cómo se paga?", a: "Nada antes de ver la primera versión funcionando. Si decide avanzar, 50 % al continuar y 50 % en la entrega; los proyectos más grandes se pagan por hitos. Aceptamos transferencia, Mercado Pago y tarjeta, también en 3 cuotas. Facturamos en dólares; los clientes de Uruguay suman IVA (22 %)." },
     { q: "¿Por qué no publican una lista de precios?", a: "Porque dos proyectos que parecen iguales rara vez lo son: cambian las funciones, las integraciones, el contenido y el plazo. En lugar de un precio genérico que después crece, medimos su proyecto, se lo mostramos funcionando y le enviamos un precio cerrado que no cambia salvo que usted amplíe el alcance. Si quiere una referencia antes de hablar, el estimador le da un rango para su caso." },
     { q: "¿Tienen descuentos o beneficios?", a: `Sí, permanentes y por escrito: ${offers.starterSupportMonths} meses de soporte incluidos con cada sitio o app, ${offers.annualFreeMonths} meses sin cargo pagando el soporte anual, un mes gratis para usted y para la empresa que nos recomiende, condiciones especiales para emprendimientos nuevos, ONG y socios de cámaras con convenio, y hasta ${offers.codeOnlyInstallments} cuotas sin interés si se lleva solo el código. Están todos en la página de beneficios.` },
@@ -230,7 +230,7 @@ export const faq: Record<Lang, { q: string; a: string }[]> = {
     { q: "¿Trabajan con empresas de fuera de Uruguay?", a: "Sí. Trabajamos en forma remota, facturamos en dólares y nuestro horario se superpone con el de la costa este de Estados Unidos." },
   ],
   en: [
-    { q: "How long does a project take?", a: "The first version, 72 hours from agreeing on its scope. Then a website takes 2 to 3 weeks, an app 4 to 6, a custom system 2 to 4 months. The date is written into the proposal." },
+    { q: "How long does a project take?", a: "The first version, 24 hours from agreeing on its scope. Then a website takes 1 to 2 weeks, an app 1 to 2 weeks, a custom system 2 to 6 weeks. The date is written into the proposal." },
     { q: "How do payments work?", a: "Nothing before you see the first version working. If you go ahead, 50 % to continue and 50 % on delivery; larger projects are paid by milestones. We bill in US dollars." },
     { q: "Why don't you publish a price list?", a: "Because two projects that look alike rarely are: features, integrations, content and timelines differ. Instead of a generic price that grows later, we size your project, show it to you working and send a fixed price that won't change unless you widen the scope. If you want a reference before we talk, the estimator gives you a range for your case." },
     { q: "Do you offer discounts?", a: `Yes, standing and in writing: ${offers.starterSupportMonths} months of support included with every website or app, ${offers.annualFreeMonths} months free on annual support, a free month for you and for any company you refer, terms for new businesses, non-profits and partner chambers, and up to ${offers.codeOnlyInstallments} interest-free instalments if you take the code only. They are all on the offers page.` },
@@ -242,18 +242,18 @@ export const faq: Record<Lang, { q: string; a: string }[]> = {
   ],
 };
 
-// "See it working before you pay": a first working version in 72 hours, with no payment up front.
+// "See it working before you pay": a first working version in 24 hours, with no payment up front.
 export const firstVersion = {
-  hours: 72,
+  hours: 24,
   steps: {
     es: [
       { icon: "phone-call", title: "Una llamada de 30 minutos", text: "Nos cuenta su idea, quién la va a usar y qué problema resuelve. Al cortar, le enviamos por escrito qué va a incluir la primera versión." },
-      { icon: "rocket", title: "Su primera versión en 72 horas", text: "Una versión que funciona de verdad, no una maqueta: la abre con un enlace privado en su celular o computadora y la prueba con su equipo." },
+      { icon: "rocket", title: "Su primera versión en 24 horas", text: "Una versión que funciona de verdad, no una maqueta: la abre con un enlace privado en su celular o computadora y la prueba con su equipo." },
       { icon: "circle-check-big", title: "Usted decide", text: "Si le convence, le pasamos un precio cerrado y seguimos. Si no, termina ahí: no paga nada y no le insistimos." },
     ],
     en: [
       { icon: "phone-call", title: "A 30-minute call", text: "You tell us the idea, who will use it and what problem it solves. Right after, we send you in writing what the first version will include." },
-      { icon: "rocket", title: "Your first version in 72 hours", text: "A version that actually works, not a mockup: open it with a private link on your phone or computer and try it with your team." },
+      { icon: "rocket", title: "Your first version in 24 hours", text: "A version that actually works, not a mockup: open it with a private link on your phone or computer and try it with your team." },
       { icon: "circle-check-big", title: "You decide", text: "If it convinces you, we send a fixed price and carry on. If not, that's the end of it: you pay nothing and we won't chase you." },
     ],
   },
@@ -278,7 +278,7 @@ export const firstVersion = {
   faq: {
     es: [
       { q: "¿Cómo funciona la propuesta?", a: "Desarrollamos una primera versión funcional de su sitio, aplicación o sistema para que la vea y la pruebe antes de decidir si quiere avanzar. Usted no paga nada hasta entonces." },
-      { q: "¿En cuánto tiempo puedo ver la primera versión?", a: "En 72 horas desde que acordamos por escrito, después de la llamada, qué va a incluir." },
+      { q: "¿En cuánto tiempo puedo ver la primera versión?", a: "En 24 horas desde que acordamos por escrito, después de la llamada, qué va a incluir." },
       { q: "¿Qué tipo de proyectos desarrollan?", a: "Sitios web, apps web y móviles, sistemas de gestión, portales para clientes, automatizaciones e integraciones entre sistemas. Si su idea es muy grande, la primera versión cubre la parte más importante." },
       { q: "¿Qué incluye la primera versión y qué no?", a: "Incluye las funciones principales acordadas, funcionando con datos de ejemplo y accesible con un enlace privado. Todavía no incluye la carga de sus datos reales, la publicación en tiendas de aplicaciones ni servicios de terceros con costo." },
       { q: "¿Tengo que pagar antes de verla funcionando?", a: "No. Ni anticipo ni tarjeta. Si no lo convence, no sigue y no nos debe nada. Hacemos una primera versión por cliente y proyecto." },
@@ -286,7 +286,7 @@ export const firstVersion = {
     ],
     en: [
       { q: "How does the offer work?", a: "We build a first working version of your website, app or system so you can see it and try it before deciding whether to go ahead. You pay nothing until then." },
-      { q: "How soon can I see the first version?", a: "Within 72 hours of agreeing in writing, after the call, on what it will include." },
+      { q: "How soon can I see the first version?", a: "Within 24 hours of agreeing in writing, after the call, on what it will include." },
       { q: "What kind of projects do you build?", a: "Websites, web and mobile apps, back-office systems, customer portals, automations and integrations. If your idea is big, the first version covers its most important part." },
       { q: "What does the first version include, and what not?", a: "The main agreed features, working with sample data and reachable through a private link. It doesn't yet include loading your real data, publishing to app stores or paid third-party services." },
       { q: "Do I have to pay before seeing it work?", a: "No. No deposit, no card. If it doesn't convince you, you stop there and owe us nothing. We build one first version per client and project." },
@@ -363,12 +363,12 @@ export const security: Record<Lang, string[]> = {
 /** Ways to work with us, from a fixed-price project to a dedicated developer. */
 export const engagement: Record<Lang, { icon: string; name: string; best: string; text: string; terms: string[] }[]> = {
   es: [
-    { icon: "package-check", name: "Proyecto llave en mano", best: "Sitios, apps y sistemas con un alcance claro.", text: "Nos encargamos de todo, de la especificación a la puesta en producción.", terms: ["Precio cerrado", "Primera versión gratis en 72 horas", "Garantía de 60 días"] },
+    { icon: "package-check", name: "Proyecto llave en mano", best: "Sitios, apps y sistemas con un alcance claro.", text: "Nos encargamos de todo, de la especificación a la puesta en producción.", terms: ["Precio cerrado", "Primera versión gratis en 24 horas", "Garantía de 60 días"] },
     { icon: "refresh-cw", name: "Evolución mensual", best: "Productos que crecen mes a mes después de la entrega.", text: "Un plan con plazos de respuesta y horas de mejoras por mes.", terms: ["Plazos de respuesta por escrito", "Sin permanencia mínima", "Informe de horas usadas"] },
     { icon: "users", name: "Desarrolladores dedicados", best: "Equipos y agencias del exterior que necesitan más capacidad.", text: "Desarrolladores que se suman a su equipo, en su horario y con sus herramientas.", terms: ["Por hora o tiempo completo", "Horario compatible con EE. UU.", "Dos semanas de prueba sin penalidad"] },
   ],
   en: [
-    { icon: "package-check", name: "Turnkey project", best: "Websites, apps and systems with a clear scope.", text: "We take care of everything, from the specification to go-live.", terms: ["Fixed price", "Free first version in 72 hours", "60-day warranty"] },
+    { icon: "package-check", name: "Turnkey project", best: "Websites, apps and systems with a clear scope.", text: "We take care of everything, from the specification to go-live.", terms: ["Fixed price", "Free first version in 24 hours", "60-day warranty"] },
     { icon: "refresh-cw", name: "Monthly evolution", best: "Products that keep growing after launch.", text: "A plan with response times and improvement hours every month.", terms: ["Written response times", "No minimum term", "Report of hours used"] },
     { icon: "users", name: "Dedicated developers", best: "Teams and agencies abroad that need more capacity.", text: "Developers who join your team, in your hours and with your tools.", terms: ["Hourly or full time", "Overlap with US hours", "Two-week trial, no penalty"] },
   ],
@@ -395,7 +395,7 @@ export const comparison = {
   es: {
     columns: ["", "Plataforma de autoservicio", "Freelancer", "Agencia mediana", "The Meowpany"],
     rows: [
-      ["Ve su proyecto funcionando antes de pagar", "Plantilla de prueba", "Rara vez", "Rara vez", "Sí, en 72 horas"],
+      ["Ve su proyecto funcionando antes de pagar", "Plantilla de prueba", "Rara vez", "Rara vez", "Sí, en 24 horas"],
       ["Alcance y precio cerrado por escrito", "No", "Depende", "Sí", "Sí, con especificación aprobada"],
       ["Avance visible", "No aplica", "Depende", "Reuniones", "Demostración cada 2 semanas e informe semanal"],
       ["Pruebas documentadas", "No", "Rara vez", "Depende", "Informe de pruebas en cada entrega"],
@@ -407,7 +407,7 @@ export const comparison = {
   en: {
     columns: ["", "Self-service platform", "Freelancer", "Mid-size agency", "The Meowpany"],
     rows: [
-      ["See it working before you pay", "Template trial", "Rarely", "Rarely", "Yes, within 72 hours"],
+      ["See it working before you pay", "Template trial", "Rarely", "Rarely", "Yes, within 24 hours"],
       ["Scope and fixed price in writing", "No", "It depends", "Yes", "Yes, with an approved specification"],
       ["Visible progress", "n/a", "It depends", "Meetings", "A demo every 2 weeks and a weekly report"],
       ["Documented testing", "No", "Rarely", "It depends", "A test report with every delivery"],
@@ -426,7 +426,7 @@ export const modular: Record<Lang, { intro: string; points: { icon: string; titl
       { icon: "boxes", title: "Módulos probados", text: "Cada módulo tiene un contrato documentado (qué hace, qué no hace, sus límites), pruebas automáticas y número de versión. Un módulo entra a la biblioteca solo si pasa todas sus verificaciones." },
       { icon: "puzzle", title: "A medida igual", text: "Los módulos resuelven lo común; las reglas de su negocio se construyen para usted. El resultado no es una plantilla con opciones: es su sistema." },
       { icon: "layers", title: "El negocio separado de la tecnología", text: "Las reglas de su negocio no dependen de la base de datos, del proveedor de pagos ni de la pantalla. Cambiar uno de ellos no obliga a rehacer el resto." },
-      { icon: "timer", title: "Menos plazo, menos errores", text: "Lo que ya funciona en otros proyectos no se vuelve a escribir ni a depurar. Por eso podemos mostrarle una primera versión en 72 horas." },
+      { icon: "timer", title: "Menos plazo, menos errores", text: "Lo que ya funciona en otros proyectos no se vuelve a escribir ni a depurar. Por eso podemos mostrarle una primera versión en 24 horas." },
       { icon: "file-check-2", title: "Entrega verificable", text: "Cada entrega pasa por un proceso que revisa los archivos e incluye una suma de verificación de cada uno, para que pueda comprobar que recibió exactamente lo entregado." },
       { icon: "key-round", title: "Sin dependencia de nosotros", text: "Recibe el código fuente completo, también el de los módulos de la biblioteca, con una licencia perpetua para usarlo y modificarlo." },
     ],
@@ -439,7 +439,7 @@ export const modular: Record<Lang, { intro: string; points: { icon: string; titl
       { icon: "boxes", title: "Tested modules", text: "Each module has a documented contract (what it does, what it doesn't, its limits), automated tests and a version number. A module joins the library only if it passes every check." },
       { icon: "puzzle", title: "Still built to measure", text: "Modules cover what is common; your business rules are built for you. The result is not a template with options: it is your system." },
       { icon: "layers", title: "Business separate from technology", text: "Your business rules don't depend on the database, the payment provider or the screens. Changing one of them doesn't mean rebuilding the rest." },
-      { icon: "timer", title: "Shorter timelines, fewer defects", text: "What already works in other projects isn't written or debugged again. That is how we can show you a first version within 72 hours." },
+      { icon: "timer", title: "Shorter timelines, fewer defects", text: "What already works in other projects isn't written or debugged again. That is how we can show you a first version within 24 hours." },
       { icon: "file-check-2", title: "Verifiable delivery", text: "Every delivery goes through a process that reviews the files and includes a checksum for each one, so you can confirm you received exactly what was delivered." },
       { icon: "key-round", title: "No lock-in", text: "You get the full source code, including the library modules, with a perpetual licence to use and change it." },
     ],

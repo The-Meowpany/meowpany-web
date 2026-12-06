@@ -9,8 +9,8 @@ import { availability } from "../content/site";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = {
-  es: { title: "Vea su proyecto funcionando", next: "Próximo horario: {when}", fallback: "Primera versión gratis en 72 horas", cta: "Agendar" },
-  en: { title: "See your project working", next: "Next opening: {when}", fallback: "Free first version within 72 hours", cta: "Book a call" },
+  es: { title: "Vea su proyecto funcionando", next: "Próximo horario: {when}", fallback: "Primera versión gratis en 24 horas", cta: "Agendar" },
+  en: { title: "See your project working", next: "Next opening: {when}", fallback: "Free first version within 24 hours", cta: "Book a call" },
 }[lang];
 const here = withoutBase(Astro.url.pathname);
 const skip = [path("book", lang), path("quote", lang)].map(withoutBase).includes(here);

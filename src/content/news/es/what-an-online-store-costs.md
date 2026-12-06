@@ -43,4 +43,4 @@ Un presupuesto serio responde las cinco por escrito.
 
 ## Cómo lo hacemos nosotros
 
-No tenemos lista de precios, porque cada tienda es distinta. Le mostramos una primera versión funcionando en 72 horas, sin costo, y después le enviamos un precio cerrado que no cambia salvo que usted amplíe el alcance. El código y el dominio son suyos. Si quiere ver qué define el precio de su proyecto, está todo en [cómo cotizamos](/precios/).
+No tenemos lista de precios, porque cada tienda es distinta. Le mostramos una primera versión funcionando en 24 horas, sin costo, y después le enviamos un precio cerrado que no cambia salvo que usted amplíe el alcance. El código y el dominio son suyos. Si quiere ver qué define el precio de su proyecto, está todo en [cómo cotizamos](/precios/).

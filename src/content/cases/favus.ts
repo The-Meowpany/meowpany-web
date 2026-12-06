@@ -21,7 +21,7 @@ export const favus: Case = {
       stateTitle: "En qué está", stateLead: "Es una propuesta, y la contamos como tal.",
       state: [["done", "Modelo", "Pilares, roles y recorrido definidos."], ["next", "Aliados", "Escuelas y organizaciones que aporten desafíos."], ["next", "Prototipo", "La primera versión de la plataforma."], ["next", "Piloto", "Un primer enjambre con un desafío real."]],
       limits: "FAVUS es un diseño. Todavía no hay una plataforma en línea, instituciones asociadas ni certificados emitidos.",
-      ctaTitle: "¿Tiene una idea educativa que quiere construir?", ctaText: "Cuéntenos cómo la imagina. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Tiene una idea educativa que quiere construir?", ctaText: "Cuéntenos cómo la imagina. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "Peer education", badge: "Proposal", whatsapp: "Hi, I saw the FAVUS proposal and I'd like to talk.",
@@ -36,7 +36,7 @@ export const favus: Case = {
       stateTitle: "Where it stands", stateLead: "It's a proposal, and we present it as one.",
       state: [["done", "Model", "Pillars, roles and journey defined."], ["next", "Partners", "Schools and organizations that bring challenges."], ["next", "Prototype", "The first version of the platform."], ["next", "Pilot", "A first swarm with a real challenge."]],
       limits: "FAVUS is a design. There's no platform online, partner institution or issued certificate yet.",
-      ctaTitle: "Have an education idea you'd like to build?", ctaText: "Tell us how you picture it. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Have an education idea you'd like to build?", ctaText: "Tell us how you picture it. We'll show you a first working version within 24 hours.",
     },
   },
 };

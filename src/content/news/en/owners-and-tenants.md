@@ -29,4 +29,4 @@ Social media is an excellent tool for bringing in visitors. But your business ne
 
 At The Meowpany we believe every company should have its own place online, not just rent one.
 
-We build websites, online stores and custom systems for companies and ventures that want to build a presence of their own. And you can see it before deciding: [we show you a first working version within 72 hours](/en/book/?for=prototype), at no cost. If you don't like it, you don't pay a thing.
+We build websites, online stores and custom systems for companies and ventures that want to build a presence of their own. And you can see it before deciding: [we show you a first working version within 24 hours](/en/book/?for=prototype), at no cost. If you don't like it, you don't pay a thing.

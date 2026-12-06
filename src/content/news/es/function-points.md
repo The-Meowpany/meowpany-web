@@ -28,7 +28,7 @@ Catorce características generales (comunicación, rendimiento, complejidad de l
 
 ## 3. Pasar a horas, plazo y precio
 
-Multiplicamos los puntos ajustados por nuestra productividad, hoy calibrada en **3 horas por punto**, y las horas por nuestra tarifa vigente. El rango de precio que mostramos es de un 20 % hacia abajo y hacia arriba de ese valor.
+Multiplicamos los puntos ajustados por nuestra productividad, hoy calibrada en **1 hora por punto**, y las horas por nuestra tarifa vigente. El rango de precio que mostramos es de un 20 % hacia abajo y hacia arriba de ese valor.
 
 ## Un ejemplo
 
@@ -36,8 +36,8 @@ Un sistema que guarda clientes (con varios datos cada uno), emite facturas compl
 
 - **61 puntos de función** sin ajustar.
 - Factor de ajuste **1,01** (pocas personas a la vez, reglas moderadas).
-- **61,61 puntos ajustados × 3 horas = 185 horas**.
-- Unas **4,7 semanas** con un equipo de 40 horas semanales.
+- **61,61 puntos ajustados × 1 hora = 62 horas**.
+- Unas **1,6 semanas** con un equipo de 40 horas semanales.
 
 ## Pruébelo con su proyecto
 

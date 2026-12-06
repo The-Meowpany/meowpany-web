@@ -28,19 +28,19 @@ test("matches Core's adjustment, hours, weeks and price range", () => {
   // Baseline 31 + performance 1 + transaction rate 1 + complex processing 3 = 36, so VAF 1.01.
   assert.equal(result.adjustmentFactor, 1.01);
   assert.equal(result.adjustedPoints, 61.61);
-  assert.equal(result.hours, 185); // 61.61 × 3 = 184.83, rounded up
-  assert.equal(result.price, 6475);
-  assert.equal(result.weeks, 4.7); // 185 / 40 = 4.625, rounded up to one decimal
-  assert.deepEqual([result.priceLow, result.priceHigh], [5180, 7770]);
+  assert.equal(result.hours, 62); // 61.61 × 1 = 61.61, rounded up
+  assert.equal(result.price, 1240);
+  assert.equal(result.weeks, 1.6); // 62 / 40 = 1.55, rounded up to one decimal
+  assert.deepEqual([result.priceLow, result.priceHigh], [992, 1488]);
 });
 
 test("reproduces the reference case in Core's tests", () => {
-  // Core: 18 points with every characteristic at 3 is 19.26 adjusted points, 58 h, USD 2,030, 1.5 weeks.
+  // Core: 18 points with every characteristic at 3 is 19.26 adjusted points, 20 h, USD 400, 0.5 weeks.
   const result = size(18, 14 * 3);
   assert.equal(result.adjustedPoints, 19.26);
-  assert.equal(result.hours, 58);
-  assert.equal(result.price, 2030);
-  assert.equal(result.weeks, 1.5);
+  assert.equal(result.hours, 20);
+  assert.equal(result.price, 400);
+  assert.equal(result.weeks, 0.5);
 });
 
 test("requires at least one thing to store and caps the lists", () => {

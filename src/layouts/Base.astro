@@ -138,6 +138,8 @@ const contentPolicy = [
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
     <link rel="preload" href={fira800} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={fira700} as="font" type="font/woff2" crossorigin />
+    {analytics && <link rel="preconnect" href="https://static.cloudflareinsights.com" crossorigin />}
+    {integrations.workshopsApi && <link rel="preconnect" href={new URL(integrations.workshopsApi).origin} crossorigin />}
     <link rel="icon" href={withBase("/favicon.ico")} sizes="48x48" />
     <link rel="apple-touch-icon" href={withBase("/brand/mark-180.png")} sizes="180x180" />
     <meta name="msapplication-TileColor" content="#ffffff" />
@@ -194,6 +196,17 @@ const contentPolicy = [
       </>
     )}
     <script>
+      // Logos swap to their dark variant under the dark theme, without loading both copies.
+      const syncLogos = () => {
+        const dark = document.documentElement.dataset.theme === "dark";
+        for (const img of document.querySelectorAll<HTMLImageElement>("img[data-logo-img]")) {
+          const next = dark ? img.dataset.dark : img.dataset.light;
+          if (next && img.getAttribute("src") !== next) img.setAttribute("src", next);
+        }
+      };
+      syncLogos();
+      new MutationObserver(syncLogos).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
       // What floats steps aside while something with its own action is at the bottom of the screen: the
       // closing panel, the footer, or a tile under the corner.
       const zones = document.querySelectorAll("section.cta, .site-footer, [data-quiet]");

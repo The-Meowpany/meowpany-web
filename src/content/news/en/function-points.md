@@ -27,7 +27,7 @@ Fourteen general characteristics (communications, performance, complexity of the
 
 ## 3. Turn it into hours, timeline and price
 
-We multiply the adjusted points by our productivity, currently calibrated at **3 hours per point**, and the hours by our current rate. The price range we show is 20 % below and above that value.
+We multiply the adjusted points by our productivity, currently calibrated at **1 hour per point**, and the hours by our current rate. The price range we show is 20 % below and above that value.
 
 ## An example
 
@@ -35,7 +35,7 @@ A system that stores customers (with several fields each), issues complex invoic
 
 - **61 function points** before adjustment.
 - Adjustment factor **1.01**.
-- **61.61 adjusted points × 3 hours = 185 hours**.
-- About **4.7 weeks** with a 40-hour-a-week team.
+- **61.61 adjusted points × 1 hour = 62 hours**.
+- About **1.6 weeks** with a 40-hour-a-week team.
 
 Try it with your own project in the [estimator](/en/estimate/).

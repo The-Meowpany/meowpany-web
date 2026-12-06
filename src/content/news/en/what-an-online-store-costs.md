@@ -41,4 +41,4 @@ A serious quote answers all five in writing.
 
 ## How we do it
 
-We don't have a price list, because every store is different. We show you a first working version within 72 hours, at no cost, and then send a fixed price that won't change unless you widen the scope. The code and the domain are yours. To see what sets the price of your project, read [how we price](/en/pricing/).
+We don't have a price list, because every store is different. We show you a first working version within 24 hours, at no cost, and then send a fixed price that won't change unless you widen the scope. The code and the domain are yours. To see what sets the price of your project, read [how we price](/en/pricing/).

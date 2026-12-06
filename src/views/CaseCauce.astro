@@ -43,7 +43,7 @@ const copy = {
     state: [["done", "Hecho", "Firmware, servidor, tablero y documentación, con sus pruebas automáticas."], ["now", "Ahora", "Compra de componentes y armado del prototipo, que tiene que aprobar sus pruebas antes de instalar."], ["next", "Después", "Calibración conjunta de las cuatro estaciones e instalación de prueba en Canelones."], ["next", "Al cierre", "Resultados medidos en campo. Los publicaremos en esta página."]],
     limits: "Los sensores no están certificados y la exactitud en campo todavía no se midió. CAUCE ofrece datos comparables con su incertidumbre, no meteorología oficial.",
     talksTitle: "Seis talleres abiertos", talksText: "El proyecto incluye seis talleres para unas 120 personas: se conoce por dentro una estación y se aprende a leer sus datos. Quienes participan reciben un certificado y una insignia digital hechos por The Meowpany, y pueden sumarse al código en GitHub.", talksCta: "Ver los talleres", claim: "Reclamar un certificado",
-    ctaTitle: "¿Tiene un proyecto con sensores, datos o impacto social?", ctaText: "Cuéntenos qué quiere medir o mejorar. Le mostramos una primera versión funcionando en 72 horas.",
+    ctaTitle: "¿Tiene un proyecto con sensores, datos o impacto social?", ctaText: "Cuéntenos qué quiere medir o mejorar. Le mostramos una primera versión funcionando en 24 horas.",
   },
   en: {
     title: "CAUCE: an open environmental sensor network", description: "Autonomous environmental stations, a central node and open data for Canelones, Uruguay. An open source project with El Abrojo and the Youth Climate Action Fund.",
@@ -72,7 +72,7 @@ const copy = {
     state: [["done", "Done", "Firmware, server, dashboard and documentation, with their automated tests."], ["now", "Now", "Buying components and building the prototype, which has to pass its tests before anything is installed."], ["next", "Next", "Joint calibration of the four stations and a trial installation in Canelones."], ["next", "At the end", "Results measured in the field. We will publish them on this page."]],
     limits: "The sensors aren't certified and field accuracy hasn't been measured yet. CAUCE offers comparable data with its uncertainty, not official meteorology.",
     talksTitle: "Six open workshops", talksText: "The project includes six workshops for about 120 people: see a station from the inside and learn to read its data. Participants get a digital certificate and badge made by The Meowpany, and can join the code on GitHub.", talksCta: "See the workshops", claim: "Claim a certificate",
-    ctaTitle: "Got a project with sensors, data or social impact?", ctaText: "Tell us what you want to measure or improve. We'll show you a first working version within 72 hours.",
+    ctaTitle: "Got a project with sensors, data or social impact?", ctaText: "Tell us what you want to measure or improve. We'll show you a first working version within 24 hours.",
   },
 }[lang];
 const meta = seo.caseCauce![lang];
@@ -110,7 +110,7 @@ const spots = [[70, 60], [40, 190], [118, 300], [226, 118]];
           </li>
         ))}
         <li class="card reveal">
-          <span class="plate"><img class="mark" width="61" height="48" src={withBase("/brand/mark.svg")} alt="" /><img class="word" width="150" height="26" src={withBase("/brand/wordmark-dark.webp")} alt="" /></span>
+          <span class="plate"><img class="mark" width="61" height="48" src={withBase("/brand/mark.svg")} alt="" loading="lazy" decoding="async" /><img class="word" width="150" height="26" src={withBase("/brand/wordmark-dark.webp")} alt="" loading="lazy" decoding="async" /></span>
           <p class="role">{copy.team[1]}</p>
           <h3>{copy.team[0]}</h3>
           <p class="muted">{copy.team[2]}</p>

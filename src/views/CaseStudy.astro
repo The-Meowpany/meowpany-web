@@ -28,7 +28,7 @@ const [from, to, line] = item.colors;
     <div class="wrap">
       <a class="back" href={path("work", lang)}><Icon name="arrow-left" />{back}</a>
       <p class="kicker">{copy.kicker}<span class="state-badge">{copy.badge}</span></p>
-      <h1>{item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" />{item.name}</span> : item.name}</h1>
+      <h1>{item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" loading="lazy" decoding="async" />{item.name}</span> : item.name}</h1>
       <p class="lead">{copy.lead}</p>
     </div>
   </header>

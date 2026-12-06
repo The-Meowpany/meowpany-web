@@ -7,8 +7,8 @@ import type { Lang } from "../shared/i18n";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const copy = {
-  es: { title: "Su proyecto", status: "Sin costo hasta acá", rows: [["Llamada de 30 minutos", "Hoy", "done"], ["Alcance por escrito", "Hoy", "done"], ["Primera versión funcional", "En 72 horas", "now"], ["Usted decide si seguimos", "Sin compromiso", "next"]], preview: "Vista previa privada" },
-  en: { title: "Your project", status: "Free so far", rows: [["30-minute call", "Today", "done"], ["Scope in writing", "Today", "done"], ["First working version", "Within 72 hours", "now"], ["You decide whether we go on", "No strings", "next"]], preview: "Private preview" },
+  es: { title: "Su proyecto", status: "Sin costo hasta acá", rows: [["Llamada de 30 minutos", "Hoy", "done"], ["Alcance por escrito", "Hoy", "done"], ["Primera versión funcional", "En 24 horas", "now"], ["Usted decide si seguimos", "Sin compromiso", "next"]], preview: "Vista previa privada" },
+  en: { title: "Your project", status: "Free so far", rows: [["30-minute call", "Today", "done"], ["Scope in writing", "Today", "done"], ["First working version", "Within 24 hours", "now"], ["You decide whether we go on", "No strings", "next"]], preview: "Private preview" },
 }[lang];
 ---
 <div class="project" data-project>

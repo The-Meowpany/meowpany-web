@@ -10,8 +10,8 @@ export type Card = { id: string; lang: Lang; title: string; text: string; label:
 
 // The home card doubles as the site-wide fallback (public/og.jpg): it carries the offer, not a page title.
 const offer = {
-  es: { title: "Programamos para usted.", accent: "Si no le gusta, no nos paga.", text: "Sitio, app o sistema a medida. Lo ve funcionando en 72 horas, sin costo, y recién ahí decide." },
-  en: { title: "We build it for you.", accent: "Don't like it? Don't pay.", text: "A custom website, app or system. See it working within 72 hours, free, and only then decide." },
+  es: { title: "Programamos para usted.", accent: "Si no le gusta, no nos paga.", text: "Sitio, app o sistema a medida. Lo ve funcionando en 24 horas, sin costo, y recién ahí decide." },
+  en: { title: "We build it for you.", accent: "Don't like it? Don't pay.", text: "A custom website, app or system. See it working within 24 hours, free, and only then decide." },
 };
 
 export function cards(): Card[] {

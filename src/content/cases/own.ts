@@ -21,7 +21,7 @@ export const bonvia: Case = {
       stateTitle: "En qué está", stateLead: "Terminado como software, todavía sin probar con una organización.",
       state: [["done", "Plataforma", "Ciclo operativo, API, voluntariado, reportes y dos idiomas."], ["done", "Pruebas", "Las 1.067 pasan. Las corrimos para este caso."], ["next", "Después", "Un piloto con organizaciones reales."], ["next", "Resultados", "Se publican cuando existan."]],
       limits: "BONVIA nunca se usó con una organización real ni se instaló en producción. No mueve mercadería ni dinero.",
-      ctaTitle: "¿Su organización necesita rendir cuentas con claridad?", ctaText: "Cuéntenos cómo registra hoy. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Su organización necesita rendir cuentas con claridad?", ctaText: "Cuéntenos cómo registra hoy. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "Coordinating aid between organizations", badge: "Version 0.9", whatsapp: "Hi, I saw the BONVIA case and I'd like to ask about a project.",
@@ -36,7 +36,7 @@ export const bonvia: Case = {
       stateTitle: "Where it stands", stateLead: "Finished as software, not yet tried with an organization.",
       state: [["done", "Platform", "Operating cycle, API, volunteers, reports and two languages."], ["done", "Tests", "All 1,067 pass. We ran them for this case."], ["next", "Next", "A pilot with real organizations."], ["next", "Results", "Published once they exist."]],
       limits: "BONVIA has never been used by a real organization or deployed in production. It moves neither goods nor money.",
-      ctaTitle: "Does your organization need to account for things clearly?", ctaText: "Tell us how you keep records today. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Does your organization need to account for things clearly?", ctaText: "Tell us how you keep records today. We'll show you a first working version within 24 hours.",
     },
   },
 };
@@ -67,7 +67,7 @@ export const sitedock: Case = {
       stateTitle: "En qué está", stateLead: "Funciona de punta a punta en local.",
       state: [["done", "Plataforma", "Publicación, clientes, planes, cobros y mantenimiento."], ["done", "Recorrido completo", "Verificado para este caso, del registro al pago, con una base real."], ["next", "Después", "Probar pagos y archivos con servicios reales."], ["next", "Al final", "Instalación en producción."]],
       limits: "Los pagos se probaron en modo de demostración: no se movió dinero. Todavía no está en producción.",
-      ctaTitle: "¿Quiere que su servicio se cobre solo todos los meses?", ctaText: "Cuéntenos qué vende. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Quiere que su servicio se cobre solo todos los meses?", ctaText: "Cuéntenos qué vende. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "Infrastructure for freelancers", badge: "Our own project", whatsapp: "Hi, I saw the SiteDock case and I'd like to ask about a project.",
@@ -88,7 +88,7 @@ export const sitedock: Case = {
       stateTitle: "Where it stands", stateLead: "It works end to end locally.",
       state: [["done", "Platform", "Publishing, clients, plans, billing and maintenance."], ["done", "Full journey", "Verified for this case, from sign-up to payment, on a real database."], ["next", "Next", "Trying payments and files with live services."], ["next", "In the end", "Deployment to production."]],
       limits: "Payments were tested in demo mode: no money moved. It isn't in production yet.",
-      ctaTitle: "Want your service to bill itself every month?", ctaText: "Tell us what you sell. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Want your service to bill itself every month?", ctaText: "Tell us what you sell. We'll show you a first working version within 24 hours.",
     },
   },
 };
@@ -120,7 +120,7 @@ export const poolpa: Case = {
       stateTitle: "En qué está", stateLead: "Tecnología construida, en busca de su lugar.",
       state: [["done", "Motor", "Pronóstico, simulación, riesgo y carteras."], ["done", "API", "Con documentación y procedencia."], ["done", "XPRIZE", "La propuesta de liquidez, presentada en el desafío."], ["next", "Después", "Validación comercial con comercios e instituciones."], ["next", "Resultados", "Se publican cuando existan."]],
       limits: "El mercado de liquidez es una propuesta en desarrollo: hoy no ofrece financiamiento ni capta dinero. POOLPA calcula probabilidades a partir de datos. No da asesoramiento de inversión, no administra ni mueve dinero, y sus resultados no garantizan rendimientos.",
-      ctaTitle: "¿Sus datos solo muestran el pasado?", ctaText: "Cuéntenos qué necesita anticipar. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Sus datos solo muestran el pasado?", ctaText: "Cuéntenos qué necesita anticipar. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "Financial access for businesses and professionals", badge: "Proprietary", whatsapp: "Hi, I saw the POOLPA case and I'd like to ask about a project.",
@@ -142,7 +142,7 @@ export const poolpa: Case = {
       stateTitle: "Where it stands", stateLead: "Technology that's built and looking for its place.",
       state: [["done", "Engine", "Forecast, simulation, risk and portfolios."], ["done", "API", "With documentation and provenance."], ["done", "XPRIZE", "The liquidity proposal, entered in the challenge."], ["next", "Next", "Commercial validation with businesses and institutions."], ["next", "Results", "Published once they exist."]],
       limits: "The liquidity market is a proposal under development: today it offers no financing and takes no money. POOLPA works out probabilities from data. It gives no investment advice, neither manages nor moves money, and its results guarantee no returns.",
-      ctaTitle: "Does your data only show the past?", ctaText: "Tell us what you need to anticipate. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Does your data only show the past?", ctaText: "Tell us what you need to anticipate. We'll show you a first working version within 24 hours.",
     },
   },
 };
@@ -167,7 +167,7 @@ export const chronocode: Case = {
       stateTitle: "En qué está", stateLead: "Funciona hoy, desde la línea de comandos.",
       state: [["done", "Reproducción", "Web, celular, terminal y datos."], ["done", "Arquitectura", "Mapa con línea de tiempo."], ["done", "Pruebas", "Las 132 pasan. Las corrimos para este caso."], ["next", "Después", "Una versión para instalar con un clic."]],
       limits: "Para este caso reprodujimos un proyecto real de 33 cambios y más de 74.000 eventos. En tres archivos el contenido no coincidió con el original: los omitió y lo avisó.",
-      ctaTitle: "¿Necesita una herramienta que todavía no existe?", ctaText: "Cuéntenos el problema. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Necesita una herramienta que todavía no existe?", ctaText: "Cuéntenos el problema. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "A tool for development teams", badge: "Our own project", whatsapp: "Hi, I saw the Chronocode case and I'd like to ask about a project.",
@@ -182,7 +182,7 @@ export const chronocode: Case = {
       stateTitle: "Where it stands", stateLead: "It works today, from the command line.",
       state: [["done", "Playback", "Web, phone, terminal and data."], ["done", "Architecture", "A map with a timeline."], ["done", "Tests", "All 132 pass. We ran them for this case."], ["next", "Next", "A version that installs in one click."]],
       limits: "For this case we replayed a real project with 33 changes and over 74,000 events. In three files the content didn't match the original: it left them out and said so.",
-      ctaTitle: "Need a tool that doesn't exist yet?", ctaText: "Tell us the problem. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Need a tool that doesn't exist yet?", ctaText: "Tell us the problem. We'll show you a first working version within 24 hours.",
     },
   },
 };

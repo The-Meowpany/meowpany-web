@@ -24,7 +24,7 @@ const copy = {
     include: [["flag", "La situación de partida y el problema concreto."], ["hammer", "Lo que construimos y por qué lo hicimos así."], ["calendar-range", "El plazo comprometido y el real."], ["trending-up", "Un resultado medido: ventas, horas ahorradas, errores evitados o velocidad."], ["quote", "La opinión del cliente, con su nombre y su empresa."]],
     launchTitle: "Postule su proyecto al caso del mes", launchText: "Cada mes elegimos un proyecto nuevo para publicarlo como caso: recibe un descuento sobre su cotización y el primer mes de soporte gratis, a cambio de su caso y un testimonio.", offers: "Ver los beneficios",
     reviewsTitle: "Opiniones en Google", reviewsText: "Lo que dicen nuestros clientes, sin filtros, en nuestra ficha de Google.", reviewsCta: "Leer las reseñas",
-    ctaTitle: "¿Quiere que su proyecto sea el caso del mes?", ctaText: "Vea su proyecto funcionando en 72 horas y pregunte si el cupo de este mes sigue libre.",
+    ctaTitle: "¿Quiere que su proyecto sea el caso del mes?", ctaText: "Vea su proyecto funcionando en 24 horas y pregunte si el cupo de este mes sigue libre.",
   },
   en: {
     title: "Work", description: "The Meowpany projects: the client's problem, what we built and the measured result.",
@@ -35,7 +35,7 @@ const copy = {
     include: [["flag", "The starting point and the concrete problem."], ["hammer", "What we built and why we built it that way."], ["calendar-range", "The committed timeline and the real one."], ["trending-up", "A measured result: sales, hours saved, errors avoided or speed."], ["quote", "The client's own words, with their name and company."]],
     launchTitle: "Put your project up for case of the month", launchText: "Every month we pick one new project to publish as a case: it gets a discount on its quote and the first month of support free, in exchange for its case and a testimonial.", offers: "See the offers",
     reviewsTitle: "Reviews on Google", reviewsText: "What our clients say, unfiltered, on our Google profile.", reviewsCta: "Read the reviews",
-    ctaTitle: "Want your project to be the case of the month?", ctaText: "See your project working within 72 hours and ask whether this month's spot is still open.",
+    ctaTitle: "Want your project to be the case of the month?", ctaText: "See your project working within 24 hours and ask whether this month's spot is still open.",
   },
 }[lang];
 ---
@@ -53,7 +53,7 @@ const copy = {
           <a class="case reveal" href={path(item.key, lang)} style={`--g1:${item.colors[0]};--g2:${item.colors[1]};--ln:${item.colors[2]}`}>
             <span class="art" aria-hidden="true">
               <CaseArt art={item.art} />
-              {item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" /><span>{item.name}</span></span> : <strong>{item.name}</strong>}
+              {item.mark ? <span class="lockup"><img src={withBase(`/cases/${item.mark}.svg`)} alt="" width="195" height="221" loading="lazy" decoding="async" /><span>{item.name}</span></span> : <strong>{item.name}</strong>}
             </span>
             <span class="text">
               <span class="tags"><span class="badge brand">{item.card[lang].badge}</span>{item.inDevelopment && <InDevelopment lang={lang} />}</span>

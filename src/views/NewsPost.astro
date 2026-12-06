@@ -13,8 +13,8 @@ interface Props { lang: Lang; post: Post }
 const { lang, post } = Astro.props;
 const html = await post.html();
 const copy = {
-  es: { news: "Novedades", minutes: (n: number) => `${n} min de lectura`, share: "Compartir", copy: "Copiar enlace", copied: "Enlace copiado", more: "Seguir leyendo", all: "Ver todas las novedades", ctaTitle: "¿Lo vemos con su proyecto?", ctaText: "Una llamada de 30 minutos y, en 72 horas, su idea funcionando." },
-  en: { news: "News", minutes: (n: number) => `${n} min read`, share: "Share", copy: "Copy link", copied: "Link copied", more: "Keep reading", all: "See all news", ctaTitle: "Shall we try it with your project?", ctaText: "A 30-minute call and, within 72 hours, your idea working." },
+  es: { news: "Novedades", minutes: (n: number) => `${n} min de lectura`, share: "Compartir", copy: "Copiar enlace", copied: "Enlace copiado", more: "Seguir leyendo", all: "Ver todas las novedades", ctaTitle: "¿Lo vemos con su proyecto?", ctaText: "Una llamada de 30 minutos y, en 24 horas, su idea funcionando." },
+  en: { news: "News", minutes: (n: number) => `${n} min read`, share: "Share", copy: "Copy link", copied: "Link copied", more: "Keep reading", all: "See all news", ctaTitle: "Shall we try it with your project?", ctaText: "A 30-minute call and, within 24 hours, your idea working." },
 }[lang];
 const others = posts(lang).filter((p) => p.slug !== post.slug).slice(0, 2);
 const url = new URL(Astro.url.pathname, Astro.site).toString();

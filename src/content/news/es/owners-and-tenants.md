@@ -31,4 +31,4 @@ Las redes sociales son excelentes herramientas para atraer visitantes. Pero su n
 
 En The Meowpany creemos que cada empresa debería tener su propio lugar en internet, no limitarse a alquilarlo.
 
-Construimos sitios web, tiendas digitales y sistemas a medida para empresas y emprendimientos que quieren desarrollar su propia presencia digital. Y lo puede ver antes de decidir: [le mostramos una primera versión funcionando en 72 horas](/agendar/?for=prototype), sin costo. Si no le gusta, no paga nada.
+Construimos sitios web, tiendas digitales y sistemas a medida para empresas y emprendimientos que quieren desarrollar su propia presencia digital. Y lo puede ver antes de decidir: [le mostramos una primera versión funcionando en 24 horas](/agendar/?for=prototype), sin costo. Si no le gusta, no paga nada.

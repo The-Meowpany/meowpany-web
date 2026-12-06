@@ -14,8 +14,8 @@ const { card } = Astro.props as { card: Card };
 const domain = (Astro.site?.host ?? "meowpany.us.ci").replace(/^www\./, "");
 // Every card carries the offer, so a shared link sells even when the page is a legal one.
 const promise = {
-  es: ["Primera versión gratis en 72 horas", "Si no le gusta, no paga", "El código es suyo"],
-  en: ["Free first version in 72 hours", "Don't like it? Don't pay", "You own the code"],
+  es: ["Primera versión gratis en 24 horas", "Si no le gusta, no paga", "El código es suyo"],
+  en: ["Free first version in 24 hours", "Don't like it? Don't pay", "You own the code"],
 }[card.lang];
 ---
 <!doctype html>
@@ -30,7 +30,7 @@ const promise = {
       <svg class="lines" viewBox="0 0 1200 630" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <path d={`M-20 ${6 + i * 31}C260 ${-60 + i * 31} 480 ${110 + i * 31} 720 ${6 + i * 31}S1080 ${-40 + i * 31} 1230 ${40 + i * 31}`} />)}</svg>
       <span class="buddy"><Cat /></span>
       <header>
-        <img src={withBase("/brand/wordmark-light.png")} width="261" height="33" alt="The Meowpany" />
+        <img src={withBase("/brand/wordmark-light.png")} width="261" height="33" alt="The Meowpany" loading="lazy" decoding="async" />
         {card.label && <span class="label">{card.label}</span>}
       </header>
       <div class="body">

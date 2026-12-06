@@ -8,8 +8,8 @@ type Entry = { title: string; description: string };
 
 export const seo: Partial<Record<RouteKey, Record<Lang, Entry>>> = {
   home: {
-    es: { title: "Ingeniería de software a medida en Uruguay", description: "Software a medida, sistemas de gestión, aplicaciones y sitios web para empresas de Uruguay. Vea una primera versión funcionando en 72 horas, antes de pagar." },
-    en: { title: "Custom software engineering from Uruguay", description: "Custom software, business systems, apps and websites, built in Uruguay. See a first working version within 72 hours, before you pay anything." },
+    es: { title: "Ingeniería de software a medida en Uruguay", description: "Software a medida, sistemas de gestión, aplicaciones y sitios web para empresas de Uruguay. Vea una primera versión funcionando en 24 horas, antes de pagar." },
+    en: { title: "Custom software engineering from Uruguay", description: "Custom software, business systems, apps and websites, built in Uruguay. See a first working version within 24 hours, before you pay anything." },
   },
   services: {
     es: { title: "Desarrollo de software y sitios web", description: "Software y aplicaciones a medida, tiendas en línea, sitios web, soporte y desarrolladores para empresas de Uruguay: qué incluye cada servicio y sus plazos." },

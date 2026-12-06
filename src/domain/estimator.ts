@@ -59,7 +59,7 @@ export const WEIGHTS: Record<Kind, Record<Complexity, number>> = {
   EIF: { low: 5, average: 7, high: 10 },
 };
 
-export const CALIBRATION = { hoursPerPoint: 3, hourlyRate: 35, teamHoursPerWeek: 40, priceRange: 0.2 };
+export const CALIBRATION = { hoursPerPoint: 1, hourlyRate: 20, teamHoursPerWeek: 40, priceRange: 0.2 };
 
 const LIMITS = { entities: 30, reports: 30, integrations: 15 } as const;
 const SIZE_TO_COMPLEXITY: Record<string, Complexity> = { few: "low", some: "average", many: "high" };

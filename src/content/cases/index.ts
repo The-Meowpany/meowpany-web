@@ -35,7 +35,7 @@ const cedrela: Case = {
       stateTitle: "En qué está", stateLead: "Lo que ya funciona y lo que sigue.",
       state: [["done", "Operación y finanzas", "Reservas, clientes, contabilidad, eventos, documentos y reportes."], ["done", "Trabajo en red", "Otros equipos y celulares en la red del local."], ["next", "Después", "Socios, cifrado de la base en uso e instalador con firma digital."], ["next", "Resultados", "Se publican cuando el cliente los mida y los apruebe."]],
       limits: "El sistema lleva la contabilidad de gestión. No emite facturas fiscales ni reemplaza obligaciones ante el Servicio de Impuestos Nacionales de Bolivia, y lo aclara en pantalla.",
-      ctaTitle: "¿Su negocio también vive en diez planillas?", ctaText: "Cuéntenos cómo trabaja hoy. Le mostramos una primera versión funcionando en 72 horas.",
+      ctaTitle: "¿Su negocio también vive en diez planillas?", ctaText: "Cuéntenos cómo trabaja hoy. Le mostramos una primera versión funcionando en 24 horas.",
     },
     en: {
       kicker: "Event venue · Cochabamba, Bolivia", badge: "Version 0.7", whatsapp: "Hi, I saw the Cedrela case and I'd like to ask about a system.",
@@ -58,7 +58,7 @@ const cedrela: Case = {
       stateTitle: "Where it stands", stateLead: "What already works and what comes next.",
       state: [["done", "Operations and finance", "Bookings, customers, accounting, events, documents and reports."], ["done", "Network use", "Other computers and phones on the venue's network."], ["next", "Next", "Partners, encryption of the live database and a digitally signed installer."], ["next", "Results", "Published once the client has measured and approved them."]],
       limits: "The system handles management accounting. It doesn't issue tax invoices or replace obligations to Bolivia's tax authority (SIN), and it says so on screen.",
-      ctaTitle: "Does your business live in ten spreadsheets too?", ctaText: "Tell us how you work today. We'll show you a first working version within 72 hours.",
+      ctaTitle: "Does your business live in ten spreadsheets too?", ctaText: "Tell us how you work today. We'll show you a first working version within 24 hours.",
     },
   },
 };
