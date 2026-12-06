@@ -49,6 +49,12 @@ const copy = {
     terms: "Condiciones", termsList: ["Es una estimación previa: el precio cerrado se fija después de una reunión de relevamiento.", "Antes de pagar nada, ve una primera versión funcional en 24 horas. Si no lo convence, no sigue y no paga.", "Si decide avanzar: 50 % al continuar y 50 % en la entrega; por hitos en los proyectos más grandes.", "Una demostración cada 2 semanas y garantía de 60 días.", "Clientes de Uruguay: + IVA."],
     sent: "También le enviamos esta propuesta a nuestro equipo: lo contactamos en menos de un día hábil.",
     drafted: "Abrimos su correo con la propuesta para enviárnosla. Así la revisamos con usted.",
+    sendTitle: "Reciba esta propuesta por correo",
+    sendText: "Deje su correo y le enviamos la propuesta con el alcance y el rango de precio. La revisamos con usted en menos de un día hábil.",
+    sendButton: "Enviármela", sendPlaceholder: "Su correo", sendSending: "Enviando…",
+    sendInvalid: "Escriba un correo válido.", sendFailed: "No se pudo enviar. Pruebe de nuevo.",
+    sendDone: "Listo: la propuesta va en camino y le escribimos en menos de un día hábil.",
+    sendDrafted: "Abrimos su correo con la propuesta: envíela y la revisamos con usted.",
     print: "Guardar como PDF", copyLink: "Copiar enlace", copied: "Enlace copiado", book: "Agendar una llamada", edit: "Modificar las respuestas",
     vat: "+ IVA",
   },
@@ -89,6 +95,12 @@ const copy = {
     terms: "Terms", termsList: ["This is a preliminary estimate: the fixed price is set after a discovery meeting.", "Before paying anything, you see a first working version within 24 hours. If it doesn't convince you, you stop and pay nothing.", "If you go ahead: 50 % to continue and 50 % on delivery; milestones for larger projects.", "A demo every 2 weeks and a 60-day warranty."],
     sent: "We also sent this proposal to our team: we'll reach out within one business day.",
     drafted: "Your email app opened with the proposal, ready to send us so we can go through it with you.",
+    sendTitle: "Get this proposal by email",
+    sendText: "Leave your email and we'll send you the proposal with its scope and price range. We go through it with you within one business day.",
+    sendButton: "Send it to me", sendPlaceholder: "Your email", sendSending: "Sending…",
+    sendInvalid: "Please enter a valid email.", sendFailed: "It couldn't be sent. Please try again.",
+    sendDone: "Done: the proposal is on its way and we'll write within one business day.",
+    sendDrafted: "Your email app opened with the proposal: send it and we'll go through it with you.",
     print: "Save as PDF", copyLink: "Copy link", copied: "Link copied", book: "Book a call", edit: "Change the answers",
     vat: "",
   },
@@ -308,7 +320,56 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
     return `P-${date}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
   };
 
-  function render(result: Proposal, note: string) {
+  /** What the team reads about a proposal, whichever way the visitor sends it. */
+  const detailsOf = (result: Proposal, given: Answers) => ({
+    Proposal: result.reference, Project: result.projectName, "Adjusted points": result.adjustedPoints, Hours: result.hours,
+    "Price range (USD)": `${result.priceLow} - ${result.priceHigh}`,
+    Stores: given.entities.map((e) => `${e.name} (${e.size})`).join(", "),
+    Reports: given.reports.map((r) => `${r.name} (${r.complexity})`).join(", "),
+    Integrations: given.integrations.map((i) => i.name).join(", "),
+    Extras: Object.entries({ payments: given.online_payments, notifications: given.notifications, locations: given.multiple_locations, multilingual: given.multilingual })
+      .filter(([, on]) => on).map(([key]) => key).join(", "),
+    Roles: given.roles, Scale: given.scale, Logic: given.logic,
+  });
+  /** Sends the proposal to the team, with the visitor's address as the reply-to. */
+  const deliverer = (result: Proposal, given: Answers) => {
+    const sink = leadSink({ web3formsKey: form.dataset.inbox ?? "", email: form.dataset.email ?? "" });
+    return (address: string) => {
+      const data = new FormData(form);
+      return sink.send({
+        kind: "estimate", language: lang, name: String(data.get("name") ?? "").trim() || address,
+        email: address, company: String(data.get("company") ?? ""), details: detailsOf(result, given),
+      });
+    };
+  };
+
+  /** The visitor's address, asked for once the proposal is on screen: leaving to send it loses the lead. */
+  function emailBlock(send: (address: string) => Promise<string>, current: string) {
+    const input = el("input", undefined, { type: "email", name: "proposal_email", required: "", maxlength: "254", autocomplete: "email", placeholder: text.sendPlaceholder, "aria-label": text.email });
+    input.value = isEmail(current) ? current : "";
+    const status = el("p", undefined, { class: "send-status", role: "status", "aria-live": "polite" });
+    const button = el("button", text.sendButton, { class: "btn btn-primary", type: "submit" });
+    const sendForm = el("form", [input, button], { class: "send-form", novalidate: "" });
+    sendForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const address = input.value.trim();
+      if (!isEmail(address)) {
+        status.textContent = text.sendInvalid;
+        input.focus();
+        return;
+      }
+      button.disabled = true;
+      status.textContent = text.sendSending;
+      let delivery: string;
+      try { delivery = await send(address); } catch { button.disabled = false; status.textContent = text.sendFailed; return; }
+      button.disabled = false;
+      status.textContent = delivery === "sent" ? text.sendDone : text.sendDrafted;
+      sendForm.replaceChildren();
+    });
+    return el("div", [el("h3", text.sendTitle), el("p", text.sendText, { class: "muted send-text" }), sendForm, status], { class: "send" });
+  }
+
+  function render(result: Proposal, note: string, send?: (address: string) => Promise<string>) {
     const tile = (label: string, value: string, wide = false) => el("div", [el("dt", label), el("dd", value)], { class: wide ? "tile wide" : "tile" });
     output.replaceChildren(
       el("header", [
@@ -336,6 +397,7 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
       el("h3", text.terms),
       el("ul", text.termsList.map((term: string) => el("li", [el("span", term)])), { class: "check-list" }),
       ...(note ? [el("p", note, { class: "notice" })] : []),
+      ...(send ? [emailBlock(send, String(new FormData(form).get("email") ?? ""))] : []),
       el("div", [
         el("a", text.book, { href: output.dataset.book!, class: "btn btn-primary" }),
         el("button", text.print, { type: "button", class: "btn btn-ghost", "data-print": "" }),
@@ -377,27 +439,14 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
     }
     status.textContent = "";
 
+    const send = deliverer(result, given);
     let note = "";
     const email = String(data.get("email") ?? "").trim();
     if (!silent && isEmail(email)) {
-      const sink = leadSink({ web3formsKey: form.dataset.inbox ?? "", email: form.dataset.email ?? "" });
-      const delivery = await sink.send({
-        kind: "estimate", language: lang, name: String(data.get("name") ?? "").trim() || email, email,
-        company: String(data.get("company") ?? ""),
-        details: {
-          Proposal: result.reference, Project: projectName, "Adjusted points": result.adjustedPoints, Hours: result.hours,
-          "Price range (USD)": `${result.priceLow} - ${result.priceHigh}`,
-          Stores: given.entities.map((e) => `${e.name} (${e.size})`).join(", "),
-          Reports: given.reports.map((r) => `${r.name} (${r.complexity})`).join(", "),
-          Integrations: given.integrations.map((i) => i.name).join(", "),
-          Extras: Object.entries({ payments: given.online_payments, notifications: given.notifications, locations: given.multiple_locations, multilingual: given.multilingual })
-            .filter(([, on]) => on).map(([key]) => key).join(", "),
-          Roles: given.roles, Scale: given.scale, Logic: given.logic,
-        },
-      });
+      const delivery = await send(email);
       note = delivery === "sent" ? text.sent : text.drafted;
     }
-    render(result, note);
+    render(result, note, note ? undefined : send);
     try { history.replaceState(null, "", shareUrl()); } catch { /* ignore */ }
   }
   form.addEventListener("submit", (event) => { event.preventDefault(); submit(); });
@@ -581,6 +630,14 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
   .proposal :global(td:last-child), .proposal :global(th:last-child) { text-align: right; }
   .proposal :global(.actions) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
   .proposal :global(.notice) { margin-top: 1.5rem; }
+  /* The address is asked for once the proposal is on screen: closing the tab there loses the lead. */
+  .proposal :global(.send) { margin-top: 2rem; padding: 1.25rem 1.4rem; border: 1px solid var(--brand-line); border-radius: 16px; background: var(--brand-soft); }
+  .proposal :global(.send h3) { margin: 0 0 0.4rem; font-size: 1.05rem; }
+  .proposal :global(.send-text) { margin: 0 0 0.9rem; font-size: 0.93rem; }
+  .proposal :global(.send-form) { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .proposal :global(.send-form input) { flex: 1 1 240px; min-height: 46px; }
+  .proposal :global(.send-status) { margin: 0.7rem 0 0; font-weight: 600; font-size: 0.92rem; }
+  .proposal :global(.send-status:empty) { margin: 0; }
 
   @media (max-width: 980px) {
     .estimator { grid-template-columns: minmax(0, 1fr); }
@@ -605,6 +662,6 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
   }
   @media print {
     .live, .page-head .lead { display: none !important; }
-    .proposal :global(.actions) { display: none; }
+    .proposal :global(.actions), .proposal :global(.send) { display: none; }
   }
 </style>
