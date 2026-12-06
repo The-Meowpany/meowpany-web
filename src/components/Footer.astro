@@ -8,69 +8,80 @@ import { inbox, services, site, whatsappLink } from "../content/site";
 interface Props { lang: Lang; newsletter?: boolean }
 const { lang, newsletter = true } = Astro.props;
 const copy = t(lang);
-const year = new Date().getFullYear();
 const whatsapp = whatsappLink(copy.whatsappText);
 const guide = withBase("/guia/");
+const website = new URL(withBase("/"), Astro.site).toString();
 ---
 <footer class="site-footer">
   <div class="wrap grid">
     <div class="brand">
-      <Logo size={25} />
+      <a class="home" href={path("home", lang)} aria-label={site.name}><Logo size={25} /></a>
       <p class="blurb">{copy.footer.blurb}</p>
+      <p class="made">{copy.footer.madeWith} <a class="sign" href={website}>{site.name}</a></p>
       <div class="contact">
         <p class="meta"><Icon name="map-pin" />{copy.footer.meta}</p>
         <a class="email" href={`mailto:${site.email}`}><Icon name="mail" />{site.email}</a>
+        {whatsapp && (
+          <a class="phone" href={whatsapp} rel="noopener" target="_blank"><Icon name="phone" />{site.whatsappDisplay}<span class="tag">{copy.whatsappShort}</span></a>
+        )}
         <p class="reply"><Icon name="clock" />{copy.footer.reply}</p>
       </div>
     </div>
 
-    <nav aria-label={copy.footer.services}>
-      <h2>{copy.footer.services}</h2>
-      <ul>
-        <li><a href={path("services", lang)}>{copy.nav.services}</a></li>
-        <li><a href={path("industries", lang)}>{copy.nav.industries}</a></li>
-        <li><a href={path("firstVersion", lang)}>{copy.nav.firstVersion}</a></li>
-        <li><a href={path("pricing", lang)}>{copy.nav.pricing}</a></li>
-        <li><a href={path("offers", lang)}>{copy.nav.offers}</a></li>
-        <li><a href={path("hire", lang)}>{copy.nav.hire}</a></li>
-        <li><a href={path("quote", lang)}>{copy.quote}</a></li>
-      </ul>
-    </nav>
+    <details class="col" data-foot-column open>
+      <summary><h2>{copy.footer.services}</h2><Icon name="chevron-down" /></summary>
+      <nav aria-label={copy.footer.services}>
+        <ul>
+          <li><a href={path("services", lang)}>{copy.nav.services}</a></li>
+          <li><a href={path("industries", lang)}>{copy.nav.industries}</a></li>
+          <li><a href={path("firstVersion", lang)}>{copy.nav.firstVersion}</a></li>
+          <li><a href={path("pricing", lang)}>{copy.nav.pricing}</a></li>
+          <li><a href={path("offers", lang)}>{copy.nav.offers}</a></li>
+          <li><a href={path("hire", lang)}>{copy.nav.hire}</a></li>
+          <li><a href={path("quote", lang)}>{copy.quote}</a></li>
+        </ul>
+      </nav>
+    </details>
 
-    <nav aria-label={copy.footer.company}>
-      <h2>{copy.footer.company}</h2>
-      <ul>
-        <li><a href={path("about", lang)}>{copy.nav.about}</a></li>
-        <li><a href={path("process", lang)}>{copy.nav.process}</a></li>
-        <li><a href={path("work", lang)}>{copy.nav.work}</a></li>
-        <li><a href={path("talks", lang)}>{copy.nav.talks}</a></li>
-        <li><a href={path("partners", lang)}>{copy.nav.partners}</a></li>
-        <li><a href={path("news", lang)}>{copy.nav.news}</a></li>
-        <li><a href={path("faq", lang)}>{copy.nav.faq}</a></li>
-      </ul>
-    </nav>
+    <details class="col" data-foot-column open>
+      <summary><h2>{copy.footer.company}</h2><Icon name="chevron-down" /></summary>
+      <nav aria-label={copy.footer.company}>
+        <ul>
+          <li><a href={path("about", lang)}>{copy.nav.about}</a></li>
+          <li><a href={path("process", lang)}>{copy.nav.process}</a></li>
+          <li><a href={path("work", lang)}>{copy.nav.work}</a></li>
+          <li><a href={path("talks", lang)}>{copy.nav.talks}</a></li>
+          <li><a href={path("partners", lang)}>{copy.nav.partners}</a></li>
+          <li><a href={path("news", lang)}>{copy.nav.news}</a></li>
+          <li><a href={path("faq", lang)}>{copy.nav.faq}</a></li>
+        </ul>
+      </nav>
+    </details>
 
-    <nav aria-label={copy.footer.tools}>
-      <h2>{copy.footer.tools}</h2>
-      <ul>
-        <li><a href={path("resources", lang)}>{copy.nav.resources}</a></li>
-        <li><a href={path("diagnosis", lang)}>{copy.nav.diagnosis}</a></li>
-        <li><a href={path("audit", lang)}>{copy.nav.audit}</a></li>
-        <li><a href={path("estimate", lang)}>{copy.nav.estimate}</a></li>
-        <li><a href={path("roi", lang)}>{copy.nav.roi}</a></li>
-        {lang === "es" && <li><a href={guide}>{copy.nav.guide}</a></li>}
-      </ul>
-    </nav>
+    <details class="col" data-foot-column open>
+      <summary><h2>{copy.footer.tools}</h2><Icon name="chevron-down" /></summary>
+      <nav aria-label={copy.footer.tools}>
+        <ul>
+          <li><a href={path("resources", lang)}>{copy.nav.resources}</a></li>
+          <li><a href={path("diagnosis", lang)}>{copy.nav.diagnosis}</a></li>
+          <li><a href={path("audit", lang)}>{copy.nav.audit}</a></li>
+          <li><a href={path("estimate", lang)}>{copy.nav.estimate}</a></li>
+          <li><a href={path("roi", lang)}>{copy.nav.roi}</a></li>
+          {lang === "es" && <li><a href={guide}>{copy.nav.guide}</a></li>}
+        </ul>
+      </nav>
+    </details>
 
-    <nav aria-label={copy.footer.reach}>
-      <h2>{copy.footer.reach}</h2>
-      <ul>
-        <li><a href={path("book", lang)}>{copy.nav.book}</a></li>
-        <li><a href={path("contact", lang)}>{copy.nav.contact}</a></li>
-        {whatsapp && <li><a class="ext" href={whatsapp} rel="noopener" target="_blank">{copy.whatsapp}<Icon name="arrow-up-right" /></a></li>}
-        {site.linkedin && <li><a class="ext" href={site.linkedin} rel="noopener" target="_blank">{copy.footer.linkedin}<Icon name="arrow-up-right" /></a></li>}
-      </ul>
-    </nav>
+    <details class="col" data-foot-column open>
+      <summary><h2>{copy.footer.reach}</h2><Icon name="chevron-down" /></summary>
+      <nav aria-label={copy.footer.reach}>
+        <ul>
+          <li><a href={path("book", lang)}>{copy.nav.book}</a></li>
+          <li><a href={path("contact", lang)}>{copy.nav.contact}</a></li>
+          {site.linkedin && <li><a class="ext" href={site.linkedin} rel="noopener" target="_blank">{copy.footer.linkedin}<Icon name="arrow-up-right" /></a></li>}
+        </ul>
+      </nav>
+    </details>
   </div>
 
   {newsletter && (
@@ -94,7 +105,6 @@ const guide = withBase("/guia/");
 
   <div class="wrap legal">
     <div class="copy">
-      <p>© {year} {site.name}™. {copy.footer.rights}</p>
       <p class="cookies"><Icon name="shield-check" />{copy.footer.cookies}</p>
     </div>
     <div class="end">
@@ -103,7 +113,6 @@ const guide = withBase("/guia/");
         <a href={path("security", lang)}>{copy.footer.security}</a>
         <a href={path("terms", lang)}>{copy.footer.terms}</a>
       </nav>
-      <button type="button" class="to-top" data-to-top>{copy.footer.top}<Icon name="arrow-up" /></button>
     </div>
   </div>
 </footer>
@@ -128,10 +137,21 @@ const guide = withBase("/guia/");
     if (delivery === "sent") form.querySelector(".row")?.setAttribute("hidden", "");
   });
 
+  // On phones the four link columns start folded, so the footer does not run two screens of links;
+  // from the tablet width up they stay open and their titles stop being controls.
+  const wide = window.matchMedia("(min-width: 641px)");
+  const columns = document.querySelectorAll<HTMLDetailsElement>("[data-foot-column]");
+  const syncColumns = () => {
+    for (const column of columns) {
+      column.open = wide.matches;
+      const summary = column.querySelector("summary");
+      if (summary) summary.tabIndex = wide.matches ? -1 : 0;
+    }
+  };
+  syncColumns();
+  wide.addEventListener("change", syncColumns);
+
   // No hash in the address: the reader stays on the same page and the link keeps working on reload.
-  for (const button of document.querySelectorAll("[data-to-top]")) {
-    button.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  }
 </script>
 
 <style>
@@ -143,19 +163,25 @@ const guide = withBase("/guia/");
   /* A short brand line where the footer begins, so it does not start as one more grey block. */
   .site-footer::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 40%, transparent) 35%, transparent 72%); }
   .grid { display: grid; grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr)); gap: clamp(1.75rem, 3vw, 2.5rem); align-items: start; }
+  .home { display: inline-flex; text-decoration: none; }
 
   .brand .blurb { max-width: 34ch; margin: 1.1rem 0 0; color: #b8b0ba; font-size: 0.92rem; line-height: 1.65; }
+  .brand .made { margin: 0.6rem 0 0; color: #9a939c; font-size: 0.78rem; }
+  .brand .sign { color: #cfc8d2; text-decoration: none; font-weight: 600; transition: color 160ms var(--ease); }
+  .brand .sign:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
   .brand .contact { display: grid; gap: 0.3rem; margin-top: 0.9rem; }
   .brand .meta { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: #9a939c; font-size: 0.78rem; letter-spacing: 0.02em; }
   .brand .meta :global(svg) { flex: none; width: 14px; height: 14px; }
-  .email {
+  .email, .phone {
     display: inline-flex; align-items: center; gap: 0.4rem;
     min-height: 36px;
     color: #f3f0f2; font-size: 0.9rem; font-weight: 600; text-decoration: none;
     border-bottom: 1px solid #3a353c;
   }
-  .email :global(svg) { width: 15px; height: 15px; color: #b8b0ba; flex: none; }
-  .email:hover { border-color: var(--brand); }
+  .email :global(svg), .phone :global(svg) { width: 15px; height: 15px; color: #b8b0ba; flex: none; }
+  .email:hover, .phone:hover { border-color: var(--brand); }
+  .phone .tag { margin-left: 0.15rem; color: #9a939c; font-size: 0.76rem; font-weight: 500; letter-spacing: 0.02em; }
+  .phone:hover .tag { color: #b8b0ba; }
   .brand .reply { display: flex; align-items: center; gap: 0.4rem; margin: 0.55rem 0 0; color: #b6879c; font-size: 0.78rem; }
   .brand .reply :global(svg) { flex: none; width: 14px; height: 14px; }
 
@@ -163,6 +189,11 @@ const guide = withBase("/guia/");
     margin: 0.15rem 0 0.95rem; color: #a49da7;
     font-size: 0.78rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em;
   }
+  /* The column title toggles its list on phones; from the tablet width up it is a plain heading. */
+  .col > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0 0 0.95rem; list-style: none; cursor: default; }
+  .col > summary::-webkit-details-marker { display: none; }
+  .col > summary h2 { margin: 0; }
+  .col > summary :global(svg) { display: none; }
   /* A short brand rule, so the column titles read as one set and not as four stray labels. */
   h2::after { content: ""; display: block; width: 26px; height: 2px; margin-top: 0.6rem; background: linear-gradient(90deg, var(--brand), transparent); opacity: 0.75; }
   ul { display: grid; gap: 0.1rem; list-style: none; margin: 0; padding: 0; }
@@ -215,10 +246,6 @@ const guide = withBase("/guia/");
   .legal nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
   .legal a { display: inline-flex; align-items: center; min-height: 34px; color: #b8b0ba; text-decoration: none; transition: color 160ms var(--ease); }
   .legal a:hover { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
-  .to-top { gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid #3a353c; border-radius: 999px; background: none; color: #b8b0ba; font: inherit; font-size: 0.78rem; cursor: pointer; }
-  .to-top :global(svg) { width: 14px; height: 14px; transition: transform 200ms var(--ease); }
-  .to-top:hover { border-color: #4a444c; color: #ffffff; }
-  .to-top:hover :global(svg) { transform: translateY(-2px); }
 
   /* Tablet landscape still fits four columns of links; from there down, the brand takes the full
      width and the links sit in two rows of two, so nothing is squeezed into a narrow column. */
@@ -242,13 +269,25 @@ const guide = withBase("/guia/");
     .subscribe { width: 100%; }
   }
   @media (max-width: 640px) {
+    /* One column, so each list becomes a row that opens on tap. */
+    .grid { grid-template-columns: 1fr; gap: 0.35rem; }
+    .brand { margin-bottom: 0.9rem; }
+    .col > summary {
+      min-height: 48px; margin: 0; padding: 0.35rem 0; cursor: pointer;
+      border-top: 1px solid #2b272e;
+    }
+    .col > summary :global(svg) { display: block; width: 18px; height: 18px; color: #8f8792; transition: transform 200ms var(--ease); }
+    .col[open] > summary :global(svg) { transform: rotate(180deg); }
+    .col[open] > summary { margin-bottom: 0.4rem; }
+    .col nav { padding-bottom: 0.6rem; }
     /* In two narrow columns the arrow no longer fits beside the label and would sit alone on its
        own line; the labels already say where the link goes. */
     ul a.ext :global(svg) { display: none; }
     .subscribe .row { flex-direction: column; gap: 0.6rem; }
     .subscribe input[type="email"] { min-height: 48px; padding: 0.65rem 0.9rem; font-size: 1rem; }
-    .legal { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
-    .legal .end { gap: 0.5rem 0.75rem; }
+    .legal { flex-direction: row; flex-wrap: wrap; align-items: center; text-align: left; gap: 0.5rem 1rem; }
+    .legal .copy { justify-content: flex-start; width: auto; }
+    .legal .end { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0.5rem 0.75rem; width: auto; margin-left: 0; }
     .legal a { display: inline-flex; align-items: center; min-height: 40px; }
   }
   @media (max-width: 400px) {

@@ -14,7 +14,7 @@ import Testimonials from "../components/Testimonials.astro";
 import { industries, industryPath } from "../content/industries";
 import { formatDate, newsPath, posts } from "../content/news";
 import { faq, firstVersion } from "../content/pages";
-import { services } from "../content/site";
+import { services, site } from "../content/site";
 import { readTestimonials } from "../domain/testimonials";
 import { path, type Lang, t } from "../shared/i18n";
 import { withBase } from "../shared/url";
@@ -22,6 +22,7 @@ import { withBase } from "../shared/url";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ui = t(lang);
+const years = new Date().getFullYear() - site.founded;
 
 const copy = {
   es: {
@@ -76,6 +77,7 @@ const testimonials = await readTestimonials(services.backend);
         </div>
         <ul class="trust">
           {copy.trust.map((item) => <li><Icon name="check" />{item}</li>)}
+          <li><Icon name="check" />{ui.tenure.replace("{years}", String(years))}</li>
         </ul>
       </div>
 

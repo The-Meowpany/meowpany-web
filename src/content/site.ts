@@ -8,6 +8,8 @@ export const site = {
   whatsappDisplay: "+598 92 955 928",
   linkedin: "https://www.linkedin.com/company/meowpany",
   city: "Uruguay",
+  // First year of work: the hero reads the years in business from it.
+  founded: 2017,
   // Public link to the Google Business Profile reviews. Empty until the profile has real reviews:
   // the reviews block only appears once this is set.
   googleReviews: "",

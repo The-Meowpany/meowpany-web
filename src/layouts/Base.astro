@@ -5,6 +5,7 @@ import { join } from "node:path";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WhatsAppFloat from "../components/WhatsAppFloat.astro";
+import TopFloat from "../components/TopFloat.astro";
 import PartnerBar from "../components/PartnerBar.astro";
 import StickyCta from "../components/StickyCta.astro";
 import Nudge from "../components/Nudge.astro";
@@ -191,6 +192,7 @@ const contentPolicy = [
     {!plain && (
       <>
         <WhatsAppFloat lang={lang} message={Astro.props.whatsapp} />
+        <TopFloat lang={lang} />
         <StickyCta lang={lang} />
         <Nudge lang={lang} />
       </>
