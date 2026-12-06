@@ -10,9 +10,12 @@ import Comparison from "../components/Comparison.astro";
 import NewsCover from "../components/NewsCover.astro";
 import HeroMosaic from "../components/HeroMosaic.astro";
 import Matcher from "../components/Matcher.astro";
+import Testimonials from "../components/Testimonials.astro";
 import { industries, industryPath } from "../content/industries";
 import { formatDate, newsPath, posts } from "../content/news";
 import { faq, firstVersion } from "../content/pages";
+import { services } from "../content/site";
+import { readTestimonials } from "../domain/testimonials";
 import { path, type Lang, t } from "../shared/i18n";
 import { withBase } from "../shared/url";
 
@@ -58,6 +61,7 @@ const copy = {
 // The offer's questions first; the general payment question is replaced by the offer's own.
 const latest = posts(lang).slice(0, 3);
 const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pag|pay/i.test(item.q.slice(0, 12)))];
+const testimonials = await readTestimonials(services.backend);
 ---
 <Base lang={lang} title="The Meowpany" description={copy.description}>
   <section class="hero">
@@ -96,6 +100,8 @@ const questions = [...firstVersion.faq[lang], ...faq[lang].filter((item) => !/pa
   </section>
 
   <FirstVersion lang={lang} id={lang === "es" ? "primera-version" : "first-version"} />
+
+  <Testimonials lang={lang} items={testimonials} />
 
   <section class="section soft">
     <div class="wrap">

@@ -147,6 +147,9 @@ test("a review needs a delivered project and is kept once", () => {
   assert.equal(s.sheets.Opiniones.length, 2);
   assert.deepEqual([...s.sheets.Opiniones[1].slice(4)], [5, "'=1+1", "sí"]);
   assert.equal(s.context.doGet({ parameter: { action: "project", token } }).reviewed, true);
+  const listed = s.context.doGet({ parameter: { action: "testimonials" } }).testimonials;
+  assert.deepEqual(Object.keys(listed[0]), ["name", "rating", "text", "at"], "no address or token leaves the sheet");
+  assert.deepEqual([listed.length, listed[0].rating], [1, 5]);
 });
 
 test("tomorrow's calls are reminded once, and only ours", () => {

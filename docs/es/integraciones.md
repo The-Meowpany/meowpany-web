@@ -36,6 +36,11 @@ Para enviar un boletín, complete la pestaña «Envío» de la planilla (asunto 
 *Administrar implementaciones → Editar → Nueva versión*, para conservar la URL. Si cambia `availability` en
 `src/content/site.ts`, cambie también `HOURS` en el script.
 
+Las opiniones que los clientes dejan en `/seguimiento/` quedan en la pestaña «Opiniones». El sitio publica en
+Inicio y Presupuestos las que tienen 4 o 5 estrellas, un texto escrito y «sí» en *may publish*; las demás no
+salen nunca de la planilla. La lista se lee del mismo script al construir el sitio, así que una opinión nueva
+aparece en la próxima publicación (o al correr el flujo «pages» a mano en GitHub).
+
 ## Medición sin cookies
 
 En Cloudflare, *Analytics & Logs → Web Analytics → Add a site* con el dominio. Copie el token del fragmento en

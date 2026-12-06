@@ -20,6 +20,11 @@ stay hidden.
 The step-by-step setup for each one, including the Apps Script code for the spreadsheet and the suggested
 welcome sequence, is in [docs/es/integraciones.md](../es/integraciones.md).
 
+Opinions clients leave on `/en/track/` are kept in the "Opiniones" tab of the same spreadsheet. The site
+publishes on the home and pricing pages the ones with 4 or 5 stars, a written text and "sí" under *may
+publish*; the rest never leave the sheet. The list is read from the script while the site is built, so a new
+opinion shows up on the next deploy (or when the "pages" workflow is run by hand on GitHub).
+
 ## Share images and the guide PDF
 
 Both are generated from the site's own pages with headless Edge or Chrome while `npm run dev` is running:

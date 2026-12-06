@@ -66,6 +66,7 @@ function doGet(e) {
   const action = e.parameter.action;
   if (action === "busy") return answer({ ok: true, busy: busyTimes_(new Date()) });
   if (action === "project") return answer(project_(e.parameter.token));
+  if (action === "testimonials") return answer(testimonials_());
   if (action === "confirm" || action === "leave") return page_(action, e.parameter.token);
   return answer({ ok: true });
 }
@@ -171,6 +172,20 @@ function review_(request) {
   }
   MailApp.sendEmail({ to: INBOX + "+contacto@gmail.com", name: COMPANY + " website", subject: "Nueva opinión: " + rating + " de 5", body: String(request.text || "").slice(0, 1500) + "\n\n¿Autoriza publicarla? " + (request.publish === true ? "Sí" : "No") });
   return { ok: true };
+}
+
+/** The opinions whose author allowed publishing them, newest first: only the fields the site shows. */
+function testimonials_() {
+  if (!allowed_("testimonials", LIMITS.perHour * 10, 3600)) return { ok: false, error: "limit" };
+  const rows = sheet_("Opiniones", REVIEWS).getDataRange().getValues().slice(1);
+  return {
+    ok: true,
+    testimonials: rows
+      .filter((row) => String(row[6]) === "sí" && String(row[5]).trim() && Number(row[4]) >= 4)
+      .slice(-20)
+      .reverse()
+      .map((row) => ({ name: String(row[2]), rating: Number(row[4]), text: String(row[5]).slice(0, 600), at: new Date(row[0]).getTime() || 0 })),
+  };
 }
 
 /** Run once a day by a time trigger (Activadores): writes to whoever has a call the next day. Each call is marked, so running it twice sends nothing new. */

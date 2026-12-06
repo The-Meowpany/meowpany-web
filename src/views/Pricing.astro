@@ -4,13 +4,17 @@
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import SupportPlans from "../components/SupportPlans.astro";
+import Testimonials from "../components/Testimonials.astro";
 import CtaBand from "../components/CtaBand.astro";
+import { services } from "../content/site";
+import { readTestimonials } from "../domain/testimonials";
 import { path, type Lang, t } from "../shared/i18n";
 import { offers } from "../content/pricing";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const ui = t(lang);
+const testimonials = await readTestimonials(services.backend);
 const copy = {
   es: {
     title: "Presupuestos", description: "Cómo se fija el precio de un sitio, una app o un sistema a medida en The Meowpany: cotización según los requisitos de cada proyecto y precio cerrado por escrito.",
@@ -157,6 +161,7 @@ const copy = {
       <SupportPlans lang={lang} />
     </div>
   </section>
+  <Testimonials lang={lang} items={testimonials} />
   <CtaBand lang={lang} title={copy.ctaTitle} text={copy.ctaText} />
 </Base>
 <style>
