@@ -166,7 +166,7 @@ const copy = {
   .opening { position: relative; overflow: hidden; --halo: rgb(202 103 142 / 24%); }
   :global([data-theme="dark"]) .opening { --halo: rgb(202 103 142 / 46%); }
   .text { color: var(--ink-2); font-size: 1.08rem; }
-  .person { display: block; height: auto; }
+  .person { display: block; height: auto; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
   .sign { position: relative; z-index: 2; background: var(--surface-dark); color: #cfc9d0; }
   .sign strong { display: block; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.2; color: #fff; }
   .sign .btn { background: var(--pink-600); color: #fff; justify-content: center; }
