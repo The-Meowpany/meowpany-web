@@ -15,7 +15,7 @@ const face = mark
 </svg>
 <style>
   .cat { display: block; width: 100%; height: auto; overflow: visible; }
-  .look { transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px)); transition: transform 60ms ease-out; will-change: transform; }
+  .look { transform: translate(calc(var(--ex, 0) * 1px), calc(var(--ey, 0) * 1px)); transition: transform 60ms ease-out; }
   .eye { fill: #fff; transform-box: fill-box; transform-origin: center; animation: cat-blink 5.2s ease-in-out infinite; }
   @keyframes cat-blink { 0%, 90%, 94%, 100% { transform: scaleY(1); } 92%, 97% { transform: scaleY(0.08); } }
 </style>
