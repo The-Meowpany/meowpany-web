@@ -194,6 +194,13 @@ const testimonials = await readTestimonials(services.backend);
   .story:hover :global(.cover) { transform: translateY(-3px); box-shadow: var(--shadow); }
   .news-meta { display: flex; align-items: center; gap: 0.6rem; margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted); }
   .news-meta span { color: var(--primary); font-weight: 700; }
-  @media (max-width: 920px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } .picture { max-width: 620px; } }
+  /* Tablets are too narrow for two columns: the copy needs the width and the two opening actions
+     stack unevenly. The picture goes under it, centred and narrower than the text. */
+  @media (max-width: 1120px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .picture { max-width: 760px; width: 100%; margin-inline: auto; }
+    .trust { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.6rem 2.25rem; justify-content: start; }
+  }
+  @media (max-width: 560px) { .trust { grid-template-columns: minmax(0, 1fr); } }
   .pick { margin-top: clamp(3.5rem, 7vw, 5rem); }
 </style>
