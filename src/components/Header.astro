@@ -21,7 +21,7 @@ const label = (key: string) => (key === "quote" ? copy.quote : copy.nav[key as k
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`} data-chirp={withBase("/sounds/logo-chirp.wav")}><Logo size={28} animated /></a>
+    <a href={path("home", lang)} class="home" aria-label={`The Meowpany · ${copy.tagline}`} data-chirp={withBase("/sounds/logo-chirp.wav")}><Logo size={28} /></a>
     <button class="toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-open={copy.menu} data-close={copy.close}>
       <span class="bars" aria-hidden="true"></span><span class="toggle-label">{copy.menu}</span>
     </button>
