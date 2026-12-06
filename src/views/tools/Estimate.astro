@@ -628,7 +628,9 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
   .proposal :global(th), .proposal :global(td) { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid var(--line); }
   .proposal :global(thead th) { background: var(--soft); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .proposal :global(td:last-child), .proposal :global(th:last-child) { text-align: right; }
-  .proposal :global(.actions) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
+  /* The main step takes its own line; the three options below it share the width, so none is left alone. */
+  .proposal :global(.actions) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 2rem; }
+  .proposal :global(.actions .btn-primary) { grid-column: 1 / -1; }
   .proposal :global(.notice) { margin-top: 1.5rem; }
   /* The address is asked for once the proposal is on screen: closing the tab there loses the lead. */
   .proposal :global(.send) { margin-top: 2rem; padding: 1.25rem 1.4rem; border: 1px solid var(--brand-line); border-radius: 16px; background: var(--brand-soft); }
@@ -659,6 +661,7 @@ const step = (key: keyof typeof copy.steps, n: number) => ({ n, title: copy.step
     .contact { grid-template-columns: minmax(0, 1fr); }
     .submit { flex-direction: column; align-items: stretch; padding: 1.25rem; }
     .proposal :global(.tiles) { grid-template-columns: minmax(0, 1fr); }
+    .proposal :global(.actions) { grid-template-columns: minmax(0, 1fr); }
   }
   @media print {
     .live, .page-head .lead { display: none !important; }
