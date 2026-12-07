@@ -199,8 +199,10 @@ const contentPolicy = [
     )}
     <script>
       // What floats steps aside while something with its own action is at the bottom of the screen: the
-      // closing panel, the footer, or a tile under the corner.
-      const zones = document.querySelectorAll("section.cta, .site-footer, [data-quiet]");
+      // closing panel, the footer, or a tile under the corner. On phones the tiles fill the first screen, so
+      // they would keep WhatsApp hidden right when a visitor arrives; the round button only clips a corner.
+      const tiles = matchMedia("(min-width: 721px)").matches ? ", [data-quiet]" : "";
+      const zones = document.querySelectorAll(`section.cta, .site-footer${tiles}`);
       if (zones.length && "IntersectionObserver" in window) {
         const shown = new Set<Element>();
         const watch = new IntersectionObserver((entries) => {

@@ -444,8 +444,10 @@ html.theming .site-header, html.theming .thumb { view-transition-name: none; }
 
 /* One thing floats at a time, and nothing floats over a page's own actions. */
 .wa-float, .nudge { transition: opacity 260ms var(--ease), visibility 260ms, transform 200ms var(--ease), bottom 320ms var(--ease) !important; }
-.quiet .wa-float, .quiet .nudge { opacity: 0 !important; visibility: hidden; pointer-events: none; }
-@media (max-width: 720px) { .has-nudge .wa-float { opacity: 0 !important; visibility: hidden; } .has-sticky .nudge { opacity: 0; visibility: hidden; } }
+/* The card waits for a clear moment to appear (Nudge.astro) and then stays until dismissed: hiding it
+   with every zone it crossed made it blink in and out. On phones it sits above the sticky bar and
+   leaves the corner to WhatsApp, so the two share the screen. */
+.quiet .wa-float { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 
 /* Centred paragraphs never leave one word alone on the last line. */
 .section-head .lead, .page-head .lead, .note, .center p, .actions .terms { text-wrap: balance; }

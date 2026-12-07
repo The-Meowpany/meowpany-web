@@ -72,13 +72,19 @@ const links = {
     };
     const show = () => {
       if (!kind || !card.hidden) return;
+      // Not over the closing panel or the footer: it appears once they leave the bottom of the screen.
+      const root = document.documentElement;
+      if (root.classList.contains("quiet")) {
+        const wait = new MutationObserver(() => { if (!root.classList.contains("quiet")) { wait.disconnect(); show(); } });
+        wait.observe(root, { attributes: true, attributeFilter: ["class"] });
+        return;
+      }
       card.querySelector("[data-title]")!.textContent = text[`${kind}Title`].replace("{need}", text.needs[diagnosis?.need ?? ""] ?? "");
       card.querySelector("[data-text]")!.textContent = text[`${kind}Text`];
       card.querySelector("[data-cta]")!.textContent = text[`${kind}Cta`];
       card.querySelector<HTMLAnchorElement>("[data-go]")!.href = links[kind];
       card.classList.remove("closing");
       card.hidden = false;
-      document.documentElement.classList.add("has-nudge");
       try { sessionStorage.setItem("mp:nudged", "1"); } catch { /* fine without */ }
     };
     const dismiss = () => {
@@ -89,7 +95,6 @@ const links = {
         if (closed) return;
         closed = true;
         card.hidden = true;
-        document.documentElement.classList.remove("has-nudge");
       };
       card.addEventListener("transitionend", done, { once: true });
       setTimeout(done, 350);
