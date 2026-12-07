@@ -1,0 +1,34 @@
+---
+import { type Lang, t } from "../shared/i18n";
+import { withBase } from "../shared/url";
+import { site } from "../content/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const website = new URL(withBase("/"), Astro.site).toString();
+---
+<div class="made-by">
+  <p>{t(lang).footer.madeWith} <a href={website}>{site.name}</a></p>
+</div>
+
+<style>
+  /* The studio's signature, the last line of every site we build: full width, centred, on its own strip. */
+  .made-by {
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    background: rgb(0 0 0 / 12%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+    padding: 1.1rem 1.25rem;
+    text-align: center;
+  }
+  p { margin: 0; color: #a49da7; font-size: 0.86rem; letter-spacing: 0.01em; }
+  /* On hover the brand colour sweeps across the name from left to right. */
+  a {
+    font-weight: 600; text-decoration: none;
+    color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(90deg, var(--brand, #ca678e) 50%, #d6cfd8 50%);
+    background-size: 200% 100%; background-position: 100% 0;
+    transition: background-position 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  a:hover, a:focus-visible { background-position: 0 0; }
+  a:focus-visible { outline: 2px solid var(--brand, currentColor); outline-offset: 3px; border-radius: 2px; }
+</style>
