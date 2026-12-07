@@ -1,7 +1,7 @@
 // Where the site's forms deliver what visitors send. The forms only know the LeadSink contract;
 // the adapter is chosen from src/content/site.ts, so changing provider never touches a form.
 
-import { callBackend, type Busy } from "./backend.ts";
+import { busyTimes, callBackend, type Busy } from "./backend.ts";
 
 export type LeadKind = "quote" | "prototype" | "estimate" | "audit" | "call" | "partner" | "guide" | "diagnosis" | "newsletter" | "referral" | "event";
 
@@ -224,7 +224,7 @@ export async function bookCall(lead: Lead, start: Date): Promise<"booked" | "tak
 /** The team's taken periods, when there is a calendar to ask. */
 export async function takenTimes(): Promise<Busy> {
   const backend = page().backend;
-  return backend ? (await import("./backend.ts")).busyTimes(backend) : [];
+  return backend ? busyTimes(backend) : [];
 }
 
 /**
