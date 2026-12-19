@@ -26,5 +26,8 @@
     "@astrojs/compiler-binding-wasm32-wasi": "^0.5.3",
     "@playwright/test": "^1.59.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
