@@ -1,0 +1,43 @@
+# Merges Dependabot's patch and minor updates on its own once they pass the same checks as any change:
+# content check, unit tests, build and the end-to-end tests, run here before merging. Major updates and
+# anything that fails stay open for a person (docs/en/operations.md explains what to do with them).
+# A merge made by this workflow doesn't start the publish workflow; the daily scheduled run publishes it.
+name: dependabot
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'The-Meowpany/meowpany-web'
+    runs-on: ubuntu-24.04
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        uses: actions/checkout@v7
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Same checks as any change
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: |
+          npm ci --force
+          npm run check:content
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Merge
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh api -X PUT "repos/${{ github.repository }}/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA"

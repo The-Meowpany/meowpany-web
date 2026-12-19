@@ -4,6 +4,10 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  # Every day at 06:00 UTC (03:00 in Montevideo): client opinions approved in the spreadsheet, merges made
+  # by automation (which don't trigger a push run) and anything else read at build time go live on their own.
+  schedule:
+    - cron: "0 6 * * *"
 
 permissions:
   contents: read
