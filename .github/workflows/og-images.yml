@@ -1,0 +1,48 @@
+# Adds the share images a pull request is missing (a new news post, case or industry page) to the same
+# pull request, so nobody has to draw them by hand. Only for branches of this repository: a fork's branch
+# can't be written to.
+name: og-images
+
+on:
+  pull_request:
+    paths:
+      - "src/content/**"
+      - "src/shared/seo.ts"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: og-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  missing:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci --force
+      - run: npx playwright install --with-deps chromium
+      - name: Draw the missing images
+        run: |
+          npm run dev -- --port 4321 > dev.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:4321/og-card/ids.json > /dev/null && break; sleep 2; done
+          node scripts/og-missing.mjs
+          npx astro dev stop || true
+      - name: Commit them to the pull request
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git add public/og
+          if git diff --cached --quiet; then echo "No images missing."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add the missing share images"
+          git push origin "HEAD:$BRANCH"

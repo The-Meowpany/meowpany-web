@@ -11,7 +11,11 @@
     "postinstall": "node scripts/use-wasm-compiler.mjs",
     "telemetry-off": "astro telemetry disable",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:content": "node --experimental-strip-types scripts/check-content.ts",
+    "new:post": "node --experimental-strip-types scripts/new-post.ts",
+    "og:missing": "node scripts/og-missing.mjs",
+    "prospect": "node --experimental-strip-types scripts/prospect.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

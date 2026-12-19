@@ -1,0 +1,78 @@
+# The "New post" form. Filling it in opens a pull request with the post in both languages, its share
+# images and the content check (.github/workflows/new-post.yml). Merging that pull request publishes it.
+# The labels are read by src/ops/issue-form.ts: change them there too.
+name: Nueva novedad / New post
+description: Publicar una novedad en la web, en español e inglés / Publish a news post on the site
+title: "Novedad: "
+labels: [novedad]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Complete los dos idiomas. Al guardar, se abre un pull request con la novedad lista; al aprobarlo, se publica.
+        En el texto puede usar Markdown: **negrita**, listas con `-`, subtítulos con `##` y enlaces como `[agendar](/agendar/)`.
+
+        Fill in both languages. Saving opens a pull request with the post ready; merging it publishes it.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Tema / Topic
+      options:
+        - launch — Lanzamiento / Launch
+        - method — Método / Method
+        - company — Novedades / News
+        - guide — Guía / Guide
+        - opinion — Opinión / Opinion
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Fecha / Date
+      description: AAAA-MM-DD. Vacío = hoy / Empty = today
+      placeholder: "2027-01-15"
+  - type: input
+    id: icon
+    attributes:
+      label: Ícono / Icon
+      description: Nombre de https://lucide.dev/icons (por ejemplo rocket). Vacío = el del tema / Empty = the topic's icon
+  - type: input
+    id: es-title
+    attributes:
+      label: Título (español)
+      description: Hasta 60 caracteres se ve entero en Google
+    validations:
+      required: true
+  - type: textarea
+    id: es-summary
+    attributes:
+      label: Resumen (español)
+      description: Una o dos frases, hasta 160 caracteres
+    validations:
+      required: true
+  - type: textarea
+    id: es-body
+    attributes:
+      label: Texto (español)
+    validations:
+      required: true
+  - type: input
+    id: en-title
+    attributes:
+      label: Title (English)
+      description: Up to 60 characters shows in full on Google
+    validations:
+      required: true
+  - type: textarea
+    id: en-summary
+    attributes:
+      label: Summary (English)
+      description: One or two sentences, up to 160 characters
+    validations:
+      required: true
+  - type: textarea
+    id: en-body
+    attributes:
+      label: Text (English)
+    validations:
+      required: true

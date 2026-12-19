@@ -1,0 +1,89 @@
+# Turns a "New post" issue (.github/ISSUE_TEMPLATE/new-post.yml) into a pull request with the post in
+# both languages and its share images. Editing the issue updates the same pull request. Merging the pull
+# request publishes the post; closing the issue without merging discards it.
+name: new-post
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: new-post-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  post:
+    # The repository is public: only issues written by the team turn into pull requests.
+    if: >-
+      contains(github.event.issue.body, '### Título (español)') && github.event.issue.state == 'open' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      BRANCH: novedad/${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci --force
+
+      - id: post
+        run: node --experimental-strip-types scripts/post-from-issue.ts
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+
+      - name: Ask for the missing fields
+        if: steps.post.outputs.missing
+        run: |
+          gh api "repos/${{ github.repository }}/issues/$ISSUE/comments" -f body="Faltan estos datos / These fields are missing: ${{ steps.post.outputs.missing }}. Edite el issue y se vuelve a intentar / Edit the issue to try again."
+
+      - name: Check the post
+        if: steps.post.outputs.file
+        shell: bash
+        run: |
+          node --experimental-strip-types scripts/check-content.ts | tee check.log
+          npm test
+          npm run build
+
+      - name: Draw its share images
+        if: steps.post.outputs.file
+        run: |
+          npx playwright install --with-deps chromium
+          npm run dev -- --port 4321 > dev.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:4321/og-card/ids.json > /dev/null && break; sleep 2; done
+          node scripts/og-missing.mjs
+          npx astro dev stop || true
+
+      - name: Open or update the pull request
+        if: steps.post.outputs.file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add src/content/news public/og
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Publish the post from #$ISSUE" -m "Written in issue #$ISSUE with the New post form."
+          git push --force origin "$BRANCH"
+          open=$(gh api "repos/${{ github.repository }}/pulls?head=${{ github.repository_owner }}:$BRANCH&state=open" --jq 'length')
+          if [ "$open" = "0" ]; then
+            url=$(gh api "repos/${{ github.repository }}/pulls" -f head="$BRANCH" -f base="${{ github.event.repository.default_branch }}" \
+              -f title="Novedad: ${{ steps.post.outputs.file }}" \
+              -f body="$(printf 'Closes #%s\n\nArmado desde el formulario. El contenido pasó la revisión, las pruebas y la compilación.\nBuilt from the form; the post passed the content check, the tests and the build.\n\n```\n%s\n```\n\nAl aprobar y hacer merge, se publica. / Merging publishes it.' "$ISSUE" "$(tail -20 check.log)")" --jq .html_url)
+            gh api "repos/${{ github.repository }}/issues/$ISSUE/comments" -f body="Listo para revisar / Ready for review: $url"
+          fi
+
+      - name: Say what failed
+        if: failure() && steps.post.outputs.file
+        env:
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$(printf 'La novedad no pasó la revisión. Los errores están arriba de todo en %s. Edite el issue para volver a intentar.\n\nThe post did not pass the check. The errors are listed at the top of the run above. Edit the issue to try again.' "$RUN")"
+          gh api "repos/${{ github.repository }}/issues/$ISSUE/comments" -f body="$body"

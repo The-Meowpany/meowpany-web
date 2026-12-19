@@ -20,6 +20,7 @@ jobs:
       # --force only skips npm's platform check for the WebAssembly compiler package (declared cpu
       # wasm32), which this repository needs on CPUs without AVX2. A plain `npm ci` refuses it on x64.
       - run: npm ci --force
+      - run: npm run check:content
       - run: npm test
       - run: npm run build
       - name: Known vulnerabilities in dependencies
