@@ -11,6 +11,7 @@ import NewsCover from "../components/NewsCover.astro";
 import HeroMosaic from "../components/HeroMosaic.astro";
 import Matcher from "../components/Matcher.astro";
 import Testimonials from "../components/Testimonials.astro";
+import PreSeedFlyer from "../components/PreSeedFlyer.astro";
 import { industries, industryPath } from "../content/industries";
 import { formatDate, newsPath, posts } from "../content/news";
 import { faq, firstVersion } from "../content/pages";
@@ -67,6 +68,7 @@ const testimonials = await readTestimonials(services.backend);
 <Base lang={lang} title="The Meowpany" description={copy.description}>
   <section class="hero">
     <div class="glow" aria-hidden="true"></div>
+    <PreSeedFlyer lang={lang} slug={lang === "es" ? "pre-seed-aeroespacial" : "aerospace-pre-seed"} />
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1>{copy.title[0]} <span class="highlight">{copy.title[1]}</span> {copy.title[2]}</h1>
@@ -157,7 +159,8 @@ const testimonials = await readTestimonials(services.backend);
 </Base>
 
 <style>
-  .hero { position: relative; overflow: hidden; padding: clamp(2.25rem, 5vw, 4rem) 0 clamp(3rem, 6vw, 4.5rem); }
+  /* The top padding leaves a lane of sky for the pre-seed plane (PreSeedFlyer.astro). */
+  .hero { position: relative; overflow: hidden; padding: calc(clamp(2.25rem, 5vw, 4rem) + 2.75rem) 0 clamp(3rem, 6vw, 4.5rem); }
   .glow {
     position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
