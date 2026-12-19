@@ -1,0 +1,86 @@
+# A weekly check of the live site, so problems are noticed without anyone looking: the main pages answer,
+# no link is broken, no dependency has a known vulnerability. When something fails, it opens an issue
+# labelled "salud" (or comments on the one already open); when everything passes again, it closes it.
+name: health
+
+on:
+  schedule:
+    - cron: "0 12 * * 1" # Mondays at 12:00 UTC (09:00 in Montevideo)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    env:
+      SITE: ${{ vars.SITE_URL || 'https://meowpany.us.ci' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci --force
+
+      - name: The main pages answer
+        id: pages
+        continue-on-error: true
+        shell: bash
+        run: |
+          failed=0
+          for path in / /en/ /servicios/ /precios/ /agendar/ /auditoria/ /estimar/ /novedades/ /sitemap-index.xml; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -L --max-time 30 "$SITE$path")
+            echo "$code $SITE$path"
+            [ "$code" = "200" ] || { failed=1; echo "- $SITE$path answered $code" >> problems.md; }
+          done
+          exit $failed
+
+      - name: Content check
+        id: content
+        continue-on-error: true
+        shell: bash
+        run: npm run check:content > content.log 2>&1 || { echo "- The content check failed:"; echo '```'; tail -20 content.log; echo '```'; } >> problems.md
+
+      - name: Known vulnerabilities in dependencies
+        id: audit
+        continue-on-error: true
+        shell: bash
+        run: npm audit --audit-level=moderate > audit.log 2>&1 || { echo "- \`npm audit\` found vulnerabilities:"; echo '```'; tail -25 audit.log; echo '```'; } >> problems.md
+
+      - run: npm run build
+        env:
+          SITE_URL: ${{ env.SITE }}
+          BASE_PATH: "/"
+
+      - name: Broken links
+        id: links
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --root-dir ${{ github.workspace }}/dist --no-progress --max-concurrency 8 --timeout 30
+            --accept 200..=299,403,429 --exclude-path dist/og-card --exclude "^mailto:" --exclude "wa.me" --exclude "linkedin.com"
+            "dist/**/*.html"
+          output: links.md
+          fail: true
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          if [ "${{ steps.links.outcome }}" = "failure" ]; then { echo "- Broken links:"; sed -n '1,60p' links.md; } >> problems.md; fi
+          open=$(gh api "repos/${{ github.repository }}/issues?labels=salud&state=open" --jq '.[0].number // empty')
+          if [ -s problems.md ]; then
+            body="$(printf 'El chequeo semanal del sitio encontró problemas. / The weekly site check found problems.\n\n%s\n\nDetalle / Details: %s\n\nQué hacer / What to do: docs/es/operacion.md#si-algo-falla · docs/en/operations.md#when-something-fails' "$(cat problems.md)" "$RUN")"
+            if [ -n "$open" ]; then gh api "repos/${{ github.repository }}/issues/$open/comments" -f body="$body"
+            else gh api "repos/${{ github.repository }}/issues" -f title="Chequeo del sitio: hay problemas / Site check: problems found" -f body="$body" -f "labels[]=salud"; fi
+            exit 1
+          elif [ -n "$open" ]; then
+            gh api "repos/${{ github.repository }}/issues/$open/comments" -f body="Todo vuelve a estar bien. / Everything passes again. $RUN"
+            gh api -X PATCH "repos/${{ github.repository }}/issues/$open" -f state=closed
+          fi
