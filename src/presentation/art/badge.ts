@@ -9,7 +9,7 @@ const RAINBOW = ["#ff9ec7", "#ffd48a", "#b9f7c5", "#8fd8ff", "#c4a8ff", "#ff9ec7
 
 export const loadIcon = (name: string, color: string, width = 1.6) => {
   const body = icons[name as IconName] ?? icons.box;
-  return loadImage(`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`)}`);
+  return loadImage(`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 24 24" fill="none" color="${color}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`)}`);
 };
 
 function outline(g: Context, r: number, lobes: number, depth: number) {
