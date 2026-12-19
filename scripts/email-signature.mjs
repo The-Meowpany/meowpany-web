@@ -20,7 +20,7 @@ const browser = [process.env.BROWSER, "C:/Program Files (x86)/Microsoft/Edge/App
 if (!browser) throw new Error("No Chromium browser found: set BROWSER to its path.");
 const root = process.cwd();
 const origin = "https://meowpany.us.ci";
-const font = (weight) => `data:font/woff2;base64,${readFileSync(join(root, `src/styles/fonts/fira-sans-latin-${weight}-normal.woff2`)).toString("base64")}`;
+const font = (weight) => `data:font/woff2;base64,${readFileSync(join(root, `brand/fonts/fira-sans-latin-${weight}-normal.woff2`)).toString("base64")}`;
 const word = `data:image/png;base64,${readFileSync(join(root, "public/brand/wordmark-light.png")).toString("base64")}`;
 // The cat's eyes, a path and an ellipse each, are taken out of the mark: drawn apart, they can blink.
 const mark = readFileSync(join(root, "public/brand/mark.svg"), "utf8");
